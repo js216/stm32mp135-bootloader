@@ -19,7 +19,22 @@ import time
 import struct
 import argparse
 import os
-from elftools.elf.elffile import ELFFile
+
+
+def _elf32_entry_and_addr(file, section):
+    """The entry point and section's load address of a little-endian ELF32."""
+    data = file.read()
+    if data[:6] != b"\x7fELF\x01\x01":
+        raise Exception("not a little-endian ELF32 file")
+    entry, _, shoff = struct.unpack_from("<III", data, 24)
+    shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, 46)
+    names = struct.unpack_from("<I", data, shoff + shstrndx * shentsize + 16)[0]
+    for i in range(shnum):
+        name, _, _, addr = struct.unpack_from("<IIII", data, shoff + i * shentsize)
+        end = data.index(b"\0", names + name)
+        if data[names + name:end].decode() == section:
+            return entry, addr
+    raise Exception("no section {}".format(section))
 
 def _getsize(fileobject):
     fileobject.seek(0, 2)  # move the cursor to the end of the file
@@ -185,11 +200,7 @@ def main():
         raise Exception("No such file:{}".format(args.bin_file))
 
     with open(args.elf_file, "rb") as file:
-        elf_file_h = ELFFile(file)
-        text_section = elf_file_h.get_section_by_name(args.text_name)
-
-        load_address = text_section.header["sh_addr"]
-        entry_point = elf_file_h.header.e_entry
+        entry_point, load_address = _elf32_entry_and_addr(file, args.text_name)
 
     stm32im = Stm32Image(
             header_major_ver = 0x02,
