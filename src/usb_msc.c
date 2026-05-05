@@ -7,6 +7,7 @@
  */
 
 #include "usb_msc.h"
+#include "board.h"
 #include "debug.h"
 #include "defaults.h"
 #include "irq.h"
@@ -235,6 +236,28 @@ static void ep0_stall(void)
    (void)HAL_PCD_EP_SetStall(&hpcd, 0x00U);
 }
 
+static const char *unique_serial(void)
+{
+   /* 12-char hex serial derived from the chip's factory UID (96-bit
+    * across HAL_GetUIDw0..w2). Same chip always gives the same string;
+    * different chips never collide. Bench config matches on this so a
+    * dual-board setup (EVB + custom PCB) can target each by iSerial. */
+   static char buf[13];
+   if (buf[0] == '\0') {
+      static const char hex[] = "0123456789ABCDEF";
+      uint32_t w0 = HAL_GetUIDw0();
+      uint32_t w1 = HAL_GetUIDw1();
+      for (int i = 0; i < 8; i++) {
+         buf[i] = hex[(w0 >> (28 - i * 4)) & 0xF];
+      }
+      for (int i = 0; i < 4; i++) {
+         buf[8 + i] = hex[(w1 >> (12 - i * 4)) & 0xF];
+      }
+      buf[12] = '\0';
+   }
+   return buf;
+}
+
 static uint16_t make_string(uint8_t idx)
 {
    const char *s = "";
@@ -243,7 +266,7 @@ static uint16_t make_string(uint8_t idx)
    else if (idx == 2U)
       s = "STM32MP135 MSC";
    else if (idx == 3U)
-      s = "385836733232";
+      s = unique_serial();
    else
       return 0U;
 
@@ -674,7 +697,11 @@ void usb_msc_init(void)
    hpcd.Init.low_power_enable = 0U;
    hpcd.Init.lpm_enable = 0U;
    hpcd.Init.battery_charging_enable = 0U;
+#ifdef EVB
    hpcd.Init.vbus_sensing_enable = 1U;
+#else
+   hpcd.Init.vbus_sensing_enable = 0U;
+#endif
    hpcd.Init.use_dedicated_ep1 = 0U;
    hpcd.Init.use_external_vbus = 0U;
 

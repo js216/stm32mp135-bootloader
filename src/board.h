@@ -264,7 +264,8 @@
 
 #undef REG_PRINTOUT
 #undef LCD_DISPLAY
-#define NAND_FLASH
+/* Custom PCB can build either SD or NAND boot paths; select NAND with
+ * CFLAGS_EXTRA=-DNAND_FLASH. */
 #define USE_MCP23x17    0
 
 /* DDR REG VALUES TO BE SAVED */
