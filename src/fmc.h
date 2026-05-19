@@ -23,6 +23,9 @@ void fmc_bload(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 void fmc_test_boot(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 void fmc_test_write(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 void fmc_test_read(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
+void fmc_inject_pgm_fail(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
+void fmc_corrupt_pt(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
+void fmc_corrupt_dtb(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 
 /* Called by the USB MSC storage write callback to track the high-water mark
  * of host writes.  Reset to zero at the end of fmc_flush so that subsequent
@@ -32,6 +35,8 @@ uint32_t fmc_usb_written_bytes(void);
 
 #ifdef NAND_FLASH
 extern volatile int fmc_flush_active;
+/* Returns nonzero if a successful fmc_bload has completed since reset. */
+int fmc_is_kernel_loaded(void);
 #endif
 
 #endif // FMC_H

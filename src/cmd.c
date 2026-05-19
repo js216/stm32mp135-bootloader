@@ -281,6 +281,36 @@ static const struct cmd cmd_list[] = {
      .handler      = fmc_test_read,
      },
 
+    {
+     .name    = "fmc_inject_pgm_fail",
+     .syntax  = "blk=N",
+     .summary = "Arm a one-shot program-fail injection at block N "
+                "(consumed by next fmc_test_write blk=N)",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = fmc_inject_pgm_fail,
+     },
+
+    {
+     .name         = "fmc_corrupt_pt",
+     .syntax       = "",
+     .summary      = "Wipe primary PT block (2) with 0x55 to force PT mirror "
+                     "fall-back on next fmc_bload",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = fmc_corrupt_pt,
+     },
+
+    {
+     .name         = "fmc_corrupt_dtb",
+     .syntax       = "",
+     .summary      = "Wipe primary DTB block (3) with 0x55 to force DTB mirror "
+                     "fall-back on next fmc_bload",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = fmc_corrupt_dtb,
+     },
+
 #endif
 };
 
@@ -430,6 +460,18 @@ static int parse_args_uint32(uint32_t *arg1, uint32_t *arg2, uint32_t *arg3)
    for (int i = 0; i < 3; i++) {
       if (!*p)
          break;
+
+      /* Accept a "name=" prefix and parse only the integer that follows,
+       * so callers can write e.g. "fmc_test_write blk=1500".  The prefix
+       * must be a non-empty run of [A-Za-z_] followed by '='; otherwise
+       * we treat the token as a bare integer and let strtoul handle it
+       * (preserving compatibility with existing numeric-only callers). */
+      char *q = p;
+      while ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z') ||
+             *q == '_')
+         q++;
+      if (q != p && *q == '=')
+         p = q + 1;
 
       *args[i] = strtoul(p, &end, 0);
       if (end == p)

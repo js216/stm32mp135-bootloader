@@ -14,6 +14,8 @@ Block layout (matches nand_pt.h):
 """
 
 import argparse
+import hashlib
+import re
 import struct
 import sys
 from pathlib import Path
@@ -31,13 +33,43 @@ BLOCK_BOOT       = 0
 BLOCK_PT         = 2
 BLOCK_DTB        = 3
 BLOCK_KERNEL     = 4
-KERNEL_MAX_BLOCKS = 64   # kernel partition is always this many blocks; rootfs follows after
-BLOCK_ROOTFS     = BLOCK_KERNEL + KERNEL_MAX_BLOCKS  # 68
+KERNEL_MAX_BLOCKS = 200  # kernel partition is always this many blocks; rootfs follows after
+BLOCK_ROOTFS     = BLOCK_KERNEL + KERNEL_MAX_BLOCKS  # 204
+# Redundant PT / DTB mirror blocks (must match nand_pt.h). Placed at
+# the tail of the kernel reservation so they sit inside the MTD kernel
+# partition and are out of reach of the mission's primary-corruption
+# steps (which target the ptable / dtb MTD partitions).
+BLOCK_PT_MIRROR  = BLOCK_ROOTFS - 2  # 202
+BLOCK_DTB_MIRROR = BLOCK_ROOTFS - 1  # 203
 
 # struct nand_part_t:  char name[16], uint32 start_block, uint32 num_blocks
 PART_FMT  = '<16sII'
 # struct nand_pt_t header: uint32 magic, version, total_blocks, num_parts
 PT_HDR_FMT = '<IIII'
+
+# Header file that holds the BLOAD_KERNEL_HASH_CHECK gate macro.
+_NAND_PT_H = Path(__file__).resolve().parent.parent / 'src' / 'nand_pt.h'
+
+
+def _read_macro_value(header_path, macro_name):
+    """Return the integer value of `#define <macro_name> <int>` in the
+    given header, or None if the macro is missing/non-integer.
+
+    Mirrors the C build-time gate so the partition-table packer agrees
+    with the bootloader on whether the kernel SHA-256 field is present.
+    """
+    try:
+        text = Path(header_path).read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return None
+    pattern = r'#\s*define\s+' + re.escape(macro_name) + r'\s+(-?\d+)\b'
+    m = re.search(pattern, text)
+    if not m:
+        return None
+    try:
+        return int(m.group(1))
+    except ValueError:
+        return None
 
 
 def nblocks(n_bytes):
@@ -51,9 +83,14 @@ def write_block(img, block_idx, data):
     img.write(padded)
 
 
-def make_partition_table(total_blocks, parts):
+def make_partition_table(total_blocks, parts, kernel_payload=None):
     """
     parts: list of (name_str, start_block, num_blocks)
+    kernel_payload: raw kernel bytes; only consumed when the gate macro
+        BLOAD_KERNEL_HASH_CHECK is 1. The digest is taken over the
+        block-padded payload (0xFF tail to a NAND-block boundary) so it
+        matches what the bootloader sees in DDR after fmc_bload loads
+        `num_blocks * BLOCK_BYTES` worth of NAND.
     Returns bytes for the full nand_pt_t struct.
     """
     header = struct.pack(PT_HDR_FMT, PT_MAGIC, PT_VERSION,
@@ -67,6 +104,17 @@ def make_partition_table(total_blocks, parts):
     parts_data += empty * (PT_MAX_PARTS - len(parts))
 
     body = header + parts_data
+
+    # Optional gated SHA-256 of the block-padded kernel payload, mirrors
+    # the gated `uint8_t kernel_sha256[32]` field in nand_pt_t. At
+    # macro=0 (default) this branch is dead and the PT block stays at
+    # its iter-43 212-byte layout. At macro=1 the digest is packed
+    # between `parts` and the trailing checksum.
+    if (_read_macro_value(_NAND_PT_H, 'BLOAD_KERNEL_HASH_CHECK') or 0) != 0:
+        if kernel_payload is not None:
+            padded = kernel_payload + b'\xff' * ((-len(kernel_payload)) % BLOCK)
+            body += hashlib.sha256(padded).digest()
+
     checksum = sum(body) & 0xFFFFFFFF
     return body + struct.pack('<I', checksum)
 
@@ -91,6 +139,7 @@ def main():
 
     parts = []
     placements = []   # (label, block, raw_size_bytes)
+    kernel_data = None
 
     with img_path.open('r+b') as img:
         # Bootloader: primary at block 0, redundant at block 1
@@ -101,12 +150,18 @@ def main():
         placements.append((Path(args.boot).name + ' [0]', BLOCK_BOOT,     len(boot_data)))
         placements.append((Path(args.boot).name + ' [1]', BLOCK_BOOT + 1, len(boot_data)))
 
-        # DTB at block 3 (fixed, even if absent -- kernel still starts at 4)
+        # DTB at block 3 (fixed, even if absent -- kernel still starts at 4).
+        # Also write a mirror copy at BLOCK_DTB_MIRROR so the bootloader can
+        # fall back when the primary DTB block is wiped.
+        dtb_data = None
         if args.dtb:
             dtb_data = Path(args.dtb).read_bytes()
             write_block(img, BLOCK_DTB, dtb_data)
+            write_block(img, BLOCK_DTB_MIRROR, dtb_data)
             parts.append(('dtb', BLOCK_DTB, nblocks(len(dtb_data))))
             placements.append((Path(args.dtb).name, BLOCK_DTB, len(dtb_data)))
+            placements.append((Path(args.dtb).name + ' [mirror]',
+                               BLOCK_DTB_MIRROR, len(dtb_data)))
 
         # Kernel at block 4; always occupies KERNEL_MAX_BLOCKS regardless of actual size
         if args.kernel:
@@ -131,11 +186,17 @@ def main():
             placements.append((Path(args.rootfs).name, BLOCK_ROOTFS, len(rootfs_data)))
             total_blocks = BLOCK_ROOTFS + rootfs_blks
 
-        # Partition table at block 2 (written last, after total_blocks is known)
+        # Partition table at block 2 (written last, after total_blocks is
+        # known). Also written at BLOCK_PT_MIRROR for the redundant-copy
+        # boot path.
         parts.append(('ptable', BLOCK_PT, 1))
-        pt_bytes = make_partition_table(total_blocks, parts)
+        pt_bytes = make_partition_table(total_blocks, parts,
+                                        kernel_payload=kernel_data)
         write_block(img, BLOCK_PT, pt_bytes)
+        write_block(img, BLOCK_PT_MIRROR, pt_bytes)
         placements.append(('partition table', BLOCK_PT, len(pt_bytes)))
+        placements.append(('partition table [mirror]',
+                           BLOCK_PT_MIRROR, len(pt_bytes)))
 
     # Summary
     placements.sort(key=lambda x: x[1])

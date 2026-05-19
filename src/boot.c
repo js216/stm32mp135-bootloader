@@ -9,6 +9,7 @@
 
 #include "boot.h"
 #include "defaults.h"
+#include "fmc.h"
 #include "printf.h"
 #include "stm32mp135fxx_ca7.h"
 #include <inttypes.h>
@@ -40,6 +41,13 @@ void boot_jump(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 
    if ((argc == 1) && (arg1 >= DRAM_MEM_BASE))
       addr = arg1;
+
+#ifdef NAND_FLASH
+   if (!fmc_is_kernel_loaded()) {
+      my_printf("jump: no kernel loaded\r\n");
+      return;
+   }
+#endif
 
    my_printf("Jumping to address 0x%" PRIX32 "...\r\n", addr);
 
