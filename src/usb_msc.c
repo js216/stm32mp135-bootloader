@@ -39,6 +39,7 @@
 #define MSC_PACKET_SIZE_HI ((uint8_t)(MSC_PACKET_SIZE >> 8))
 #define MSC_BLOCK_SIZE  512U
 #define MSC_BURST_BLOCKS 128U
+#define MSC_SD_BURST_BLOCKS 128U
 
 #define USB_REQ_GET_STATUS        0x00U
 #define USB_REQ_CLEAR_FEATURE     0x01U
@@ -125,7 +126,7 @@ static uint8_t ep0_status[2] __attribute__((aligned(32)));
 static uint8_t cbw_buf[31] __attribute__((aligned(32)));
 static uint8_t csw_buf[13] __attribute__((aligned(32)));
 #ifndef NAND_FLASH
-static uint8_t block_buf[MSC_BLOCK_SIZE] __attribute__((aligned(32)));
+static uint8_t *const block_buf = (uint8_t *)FMC_DDR_BUF_ADDR;
 #endif
 static uint8_t ctrl_buf[64] __attribute__((aligned(32)));
 
@@ -196,14 +197,14 @@ static uint32_t storage_blocks(void)
 }
 
 #ifndef NAND_FLASH
-static int storage_read(uint32_t lba, uint8_t *buf)
+static int storage_read(uint32_t lba, uint8_t *buf, uint32_t blocks)
 {
-   return sd_read_blocks(lba, buf, 1U);
+   return sd_read_blocks(lba, buf, blocks);
 }
 
-static int storage_write(uint32_t lba, const uint8_t *buf)
+static int storage_write(uint32_t lba, const uint8_t *buf, uint32_t blocks)
 {
-   return sd_write_blocks(lba, buf, 1U);
+   return sd_write_blocks(lba, buf, blocks);
 }
 #endif
 
@@ -323,17 +324,20 @@ static void data_in_next_block(void)
       return;
    }
 #ifndef NAND_FLASH
-   if (storage_read(data_lba, block_buf) != 0) {
+   uint32_t blocks = data_blocks;
+   if (blocks > MSC_SD_BURST_BLOCKS)
+      blocks = MSC_SD_BURST_BLOCKS;
+   uint32_t len = blocks * MSC_BLOCK_SIZE;
+   if (storage_read(data_lba, block_buf, blocks) != 0) {
       set_sense(0x03U, 0x11U, 0x00U);
       send_csw(1U);
       return;
    }
-   data_lba++;
-   data_blocks--;
-   csw.residue = (csw.residue >= MSC_BLOCK_SIZE) ? csw.residue - MSC_BLOCK_SIZE
-                                                 : 0U;
+   data_lba += blocks;
+   data_blocks -= blocks;
+   csw.residue = (csw.residue >= len) ? csw.residue - len : 0U;
    L1C_CleanDCacheAll();
-   (void)HAL_PCD_EP_Transmit(&hpcd, MSC_IN_EP, block_buf, MSC_BLOCK_SIZE);
+   (void)HAL_PCD_EP_Transmit(&hpcd, MSC_IN_EP, block_buf, len);
 #else
    uint32_t blocks = data_blocks;
    if (blocks > MSC_BURST_BLOCKS)
@@ -351,8 +355,12 @@ static void data_in_next_block(void)
 static void data_out_next_block(void)
 {
 #ifndef NAND_FLASH
+   uint32_t blocks = data_blocks;
+   if (blocks > MSC_SD_BURST_BLOCKS)
+      blocks = MSC_SD_BURST_BLOCKS;
+   data_len = blocks * MSC_BLOCK_SIZE;
    L1C_CleanInvalidateDCacheAll();
-   (void)HAL_PCD_EP_Receive(&hpcd, MSC_OUT_EP, block_buf, MSC_BLOCK_SIZE);
+   (void)HAL_PCD_EP_Receive(&hpcd, MSC_OUT_EP, block_buf, data_len);
 #else
    uint32_t blocks = data_blocks;
    if (blocks > MSC_BURST_BLOCKS)
@@ -688,19 +696,19 @@ void HAL_PCD_DataOutStageCallback(PCD_HandleTypeDef *ph, uint8_t epnum)
    } else if (bot_state == BOT_DATA_OUT && rx != 0U) {
       L1C_CleanInvalidateDCacheAll();
 #ifndef NAND_FLASH
-      if (rx != MSC_BLOCK_SIZE) {
+      if (rx != data_len || data_len == 0U) {
          bot_recv_cbw();
          return;
       }
-      if (storage_write(data_lba, block_buf) != 0) {
+      uint32_t blocks = data_len / MSC_BLOCK_SIZE;
+      if (storage_write(data_lba, block_buf, blocks) != 0) {
          set_sense(0x03U, 0x0CU, 0x00U);
          send_csw(1U);
          return;
       }
-      data_lba++;
-      data_blocks--;
-      csw.residue = (csw.residue >= MSC_BLOCK_SIZE) ? csw.residue - MSC_BLOCK_SIZE
-                                                    : 0U;
+      data_lba += blocks;
+      data_blocks -= blocks;
+      csw.residue = (csw.residue >= data_len) ? csw.residue - data_len : 0U;
 #else
       if (rx != data_len || data_len == 0U) {
          bot_recv_cbw();

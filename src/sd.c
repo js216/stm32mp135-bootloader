@@ -90,7 +90,7 @@ void sd_init(void)
    sd_handle.Init.ClockPowerSave      = SDMMC_CLOCK_POWER_SAVE_DISABLE;
    sd_handle.Init.BusWide             = SDMMC_BUS_WIDE_4B;
    sd_handle.Init.HardwareFlowControl = SDMMC_HARDWARE_FLOW_CONTROL_DISABLE;
-   sd_handle.Init.ClockDiv            = 4;
+   sd_handle.Init.ClockDiv            = 2;
 
    if (HAL_SD_Init(&sd_handle) != HAL_OK) {
       ERROR("HAL_SD_Init");
