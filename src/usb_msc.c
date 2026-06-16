@@ -7,20 +7,20 @@
  */
 
 #include "usb_msc.h"
-#include "board.h"
+#include "core_ca.h"
 #include "debug.h"
 #include "defaults.h"
 #include "irq.h"
 #include "irq_ctrl.h"
-#include "printf.h"
 #include "stm32mp135fxx_ca7.h"
-#include "core_ca.h"
+#include "stm32mp13xx.h"
 #include "stm32mp13xx_hal.h"
 #include "stm32mp13xx_hal_def.h"
 #include "stm32mp13xx_hal_pcd.h"
 #include "stm32mp13xx_hal_pcd_ex.h"
 #include "stm32mp13xx_hal_rcc.h"
 #include "stm32mp13xx_hal_rcc_ex.h"
+#include "stm32mp13xx_ll_usb.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
@@ -31,14 +31,14 @@
 #include "fmc.h"
 #endif
 
-#define MSC_IN_EP       0x81U
-#define MSC_OUT_EP      0x01U
-#define EP0_SIZE        64U
-#define MSC_PACKET_SIZE 512U
-#define MSC_PACKET_SIZE_LO ((uint8_t)(MSC_PACKET_SIZE & 0xFFU))
-#define MSC_PACKET_SIZE_HI ((uint8_t)(MSC_PACKET_SIZE >> 8))
-#define MSC_BLOCK_SIZE  512U
-#define MSC_BURST_BLOCKS 128U
+#define MSC_IN_EP           0x81U
+#define MSC_OUT_EP          0x01U
+#define EP0_SIZE            64U
+#define MSC_PACKET_SIZE     512U
+#define MSC_PACKET_SIZE_LO  ((uint8_t)(MSC_PACKET_SIZE & 0xFFU))
+#define MSC_PACKET_SIZE_HI  ((uint8_t)(MSC_PACKET_SIZE >> 8U))
+#define MSC_BLOCK_SIZE      512U
+#define MSC_BURST_BLOCKS    128U
 #define MSC_SD_BURST_BLOCKS 128U
 
 #define USB_REQ_GET_STATUS        0x00U
@@ -97,7 +97,6 @@ struct csw {
    uint32_t sig;
    uint32_t tag;
    uint32_t residue;
-   uint8_t status;
 };
 
 enum bot_state {
@@ -107,7 +106,7 @@ enum bot_state {
    BOT_SEND_CSW,
 };
 
-static PCD_HandleTypeDef hpcd;
+static PCD_HandleTypeDef pcd;
 static uint8_t configured;
 static uint8_t ep0_wait_status_out;
 static enum bot_state bot_state;
@@ -131,15 +130,43 @@ static uint8_t *const block_buf = (uint8_t *)FMC_DDR_BUF_ADDR;
 static uint8_t ctrl_buf[64] __attribute__((aligned(32)));
 
 static const uint8_t dev_desc[] = {
-    18, 1, 0x00, 0x02, 0, 0, 0, EP0_SIZE, 0x83, 0x04, 0x20, 0x57, 0x00, 0x01,
-    1,  2, 3,    1,
+    18,   1,    0x00, 0x02, 0,    0, 0, EP0_SIZE, 0x83,
+    0x04, 0x20, 0x57, 0x00, 0x01, 1, 2, 3,        1,
 };
 
 static const uint8_t cfg_desc[] = {
-    9,  2, 32, 0, 1, 1, 0, 0x80, 50,
-    9,  4, 0,  0, 2, 8, 6, 0x50, 0,
-    7,  5, MSC_IN_EP,  2, MSC_PACKET_SIZE_LO, MSC_PACKET_SIZE_HI, 0,
-    7,  5, MSC_OUT_EP, 2, MSC_PACKET_SIZE_LO, MSC_PACKET_SIZE_HI, 0,
+    9,
+    2,
+    32,
+    0,
+    1,
+    1,
+    0,
+    0x80,
+    50,
+    9,
+    4,
+    0,
+    0,
+    2,
+    8,
+    6,
+    0x50,
+    0,
+    7,
+    5,
+    MSC_IN_EP,
+    2,
+    MSC_PACKET_SIZE_LO,
+    MSC_PACKET_SIZE_HI,
+    0,
+    7,
+    5,
+    MSC_OUT_EP,
+    2,
+    MSC_PACKET_SIZE_LO,
+    MSC_PACKET_SIZE_HI,
+    0,
 };
 
 static const uint8_t qual_desc[] = {
@@ -150,33 +177,33 @@ static const uint8_t lang_desc[] = {4, USB_DESC_STRING, 0x09, 0x04};
 
 static uint16_t rd16(const uint8_t *p)
 {
-   return (uint16_t)p[0] | ((uint16_t)p[1] << 8);
+   return (uint16_t)((uint32_t)p[0] | ((uint32_t)p[1] << 8U));
 }
 
 static uint32_t rd32be(const uint8_t *p)
 {
-   return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) |
-          ((uint32_t)p[2] << 8) | (uint32_t)p[3];
+   return ((uint32_t)p[0] << 24U) | ((uint32_t)p[1] << 16U) |
+          ((uint32_t)p[2] << 8U) | (uint32_t)p[3];
 }
 
 static uint16_t rd16be(const uint8_t *p)
 {
-   return ((uint16_t)p[0] << 8) | (uint16_t)p[1];
+   return (uint16_t)(((uint32_t)p[0] << 8U) | (uint32_t)p[1]);
 }
 
 static void wr32(uint8_t *p, uint32_t v)
 {
    p[0] = (uint8_t)v;
-   p[1] = (uint8_t)(v >> 8);
-   p[2] = (uint8_t)(v >> 16);
-   p[3] = (uint8_t)(v >> 24);
+   p[1] = (uint8_t)(v >> 8U);
+   p[2] = (uint8_t)(v >> 16U);
+   p[3] = (uint8_t)(v >> 24U);
 }
 
 static void wr32be(uint8_t *p, uint32_t v)
 {
-   p[0] = (uint8_t)(v >> 24);
-   p[1] = (uint8_t)(v >> 16);
-   p[2] = (uint8_t)(v >> 8);
+   p[0] = (uint8_t)(v >> 24U);
+   p[1] = (uint8_t)(v >> 16U);
+   p[2] = (uint8_t)(v >> 8U);
    p[3] = (uint8_t)v;
 }
 
@@ -214,19 +241,19 @@ static void ep0_send(const uint8_t *buf, uint16_t len, uint16_t req_len)
       len = req_len;
    L1C_CleanDCacheAll();
    ep0_wait_status_out = 1U;
-   (void)HAL_PCD_EP_Transmit(&hpcd, 0x80U, (uint8_t *)buf, len);
+   (void)HAL_PCD_EP_Transmit(&pcd, 0x80U, (uint8_t *)buf, len);
 }
 
 static void ep0_zlp(void)
 {
    ep0_wait_status_out = 0U;
-   (void)HAL_PCD_EP_Transmit(&hpcd, 0x80U, ctrl_buf, 0U);
+   (void)HAL_PCD_EP_Transmit(&pcd, 0x80U, ctrl_buf, 0U);
 }
 
 static void ep0_stall(void)
 {
-   (void)HAL_PCD_EP_SetStall(&hpcd, 0x80U);
-   (void)HAL_PCD_EP_SetStall(&hpcd, 0x00U);
+   (void)HAL_PCD_EP_SetStall(&pcd, 0x80U);
+   (void)HAL_PCD_EP_SetStall(&pcd, 0x00U);
 }
 
 static const char *unique_serial(void)
@@ -238,29 +265,34 @@ static const char *unique_serial(void)
    static char buf[13];
    if (buf[0] == '\0') {
       static const char hex[] = "0123456789ABCDEF";
-      uint32_t w0 = HAL_GetUIDw0();
-      uint32_t w1 = HAL_GetUIDw1();
-      for (int i = 0; i < 8; i++) {
-         buf[i] = hex[(w0 >> (28 - i * 4)) & 0xF];
+      uint32_t w0             = HAL_GetUIDw0();
+      uint32_t w1             = HAL_GetUIDw1();
+      for (unsigned i = 0; i < 8U; i++) {
+         buf[i] = hex[(w0 >> (28U - i * 4U)) & 0xFU];
       }
-      for (int i = 0; i < 4; i++) {
-         buf[8 + i] = hex[(w1 >> (12 - i * 4)) & 0xF];
+      for (unsigned i = 0; i < 4U; i++) {
+         buf[8U + i] = hex[(w1 >> (12U - i * 4U)) & 0xFU];
       }
       buf[12] = '\0';
    }
    return buf;
 }
 
+static const char *string_for_idx(uint8_t idx)
+{
+   if (idx == 1U)
+      return "STMicroelectronics";
+   if (idx == 2U)
+      return "STM32MP135 MSC";
+   if (idx == 3U)
+      return unique_serial();
+   return NULL;
+}
+
 static uint16_t make_string(uint8_t idx)
 {
-   const char *s = "";
-   if (idx == 1U)
-      s = "STMicroelectronics";
-   else if (idx == 2U)
-      s = "STM32MP135 MSC";
-   else if (idx == 3U)
-      s = unique_serial();
-   else
+   const char *s = string_for_idx(idx);
+   if (s == NULL)
       return 0U;
 
    uint16_t n = 2U;
@@ -277,13 +309,13 @@ static void bot_recv_cbw(void)
 {
    bot_state = BOT_WAIT_CBW;
    L1C_CleanInvalidateDCacheAll();
-   (void)HAL_PCD_EP_Receive(&hpcd, MSC_OUT_EP, cbw_buf, sizeof(cbw_buf));
+   (void)HAL_PCD_EP_Receive(&pcd, MSC_OUT_EP, cbw_buf, sizeof(cbw_buf));
 }
 
 static void open_msc_eps(void)
 {
-   (void)HAL_PCD_EP_Open(&hpcd, MSC_IN_EP, MSC_PACKET_SIZE, EP_TYPE_BULK);
-   (void)HAL_PCD_EP_Open(&hpcd, MSC_OUT_EP, MSC_PACKET_SIZE, EP_TYPE_BULK);
+   (void)HAL_PCD_EP_Open(&pcd, MSC_IN_EP, MSC_PACKET_SIZE, EP_TYPE_BULK);
+   (void)HAL_PCD_EP_Open(&pcd, MSC_OUT_EP, MSC_PACKET_SIZE, EP_TYPE_BULK);
    bot_recv_cbw();
 }
 
@@ -296,7 +328,7 @@ static void send_csw(uint8_t status)
    csw_buf[12] = status;
    bot_state   = BOT_SEND_CSW;
    L1C_CleanDCacheAll();
-   (void)HAL_PCD_EP_Transmit(&hpcd, MSC_IN_EP, csw_buf, sizeof(csw_buf));
+   (void)HAL_PCD_EP_Transmit(&pcd, MSC_IN_EP, csw_buf, sizeof(csw_buf));
 }
 
 static void data_in_start(uint8_t *buf, uint32_t len)
@@ -314,7 +346,7 @@ static void data_in_start(uint8_t *buf, uint32_t len)
       return;
    }
    L1C_CleanDCacheAll();
-   (void)HAL_PCD_EP_Transmit(&hpcd, MSC_IN_EP, data_ptr, xfer);
+   (void)HAL_PCD_EP_Transmit(&pcd, MSC_IN_EP, data_ptr, xfer);
 }
 
 static void data_in_next_block(void)
@@ -337,7 +369,7 @@ static void data_in_next_block(void)
    data_blocks -= blocks;
    csw.residue = (csw.residue >= len) ? csw.residue - len : 0U;
    L1C_CleanDCacheAll();
-   (void)HAL_PCD_EP_Transmit(&hpcd, MSC_IN_EP, block_buf, len);
+   (void)HAL_PCD_EP_Transmit(&pcd, MSC_IN_EP, block_buf, len);
 #else
    uint32_t blocks = data_blocks;
    if (blocks > MSC_BURST_BLOCKS)
@@ -348,7 +380,7 @@ static void data_in_next_block(void)
    data_blocks -= blocks;
    csw.residue = (csw.residue >= len) ? csw.residue - len : 0U;
    L1C_CleanDCacheAll();
-   (void)HAL_PCD_EP_Transmit(&hpcd, MSC_IN_EP, buf, len);
+   (void)HAL_PCD_EP_Transmit(&pcd, MSC_IN_EP, buf, len);
 #endif
 }
 
@@ -360,7 +392,7 @@ static void data_out_next_block(void)
       blocks = MSC_SD_BURST_BLOCKS;
    data_len = blocks * MSC_BLOCK_SIZE;
    L1C_CleanInvalidateDCacheAll();
-   (void)HAL_PCD_EP_Receive(&hpcd, MSC_OUT_EP, block_buf, data_len);
+   (void)HAL_PCD_EP_Receive(&pcd, MSC_OUT_EP, block_buf, data_len);
 #else
    uint32_t blocks = data_blocks;
    if (blocks > MSC_BURST_BLOCKS)
@@ -368,7 +400,7 @@ static void data_out_next_block(void)
    data_len = blocks * MSC_BLOCK_SIZE;
    data_ptr = (uint8_t *)(FMC_DDR_BUF_ADDR + data_lba * MSC_BLOCK_SIZE);
    L1C_CleanInvalidateDCacheAll();
-   (void)HAL_PCD_EP_Receive(&hpcd, MSC_OUT_EP, data_ptr, data_len);
+   (void)HAL_PCD_EP_Receive(&pcd, MSC_OUT_EP, data_ptr, data_len);
 #endif
 }
 
@@ -387,19 +419,23 @@ static void scsi_fail(void)
 
 static void handle_cbw(void)
 {
-   memcpy(&cbw, cbw_buf, sizeof(cbw));
+   memcpy(&cbw, cbw_buf, sizeof(cbw_buf));
    csw.tag     = cbw.tag;
    csw.residue = cbw.data_len;
 
-   if (cbw.sig != CBW_SIGNATURE || cbw.cb_len == 0U || cbw.cb_len > 16U) {
-      (void)HAL_PCD_EP_SetStall(&hpcd, MSC_IN_EP);
-      (void)HAL_PCD_EP_SetStall(&hpcd, MSC_OUT_EP);
+   /* Reject malformed CBWs: bad signature, non-zero LUN (single-LUN device),
+    * reserved direction bits set (only bit 7 of flags is defined), or an
+    * out-of-range command length. Valid hosts never trip these. */
+   if (cbw.sig != CBW_SIGNATURE || cbw.lun != 0U || (cbw.flags & 0x7FU) != 0U ||
+       cbw.cb_len == 0U || cbw.cb_len > 16U) {
+      (void)HAL_PCD_EP_SetStall(&pcd, MSC_IN_EP);
+      (void)HAL_PCD_EP_SetStall(&pcd, MSC_OUT_EP);
       return;
    }
 
-   uint8_t op       = cbw.cb[0];
-   uint32_t blocks  = 0U;
-   uint32_t lba     = 0U;
+   uint8_t op        = cbw.cb[0];
+   uint32_t blocks   = 0U;
+   uint32_t lba      = 0U;
    uint32_t capacity = storage_blocks();
    set_sense(0U, 0U, 0U);
    memset(ctrl_buf, 0, sizeof(ctrl_buf));
@@ -465,7 +501,8 @@ static void handle_cbw(void)
             scsi_good_no_data();
             break;
          }
-         if (lba + blocks > capacity || cbw.data_len < blocks * MSC_BLOCK_SIZE) {
+         if (lba + blocks > capacity ||
+             cbw.data_len < blocks * MSC_BLOCK_SIZE) {
             set_sense(0x05U, 0x21U, 0x00U);
             scsi_fail();
             break;
@@ -483,7 +520,8 @@ static void handle_cbw(void)
             scsi_good_no_data();
             break;
          }
-         if (lba + blocks > capacity || cbw.data_len < blocks * MSC_BLOCK_SIZE) {
+         if (lba + blocks > capacity ||
+             cbw.data_len < blocks * MSC_BLOCK_SIZE) {
             set_sense(0x05U, 0x21U, 0x00U);
             scsi_fail();
             break;
@@ -501,14 +539,38 @@ static void handle_cbw(void)
    }
 }
 
+static const uint8_t *get_descriptor(uint8_t desc_type, uint8_t desc_idx,
+                                     uint16_t *len)
+{
+   const uint8_t *buf = NULL;
+   *len               = 0U;
+   if (desc_type == USB_DESC_DEVICE) {
+      buf  = dev_desc;
+      *len = sizeof(dev_desc);
+   } else if (desc_type == USB_DESC_CONFIGURATION) {
+      buf  = cfg_desc;
+      *len = sizeof(cfg_desc);
+   } else if (desc_type == USB_DESC_DEVICE_QUAL) {
+      buf  = qual_desc;
+      *len = sizeof(qual_desc);
+   } else if (desc_type == USB_DESC_STRING && desc_idx == 0U) {
+      buf  = lang_desc;
+      *len = sizeof(lang_desc);
+   } else if (desc_type == USB_DESC_STRING) {
+      *len = make_string(desc_idx);
+      buf  = ctrl_buf;
+   }
+   return buf;
+}
+
 static void handle_setup(void)
 {
-   uint8_t *s = (uint8_t *)hpcd.Setup;
+   uint8_t *s             = (uint8_t *)pcd.Setup;
    struct setup_pkt setup = {
        s[0], s[1], rd16(&s[2]), rd16(&s[4]), rd16(&s[6]),
    };
-   uint8_t desc_type = (uint8_t)(setup.w_value >> 8);
-   uint8_t desc_idx  = (uint8_t)setup.w_value;
+   uint8_t desc_type  = (uint8_t)((uint32_t)setup.w_value >> 8U);
+   uint8_t desc_idx   = (uint8_t)setup.w_value;
    const uint8_t *buf = NULL;
    uint16_t len       = 0U;
 
@@ -519,8 +581,8 @@ static void handle_setup(void)
          ep0_send(ctrl_buf, 1U, setup.w_length);
       } else if (setup.b_request == MSC_REQ_RESET &&
                  (setup.bm_request_type & 0x80U) == 0U) {
-         (void)HAL_PCD_EP_ClrStall(&hpcd, MSC_IN_EP);
-         (void)HAL_PCD_EP_ClrStall(&hpcd, MSC_OUT_EP);
+         (void)HAL_PCD_EP_ClrStall(&pcd, MSC_IN_EP);
+         (void)HAL_PCD_EP_ClrStall(&pcd, MSC_OUT_EP);
          bot_recv_cbw();
          ep0_zlp();
       } else {
@@ -531,22 +593,7 @@ static void handle_setup(void)
 
    switch (setup.b_request) {
       case USB_REQ_GET_DESCRIPTOR:
-         if (desc_type == USB_DESC_DEVICE) {
-            buf = dev_desc;
-            len = sizeof(dev_desc);
-         } else if (desc_type == USB_DESC_CONFIGURATION) {
-            buf = cfg_desc;
-            len = sizeof(cfg_desc);
-         } else if (desc_type == USB_DESC_DEVICE_QUAL) {
-            buf = qual_desc;
-            len = sizeof(qual_desc);
-         } else if (desc_type == USB_DESC_STRING && desc_idx == 0U) {
-            buf = lang_desc;
-            len = sizeof(lang_desc);
-         } else if (desc_type == USB_DESC_STRING) {
-            len = make_string(desc_idx);
-            buf = ctrl_buf;
-         }
+         buf = get_descriptor(desc_type, desc_idx, &len);
          if (buf != NULL && len != 0U)
             ep0_send(buf, len, setup.w_length);
          else
@@ -554,7 +601,7 @@ static void handle_setup(void)
          break;
 
       case USB_REQ_SET_ADDRESS:
-         (void)HAL_PCD_SetAddress(&hpcd, (uint8_t)setup.w_value);
+         (void)HAL_PCD_SetAddress(&pcd, (uint8_t)setup.w_value);
          ep0_zlp();
          break;
 
@@ -584,9 +631,8 @@ static void handle_setup(void)
          break;
 
       case USB_REQ_CLEAR_FEATURE:
-         if ((setup.bm_request_type & 0x1FU) == 0x02U &&
-             setup.w_value == 0U) {
-            (void)HAL_PCD_EP_ClrStall(&hpcd, (uint8_t)setup.w_index);
+         if ((setup.bm_request_type & 0x1FU) == 0x02U && setup.w_value == 0U) {
+            (void)HAL_PCD_EP_ClrStall(&pcd, (uint8_t)setup.w_index);
             ep0_zlp();
          } else {
             ep0_zlp();
@@ -594,9 +640,8 @@ static void handle_setup(void)
          break;
 
       case USB_REQ_SET_FEATURE:
-         if ((setup.bm_request_type & 0x1FU) == 0x02U &&
-             setup.w_value == 0U) {
-            (void)HAL_PCD_EP_SetStall(&hpcd, (uint8_t)setup.w_index);
+         if ((setup.bm_request_type & 0x1FU) == 0x02U && setup.w_value == 0U) {
+            (void)HAL_PCD_EP_SetStall(&pcd, (uint8_t)setup.w_index);
             ep0_zlp();
          } else {
             ep0_stall();
@@ -609,12 +654,12 @@ static void handle_setup(void)
 
 void OTG_IRQHandler(void)
 {
-   HAL_PCD_IRQHandler(&hpcd);
+   HAL_PCD_IRQHandler(&pcd);
 }
 
-void HAL_PCD_MspInit(PCD_HandleTypeDef *ph)
+void HAL_PCD_MspInit(PCD_HandleTypeDef *hpcd)
 {
-   (void)ph;
+   (void)hpcd;
    RCC_PeriphCLKInitTypeDef pclk = {0};
    pclk.PeriphClockSelection     = RCC_PERIPHCLK_USBPHY | RCC_PERIPHCLK_USBO;
    pclk.UsbphyClockSelection     = RCC_USBPHYCLKSOURCE_HSE;
@@ -630,9 +675,8 @@ void HAL_PCD_MspInit(PCD_HandleTypeDef *ph)
    __HAL_RCC_USBO_RELEASE_RESET();
 
    SET_BIT(PWR->CR3, PWR_CR3_USB33DEN);
-   for (uint32_t n = 0; (READ_BIT(PWR->CR3, PWR_CR3_USB33RDY) == 0U) &&
-                        n < 100000U;
-        n++) {
+   for (uint32_t n = 0;
+        (READ_BIT(PWR->CR3, PWR_CR3_USB33RDY) == 0U) && n < 100000U; n++) {
       __asm__ volatile("nop");
    }
 
@@ -642,32 +686,31 @@ void HAL_PCD_MspInit(PCD_HandleTypeDef *ph)
    IRQ_Enable(OTG_IRQn);
 }
 
-void HAL_PCD_ResetCallback(PCD_HandleTypeDef *ph)
+void HAL_PCD_ResetCallback(PCD_HandleTypeDef *hpcd)
 {
-   (void)ph;
-   configured      = 0U;
-   bot_state       = BOT_WAIT_CBW;
-   (void)HAL_PCD_EP_Open(&hpcd, 0x00U, EP0_SIZE, EP_TYPE_CTRL);
-   (void)HAL_PCD_EP_Open(&hpcd, 0x80U, EP0_SIZE, EP_TYPE_CTRL);
+   (void)hpcd;
+   configured = 0U;
+   bot_state  = BOT_WAIT_CBW;
+   (void)HAL_PCD_EP_Open(&pcd, 0x00U, EP0_SIZE, EP_TYPE_CTRL);
+   (void)HAL_PCD_EP_Open(&pcd, 0x80U, EP0_SIZE, EP_TYPE_CTRL);
 }
 
-void HAL_PCD_SetupStageCallback(PCD_HandleTypeDef *ph)
+void HAL_PCD_SetupStageCallback(PCD_HandleTypeDef *hpcd)
 {
-   (void)ph;
+   (void)hpcd;
    handle_setup();
 }
 
-void HAL_PCD_DataInStageCallback(PCD_HandleTypeDef *ph, uint8_t epnum)
+void HAL_PCD_DataInStageCallback(PCD_HandleTypeDef *hpcd, uint8_t epnum)
 {
-   (void)ph;
+   (void)hpcd;
    if (epnum == 0U) {
       if (ep0_wait_status_out != 0U) {
          ep0_wait_status_out = 0U;
-         (void)HAL_PCD_EP_Receive(&hpcd, 0U, ctrl_buf, 0U);
+         (void)HAL_PCD_EP_Receive(&pcd, 0U, ctrl_buf, 0U);
       } else {
-         (void)USB_EP0_OutStart(hpcd.Instance,
-                                (uint8_t)hpcd.Init.dma_enable,
-                                (uint8_t *)hpcd.Setup);
+         (void)USB_EP0_OutStart(pcd.Instance, (uint8_t)pcd.Init.dma_enable,
+                                (uint8_t *)pcd.Setup);
       }
       return;
    }
@@ -683,20 +726,20 @@ void HAL_PCD_DataInStageCallback(PCD_HandleTypeDef *ph, uint8_t epnum)
    }
 }
 
-void HAL_PCD_DataOutStageCallback(PCD_HandleTypeDef *ph, uint8_t epnum)
+void HAL_PCD_DataOutStageCallback(PCD_HandleTypeDef *hpcd, uint8_t epnum)
 {
-   (void)ph;
+   (void)hpcd;
    if (epnum != (MSC_OUT_EP & 0x7FU))
       return;
 
-   uint32_t rx = HAL_PCD_EP_GetRxCount(&hpcd, MSC_OUT_EP);
+   uint32_t rx = HAL_PCD_EP_GetRxCount(&pcd, MSC_OUT_EP);
    if (bot_state == BOT_WAIT_CBW && rx == sizeof(cbw_buf)) {
       L1C_CleanInvalidateDCacheAll();
       handle_cbw();
    } else if (bot_state == BOT_DATA_OUT && rx != 0U) {
       L1C_CleanInvalidateDCacheAll();
 #ifndef NAND_FLASH
-      if (rx != data_len || data_len == 0U) {
+      if (rx != data_len) {
          bot_recv_cbw();
          return;
       }
@@ -710,7 +753,7 @@ void HAL_PCD_DataOutStageCallback(PCD_HandleTypeDef *ph, uint8_t epnum)
       data_blocks -= blocks;
       csw.residue = (csw.residue >= data_len) ? csw.residue - data_len : 0U;
 #else
-      if (rx != data_len || data_len == 0U) {
+      if (rx != data_len) {
          bot_recv_cbw();
          return;
       }
@@ -732,29 +775,29 @@ void HAL_PCD_DataOutStageCallback(PCD_HandleTypeDef *ph, uint8_t epnum)
 
 void usb_msc_init(void)
 {
-   hpcd.Instance = USB_OTG_HS;
-   hpcd.Init.dev_endpoints = 4U;
-   hpcd.Init.speed = PCD_SPEED_HIGH;
-   hpcd.Init.dma_enable = 0U;
-   hpcd.Init.phy_itface = PCD_PHY_UTMI;
-   hpcd.Init.Sof_enable = 0U;
-   hpcd.Init.low_power_enable = 0U;
-   hpcd.Init.lpm_enable = 0U;
-   hpcd.Init.battery_charging_enable = 0U;
+   pcd.Instance                     = USB_OTG_HS;
+   pcd.Init.dev_endpoints           = 4U;
+   pcd.Init.speed                   = PCD_SPEED_HIGH;
+   pcd.Init.dma_enable              = 0U;
+   pcd.Init.phy_itface              = PCD_PHY_UTMI;
+   pcd.Init.Sof_enable              = 0U;
+   pcd.Init.low_power_enable        = 0U;
+   pcd.Init.lpm_enable              = 0U;
+   pcd.Init.battery_charging_enable = 0U;
 #ifdef EVB
-   hpcd.Init.vbus_sensing_enable = 1U;
+   pcd.Init.vbus_sensing_enable = 1U;
 #else
-   hpcd.Init.vbus_sensing_enable = 0U;
+   pcd.Init.vbus_sensing_enable = 0U;
 #endif
-   hpcd.Init.use_dedicated_ep1 = 0U;
-   hpcd.Init.use_external_vbus = 0U;
+   pcd.Init.use_dedicated_ep1 = 0U;
+   pcd.Init.use_external_vbus = 0U;
 
-   if (HAL_PCD_Init(&hpcd) != HAL_OK)
+   if (HAL_PCD_Init(&pcd) != HAL_OK)
       ERROR("USB PCD init");
-   (void)HAL_PCDEx_SetRxFiFo(&hpcd, 0x200U);
-   (void)HAL_PCDEx_SetTxFiFo(&hpcd, 0U, 0x40U);
-   (void)HAL_PCDEx_SetTxFiFo(&hpcd, 1U, 0x200U);
+   (void)HAL_PCDEx_SetRxFiFo(&pcd, 0x200U);
+   (void)HAL_PCDEx_SetTxFiFo(&pcd, 0U, 0x40U);
+   (void)HAL_PCDEx_SetTxFiFo(&pcd, 1U, 0x200U);
    HAL_Delay(250U);
-   if (HAL_PCD_Start(&hpcd) != HAL_OK)
+   if (HAL_PCD_Start(&pcd) != HAL_OK)
       ERROR("USB PCD start");
 }

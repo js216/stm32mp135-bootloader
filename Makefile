@@ -74,8 +74,12 @@ tidy:
 		-extra-arg=-I/usr/lib/arm-none-eabi/include
 
 cppcheck:
+	# missingIncludeSystem: cppcheck >=2.x split the std-header "not found"
+	# note out of missingInclude; exhaustive: analyze all branches (clears the
+	# normalCheckLevelMaxBranches limit). Neither hides a finding in our code.
 	cppcheck --enable=all --inconclusive --std=c99 --force --quiet \
-	--inline-suppr --error-exitcode=1 --suppress=missingInclude \
+	--inline-suppr --error-exitcode=1 --check-level=exhaustive \
+	--suppress=missingInclude --suppress=missingIncludeSystem \
 	'--suppress=*:drivers/*' src util drivers
 
 inclusions: $(INC_SRCS) scripts/inclusions.py

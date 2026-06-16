@@ -25,37 +25,28 @@
 #define CTP_REG_ID         0x8140U
 #define CTP_REG_STATUS     0x814EU
 
-struct ctp_touch_point {
-   uint8_t TRACK_ID;
-   uint8_t XL;
-   uint8_t XH;
-   uint8_t YL;
-   uint8_t YH;
-   uint8_t SL;
-   uint8_t SH;
-   uint8_t RESERVED;
-};
-
-struct ctp_touch_data {
-   uint8_t STATUS;
-   struct ctp_touch_point TOUCH[5];
-};
+/* Goodix touch report: byte 0 = status (bit7 = touch present, bits0-3 = count),
+ * then up to 5 points of 8 bytes each: [0] track id, [1] X low, [2] X high,
+ * [3] Y low, [4] Y high, [5..7] size/reserved. Parsed by offset; only the
+ * status byte and point 0's X/Y are used. */
+#define CTP_POINT0_OFF 1U
 
 static void ctp_print_last_touch(void);
 
-static inline uint8_t touch_point_get_num(uint8_t track_id)
+static inline uint8_t touch_status_get_num(uint8_t status)
 {
-   return track_id & 0x0FU;
+   return status & 0x0FU;
 }
 
-static inline uint16_t touch_point_get_x(const struct ctp_touch_point *pt)
+/* pt points to a point's first byte (track id). */
+static inline uint16_t touch_point_get_x(const uint8_t *pt)
 {
-   return ((uint32_t)(pt->XH) << 8U) | pt->XL;
+   return (uint16_t)(((uint32_t)pt[2] << 8U) | (uint32_t)pt[1]);
 }
 
-static inline uint16_t touch_point_get_y(const struct ctp_touch_point *pt)
+static inline uint16_t touch_point_get_y(const uint8_t *pt)
 {
-   return ((uint32_t)(pt->YH) << 8U) | pt->YL;
+   return (uint16_t)(((uint32_t)pt[4] << 8U) | (uint32_t)pt[3]);
 }
 
 // global variables
@@ -101,8 +92,7 @@ static int ctp_read_touch(void)
       return -1;
    }
 
-   struct ctp_touch_data *data = (struct ctp_touch_data *)touch_buf;
-   if (!(((uint32_t)data->STATUS & 0x80U) >> 7U)) {
+   if (!(((uint32_t)touch_buf[0] & 0x80U) >> 7U)) {
       return 0;
    }
 
@@ -244,14 +234,13 @@ static void ctp_print_last_touch(void)
       return;
    }
 
-   struct ctp_touch_data *data = (struct ctp_touch_data *)touch_buf;
-   int num                     = touch_point_get_num(data->STATUS);
+   int num = touch_status_get_num(touch_buf[0]);
    if (num == 0) {
       last_x = last_y = -1;
       return;
    }
 
-   last_x = touch_point_get_x(&data->TOUCH[0]);
-   last_y = touch_point_get_y(&data->TOUCH[0]);
+   last_x = touch_point_get_x(&touch_buf[CTP_POINT0_OFF]);
+   last_y = touch_point_get_y(&touch_buf[CTP_POINT0_OFF]);
    my_printf("CTP: touch #%d at (%d,%d)\r\n", 1, last_x, last_y);
 }

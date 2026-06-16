@@ -8,7 +8,6 @@
  */
 
 #include "sd.h"
-#include "board.h"
 #include "irq.h"
 
 void SDMMC1_IRQHandler(void)
@@ -100,7 +99,7 @@ void sd_init(void)
       ;
 }
 
-void sd_read(uint32_t lba, uint32_t num_blocks, uint32_t dest_addr)
+static void sd_read(uint32_t lba, uint32_t num_blocks, uint32_t dest_addr)
 {
    if (num_blocks == 0)
       num_blocks = 1;

@@ -213,13 +213,13 @@ typedef union {
       uint32_t I : 1; /*!< \brief bit:      7  IRQ mask bit */
       uint32_t A : 1; /*!< \brief bit:      8  Asynchronous abort mask bit */
       uint32_t E : 1; /*!< \brief bit:      9  Endianness execution state bit */
-      uint32_t IT1
-          : 6; /*!< \brief bit: 10..15  If-Then execution state bits 2-7 */
+      uint32_t
+          IT1 : 6; /*!< \brief bit: 10..15  If-Then execution state bits 2-7 */
       uint32_t GE : 4; /*!< \brief bit: 16..19  Greater than or Equal flags */
       RESERVED(0 : 4, uint32_t)
       uint32_t J : 1; /*!< \brief bit:     24  Jazelle bit */
-      uint32_t IT0
-          : 2; /*!< \brief bit: 25..26  If-Then execution state bits 0-1 */
+      uint32_t
+          IT0 : 2; /*!< \brief bit: 25..26  If-Then execution state bits 0-1 */
       uint32_t Q : 1; /*!< \brief bit:     27  Saturation condition flag */
       uint32_t V : 1; /*!< \brief bit:     28  Overflow condition code flag */
       uint32_t C : 1; /*!< \brief bit:     29  Carry condition code flag */
@@ -308,15 +308,15 @@ typedef union {
       uint32_t WXN : 1;  /*!< \brief bit:    19  Write permission implies XN */
       uint32_t UWXN : 1; /*!< \brief bit:    20  Unprivileged write permission
                             implies PL1 XN */
-      uint32_t FI
-          : 1; /*!< \brief bit:    21  Fast interrupts configuration enable */
-      uint32_t U : 1; /*!< \brief bit:    22  Alignment model */
+      uint32_t FI : 1;   /*!< \brief bit:    21  Fast interrupts configuration
+                            enable */
+      uint32_t U : 1;    /*!< \brief bit:    22  Alignment model */
       RESERVED(5 : 1, uint32_t)
       uint32_t VE : 1; /*!< \brief bit:    24  Interrupt Vectors Enable */
       uint32_t EE : 1; /*!< \brief bit:    25  Exception Endianness */
       RESERVED(6 : 1, uint32_t)
-      uint32_t NMFI
-          : 1; /*!< \brief bit:    27  Non-maskable FIQ (NMFI) support */
+      uint32_t
+          NMFI : 1; /*!< \brief bit:    27  Non-maskable FIQ (NMFI) support */
       uint32_t TRE : 1; /*!< \brief bit:    28  TEX remap enable. */
       uint32_t AFE : 1; /*!< \brief bit:    29  Access flag enable */
       uint32_t TE : 1;  /*!< \brief bit:    30  Thumb Exception enable */
@@ -395,24 +395,24 @@ typedef union {
 #if __CORTEX_A == 5 || defined(DOXYGEN)
    /** \brief Structure used for bit access on Cortex-A5 */
    struct {
-      uint32_t FW
-          : 1; /*!< \brief bit:      0  Cache and TLB maintenance broadcast */
+      uint32_t FW : 1; /*!< \brief bit:      0  Cache and TLB maintenance
+                          broadcast */
       RESERVED(0 : 5, uint32_t)
       uint32_t SMP : 1; /*!< \brief bit:     6  Enables coherent requests to the
                            processor */
-      uint32_t EXCL
-          : 1; /*!< \brief bit:     7  Exclusive L1/L2 cache control */
+      uint32_t
+          EXCL : 1; /*!< \brief bit:     7  Exclusive L1/L2 cache control */
       RESERVED(1 : 2, uint32_t)
       uint32_t DODMBS : 1; /*!< \brief bit:    10  Disable optimized data memory
                               barrier behavior */
-      uint32_t DWBST
-          : 1; /*!< \brief bit:    11  AXI data write bursts to Normal memory */
+      uint32_t DWBST : 1;  /*!< \brief bit:    11  AXI data write bursts to
+                              Normal memory */
       uint32_t RADIS : 1;  /*!< \brief bit:    12  L1 Data Cache read-allocate
                               mode disable */
       uint32_t L1PCTL : 2; /*!< \brief bit:13..14  L1 Data prefetch control */
       uint32_t BP : 2;     /*!< \brief bit:16..15  Branch prediction policy */
-      uint32_t RSDIS
-          : 1; /*!< \brief bit:    17  Disable return stack operation */
+      uint32_t
+          RSDIS : 1; /*!< \brief bit:    17  Disable return stack operation */
       uint32_t BTDIS : 1; /*!< \brief bit:    18  Disable indirect Branch Target
                              Address Cache (BTAC) */
       RESERVED(3 : 9, uint32_t)
@@ -444,17 +444,17 @@ typedef union {
 #if __CORTEX_A == 9 || defined(DOXYGEN)
    /** \brief Structure used for bit access on Cortex-A9 */
    struct {
-      uint32_t FW
-          : 1; /*!< \brief bit:     0  Cache and TLB maintenance broadcast */
+      uint32_t
+          FW : 1; /*!< \brief bit:     0  Cache and TLB maintenance broadcast */
       RESERVED(0 : 1, uint32_t)
-      uint32_t L1PE : 1; /*!< \brief bit:     2  Dside prefetch */
-      uint32_t WFLZM
-          : 1; /*!< \brief bit:     3  Cache and TLB maintenance broadcast */
+      uint32_t L1PE : 1;  /*!< \brief bit:     2  Dside prefetch */
+      uint32_t WFLZM : 1; /*!< \brief bit:     3  Cache and TLB maintenance
+                             broadcast */
       RESERVED(1 : 2, uint32_t)
       uint32_t SMP : 1; /*!< \brief bit:     6  Enables coherent requests to the
                            processor */
-      uint32_t EXCL
-          : 1;          /*!< \brief bit:     7  Exclusive L1/L2 cache control */
+      uint32_t
+          EXCL : 1;     /*!< \brief bit:     7  Exclusive L1/L2 cache control */
       uint32_t AOW : 1; /*!< \brief bit:     8  Enable allocation in one cache
                            way only */
       uint32_t PARITY : 1; /*!< \brief bit:     9  Support for parity checking,
@@ -535,42 +535,42 @@ typedef union {
 /* CP15 Register CPACR */
 typedef union {
    struct {
-      uint32_t CP0
-          : 2; /*!< \brief bit:  0..1  Access rights for coprocessor 0 */
-      uint32_t CP1
-          : 2; /*!< \brief bit:  2..3  Access rights for coprocessor 1 */
-      uint32_t CP2
-          : 2; /*!< \brief bit:  4..5  Access rights for coprocessor 2 */
-      uint32_t CP3
-          : 2; /*!< \brief bit:  6..7  Access rights for coprocessor 3 */
-      uint32_t CP4
-          : 2; /*!< \brief bit:  8..9  Access rights for coprocessor 4 */
-      uint32_t CP5
-          : 2; /*!< \brief bit:10..11  Access rights for coprocessor 5 */
-      uint32_t CP6
-          : 2; /*!< \brief bit:12..13  Access rights for coprocessor 6 */
-      uint32_t CP7
-          : 2; /*!< \brief bit:14..15  Access rights for coprocessor 7 */
-      uint32_t CP8
-          : 2; /*!< \brief bit:16..17  Access rights for coprocessor 8 */
-      uint32_t CP9
-          : 2; /*!< \brief bit:18..19  Access rights for coprocessor 9 */
-      uint32_t CP10
-          : 2; /*!< \brief bit:20..21  Access rights for coprocessor 10 */
-      uint32_t CP11
-          : 2; /*!< \brief bit:22..23  Access rights for coprocessor 11 */
-      uint32_t CP12
-          : 2; /*!< \brief bit:24..25  Access rights for coprocessor 11 */
-      uint32_t CP13
-          : 2; /*!< \brief bit:26..27  Access rights for coprocessor 11 */
-      uint32_t TRCDIS
-          : 1; /*!< \brief bit:    28  Disable CP14 access to trace registers */
+      uint32_t
+          CP0 : 2; /*!< \brief bit:  0..1  Access rights for coprocessor 0 */
+      uint32_t
+          CP1 : 2; /*!< \brief bit:  2..3  Access rights for coprocessor 1 */
+      uint32_t
+          CP2 : 2; /*!< \brief bit:  4..5  Access rights for coprocessor 2 */
+      uint32_t
+          CP3 : 2; /*!< \brief bit:  6..7  Access rights for coprocessor 3 */
+      uint32_t
+          CP4 : 2; /*!< \brief bit:  8..9  Access rights for coprocessor 4 */
+      uint32_t
+          CP5 : 2; /*!< \brief bit:10..11  Access rights for coprocessor 5 */
+      uint32_t
+          CP6 : 2; /*!< \brief bit:12..13  Access rights for coprocessor 6 */
+      uint32_t
+          CP7 : 2; /*!< \brief bit:14..15  Access rights for coprocessor 7 */
+      uint32_t
+          CP8 : 2; /*!< \brief bit:16..17  Access rights for coprocessor 8 */
+      uint32_t
+          CP9 : 2; /*!< \brief bit:18..19  Access rights for coprocessor 9 */
+      uint32_t
+          CP10 : 2; /*!< \brief bit:20..21  Access rights for coprocessor 10 */
+      uint32_t
+          CP11 : 2; /*!< \brief bit:22..23  Access rights for coprocessor 11 */
+      uint32_t
+          CP12 : 2; /*!< \brief bit:24..25  Access rights for coprocessor 11 */
+      uint32_t
+          CP13 : 2; /*!< \brief bit:26..27  Access rights for coprocessor 11 */
+      uint32_t TRCDIS : 1; /*!< \brief bit:    28  Disable CP14 access to trace
+                              registers */
       RESERVED(0 : 1, uint32_t)
       uint32_t D32DIS : 1; /*!< \brief bit:    30  Disable use of registers
                               D16-D31 of the VFP register file */
-      uint32_t ASEDIS
-          : 1; /*!< \brief bit:    31  Disable Advanced SIMD Functionality */
-   } b;        /*!< \brief Structure used for bit  access */
+      uint32_t ASEDIS : 1; /*!< \brief bit:    31  Disable Advanced SIMD
+                              Functionality */
+   } b;                    /*!< \brief Structure used for bit  access */
 
    uint32_t w; /*!< \brief Type      used for word access */
 } CPACR_Type;
@@ -602,8 +602,8 @@ typedef union {
       uint32_t FS0 : 4;    /*!< \brief bit: 0.. 3  Fault Status bits bit 0-3 */
       uint32_t Domain : 4; /*!< \brief bit: 4.. 7  Fault on which domain */
       RESERVED(0 : 1, uint32_t)
-      uint32_t LPAE
-          : 1; /*!< \brief bit:     9  Large Physical Address Extension */
+      uint32_t
+          LPAE : 1; /*!< \brief bit:     9  Large Physical Address Extension */
       uint32_t FS1 : 1; /*!< \brief bit:    10  Fault Status bits bit 4 */
       uint32_t WnR : 1; /*!< \brief bit:    11  Write not Read bit */
       uint32_t ExT : 1; /*!< \brief bit:    12  External abort type */
@@ -614,8 +614,8 @@ typedef union {
    struct {
       uint32_t STATUS : 5; /*!< \brief bit: 0.. 5  Fault Status bits */
       RESERVED(0 : 3, uint32_t)
-      uint32_t LPAE
-          : 1; /*!< \brief bit:     9  Large Physical Address Extension */
+      uint32_t
+          LPAE : 1; /*!< \brief bit:     9  Large Physical Address Extension */
       RESERVED(1 : 1, uint32_t)
       uint32_t WnR : 1; /*!< \brief bit:    11  Write not Read bit */
       uint32_t ExT : 1; /*!< \brief bit:    12  External abort type */
@@ -657,8 +657,8 @@ typedef union {
    struct {
       uint32_t FS0 : 4; /*!< \brief bit: 0.. 3  Fault Status bits bit 0-3 */
       RESERVED(0 : 5, uint32_t)
-      uint32_t LPAE
-          : 1; /*!< \brief bit:     9  Large Physical Address Extension */
+      uint32_t
+          LPAE : 1; /*!< \brief bit:     9  Large Physical Address Extension */
       uint32_t FS1 : 1; /*!< \brief bit:    10  Fault Status bits bit 4 */
       RESERVED(1 : 1, uint32_t)
       uint32_t ExT : 1; /*!< \brief bit:    12  External abort type */
@@ -668,8 +668,8 @@ typedef union {
    struct {
       uint32_t STATUS : 6; /*!< \brief bit: 0.. 5  Fault Status bits */
       RESERVED(0 : 3, uint32_t)
-      uint32_t LPAE
-          : 1; /*!< \brief bit:     9  Large Physical Address Extension */
+      uint32_t
+          LPAE : 1; /*!< \brief bit:     9  Large Physical Address Extension */
       RESERVED(1 : 2, uint32_t)
       uint32_t ExT : 1; /*!< \brief bit:    12  External abort type */
       RESERVED(2 : 19, uint32_t)
@@ -1740,8 +1740,8 @@ __STATIC_INLINE void GIC_Enable(void)
 typedef union {
    struct {
       uint32_t ENABLE : 1; /*!< \brief bit: 0      Enables the timer. */
-      uint32_t IMASK
-          : 1; /*!< \brief bit: 1      Timer output signal mask bit. */
+      uint32_t
+          IMASK : 1; /*!< \brief bit: 1      Timer output signal mask bit. */
       uint32_t ISTATUS : 1; /*!< \brief bit: 2      The status of the timer. */
       RESERVED(0 : 29, uint32_t)
    } b; /*!< \brief Structure used for bit  access */

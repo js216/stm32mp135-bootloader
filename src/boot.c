@@ -9,7 +9,9 @@
 
 #include "boot.h"
 #include "defaults.h"
+#ifdef NAND_FLASH
 #include "fmc.h"
+#endif
 #include "printf.h"
 #include "stm32mp135fxx_ca7.h"
 #include <inttypes.h>

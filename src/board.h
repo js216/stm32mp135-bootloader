@@ -14,8 +14,11 @@
 
 #ifdef EVB // STM32MP135F-DK: Discovery kit with STM32MP135F MPU
 
+/* DK carries a 24 MHz crystal on OSC_IN/OSC_OUT -> HSE oscillator mode. */
+#define BOARD_HSE_MODE RCC_HSE_ON
+
 #undef REG_PRINTOUT
-#define LCD_DISPLAY
+/* LCD_DISPLAY is a -D build flag (EVB build passes -DLCD_DISPLAY) */
 #undef NAND_FLASH
 #define USE_MCP23x17 1
 
@@ -261,6 +264,11 @@
 #define FMC_SCRATCH_ADDR      DEF_DDR_BASE
 
 #else
+
+/* HSE source: RCC_HSE_ON for a 24 MHz crystal on OSC_IN/OSC_OUT;
+ * RCC_HSE_BYPASS (or RCC_HSE_BYPASS_DIG for a full-swing digital clock) when an
+ * external oscillator drives OSC_IN. */
+#define BOARD_HSE_MODE RCC_HSE_ON
 
 #undef REG_PRINTOUT
 #undef LCD_DISPLAY

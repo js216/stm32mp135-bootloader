@@ -8,18 +8,19 @@
  */
 
 #include "cmd.h"
-#include "board.h"
 #include "boot.h"
+#include "clock.h"
 #include "console.h"
 #include "ddr.h"
 #include "defaults.h"
 #include "diag.h"
 #include "eth.h"
+#ifdef NAND_FLASH
 #include "fmc.h"
+#endif
 #include "printf.h"
-#include "stm32mp13xx_hal.h"
-#include "setup.h"
 #include "stm32mp135fxx_ca7.h"
+#include "stm32mp13xx_hal.h"
 #include <inttypes.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -52,6 +53,9 @@ struct cmd {
    size_t num_defaults;
    void (*handler)(int argc, uint32_t, uint32_t, uint32_t);
 };
+
+static void cmd_help(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
+static void cmd_reset(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 
 static const struct cmd cmd_list[] = {
     {
@@ -222,7 +226,7 @@ static const struct cmd cmd_list[] = {
      .name     = "fmc_flush",
      .syntax   = "[n_blocks]",
      .summary  = "Write DDR buffer to NAND (erase before write; USB blocked "
-                    "during operation)",                       .defaults = NULL,
+                    "during operation)",                                .defaults = NULL,
      .num_defaults = 0,
      .handler      = fmc_flush,
      },
@@ -282,31 +286,28 @@ static const struct cmd cmd_list[] = {
      },
 
     {
-     .name    = "fmc_inject_pgm_fail",
-     .syntax  = "blk=N",
-     .summary = "Arm a one-shot program-fail injection at block N "
-                "(consumed by next fmc_test_write blk=N)",
-     .defaults     = NULL,
+     .name         = "fmc_inject_pgm_fail",
+     .syntax       = "blk=N",
+     .summary      = "Arm a one-shot program-fail injection at block N "
+                        "(consumed by next fmc_test_write blk=N)",                                                    .defaults     = NULL,
      .num_defaults = 0,
      .handler      = fmc_inject_pgm_fail,
      },
 
     {
-     .name         = "fmc_corrupt_pt",
-     .syntax       = "",
-     .summary      = "Wipe primary PT block (2) with 0x55 to force PT mirror "
-                     "fall-back on next fmc_bload",
-     .defaults     = NULL,
+     .name     = "fmc_corrupt_pt",
+     .syntax   = "",
+     .summary  = "Wipe primary PT block (2) with 0x55 to force PT mirror "
+                    "fall-back on next fmc_bload", .defaults = NULL,
      .num_defaults = 0,
      .handler      = fmc_corrupt_pt,
      },
 
     {
-     .name         = "fmc_corrupt_dtb",
-     .syntax       = "",
-     .summary      = "Wipe primary DTB block (3) with 0x55 to force DTB mirror "
-                     "fall-back on next fmc_bload",
-     .defaults     = NULL,
+     .name     = "fmc_corrupt_dtb",
+     .syntax   = "",
+     .summary  = "Wipe primary DTB block (3) with 0x55 to force DTB mirror "
+                    "fall-back on next fmc_bload",                                          .defaults = NULL,
      .num_defaults = 0,
      .handler      = fmc_corrupt_dtb,
      },
@@ -340,7 +341,7 @@ void cmd_init(void)
    uint32_t w2 = HAL_GetUIDw2();
    my_printf("\r\nUID %08lX %08lX %08lX MSC-iSerial %08lX%04lX\r\n",
              (unsigned long)w0, (unsigned long)w1, (unsigned long)w2,
-             (unsigned long)w0, (unsigned long)(w1 & 0xFFFF));
+             (unsigned long)w0, (unsigned long)(w1 & 0xFFFFU));
    cmd_prompt();
 }
 
@@ -467,8 +468,7 @@ static int parse_args_uint32(uint32_t *arg1, uint32_t *arg2, uint32_t *arg3)
        * we treat the token as a bare integer and let strtoul handle it
        * (preserving compatibility with existing numeric-only callers). */
       char *q = p;
-      while ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z') ||
-             *q == '_')
+      while ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z') || *q == '_')
          q++;
       if (q != p && *q == '=')
          p = q + 1;
@@ -497,8 +497,8 @@ static void execute_command(void)
    line_buf[line_len] = '\0';
 
    // find first space to separate command from arguments
-   char *space    = strchr(line_buf, ' ');
-   size_t cmd_len = space ? (size_t)(space - line_buf) : line_len;
+   const char *space = strchr(line_buf, ' ');
+   size_t cmd_len    = space ? (size_t)(space - line_buf) : line_len;
 
    size_t found            = 0;
    const struct cmd *match = NULL;
@@ -650,7 +650,7 @@ void cmd_poll(void)
    }
 }
 
-void cmd_help(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
+static void cmd_help(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
    (void)argc;
    (void)arg1;
@@ -663,10 +663,10 @@ void cmd_help(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    uint32_t w0 = HAL_GetUIDw0();
    uint32_t w1 = HAL_GetUIDw1();
    uint32_t w2 = HAL_GetUIDw2();
-   my_printf("UID %08lX %08lX %08lX\r\n",
-             (unsigned long)w0, (unsigned long)w1, (unsigned long)w2);
-   my_printf("MSC-iSerial %08lX%04lX\r\n",
-             (unsigned long)w0, (unsigned long)(w1 & 0xFFFF));
+   my_printf("UID %08lX %08lX %08lX\r\n", (unsigned long)w0, (unsigned long)w1,
+             (unsigned long)w2);
+   my_printf("MSC-iSerial %08lX%04lX\r\n", (unsigned long)w0,
+             (unsigned long)(w1 & 0xFFFFU));
 #ifdef EVB
    my_printf("Board EVB\r\n");
 #else
@@ -705,7 +705,7 @@ void cmd_help(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    }
 }
 
-void cmd_reset(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
+static void cmd_reset(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
    (void)argc;
    (void)arg1;

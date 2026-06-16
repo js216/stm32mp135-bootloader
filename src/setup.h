@@ -16,17 +16,13 @@
 #include "stm32mp13xx_hal_sd.h"
 #include "stm32mp13xx_hal_uart.h"
 
-void sysclk_init(void);
 void pmic_init(void);
-void perclk_init(void);
 void etzpc_init(void);
 void gpio_init(void);
 void uart4_init(void);
 void gic_init(void);
 void mmu_init(void);
 void usb_init(void);
-
-void lse_init(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 
 #endif // SETUP_H
 

@@ -8,7 +8,6 @@
  */
 
 #include "dtb.h"
-#include "board.h"
 
 #ifdef NAND_FLASH
 
@@ -57,9 +56,9 @@ static void strip_ubi_bootargs(char *args)
    };
 
    char buf[256];
-   char *out      = buf;
-   char *end      = buf + sizeof(buf) - 1U;
-   int need_space = 0;
+   char *out       = buf;
+   const char *end = buf + sizeof(buf) - 1U;
+   int need_space  = 0;
 
    char *tok = args;
    while (*tok != '\0') {
@@ -70,7 +69,7 @@ static void strip_ubi_bootargs(char *args)
          break;
 
       /* find end of token */
-      char *ts = tok;
+      const char *ts = tok;
       while (*tok != ' ' && *tok != '\0')
          tok++;
       const size_t tlen = (size_t)(tok - ts);

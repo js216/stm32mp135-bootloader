@@ -8,10 +8,11 @@
  */
 
 #include "fmc.h"
-#include "board.h"
-#include <stdint.h>
 
 #ifdef NAND_FLASH
+
+#include "board.h"
+#include <stdint.h>
 
 #include "console.h"
 #include "defaults.h"
@@ -32,14 +33,14 @@
 #include <stddef.h>
 #include <string.h>
 
-#define BLOCK_BYTES (FMC_BLOCK_SIZE_PAGES * FMC_PAGE_SIZE_BYTES)
-#define BUF_A_ADDR  (FMC_SCRATCH_ADDR)
-#define BUF_B_ADDR  (FMC_SCRATCH_ADDR + BLOCK_BYTES)
-#define TEST_SEED   UINT64_C(0xCAFEBABEDEADBEEF)
+#define BLOCK_BYTES             (FMC_BLOCK_SIZE_PAGES * FMC_PAGE_SIZE_BYTES)
+#define BUF_A_ADDR              (FMC_SCRATCH_ADDR)
+#define BUF_B_ADDR              (FMC_SCRATCH_ADDR + BLOCK_BYTES)
+#define TEST_SEED               UINT64_C(0xCAFEBABEDEADBEEF)
 #define FMC_BBT_RESERVED_BLOCKS 4U
 
 static NAND_HandleTypeDef hnand;
-static int nand_ready = 0;
+static int nand_ready        = 0;
 static int fmc_kernel_loaded = 0;
 
 #if BLOAD_KERNEL_HASH_CHECK
@@ -53,30 +54,28 @@ static int fmc_kernel_loaded = 0;
  * Round-constant table K[] (first 32 bits of the fractional parts of
  * the cube roots of the first 64 primes) and the H(0) initial hash
  * values (first 32 bits of the fractional parts of the square roots of
- * the first 8 primes) are taken verbatim from FIPS 180-4 §4.2.2 / §5.3.3.
+ * the first 8 primes) are taken verbatim from FIPS 180-4 sec. 4.2.2 /
+ * sec. 5.3.3.
  */
 static const uint32_t bload_sha256_K[64] = {
-   0x428a2f98U, 0x71374491U, 0xb5c0fbcfU, 0xe9b5dba5U,
-   0x3956c25bU, 0x59f111f1U, 0x923f82a4U, 0xab1c5ed5U,
-   0xd807aa98U, 0x12835b01U, 0x243185beU, 0x550c7dc3U,
-   0x72be5d74U, 0x80deb1feU, 0x9bdc06a7U, 0xc19bf174U,
-   0xe49b69c1U, 0xefbe4786U, 0x0fc19dc6U, 0x240ca1ccU,
-   0x2de92c6fU, 0x4a7484aaU, 0x5cb0a9dcU, 0x76f988daU,
-   0x983e5152U, 0xa831c66dU, 0xb00327c8U, 0xbf597fc7U,
-   0xc6e00bf3U, 0xd5a79147U, 0x06ca6351U, 0x14292967U,
-   0x27b70a85U, 0x2e1b2138U, 0x4d2c6dfcU, 0x53380d13U,
-   0x650a7354U, 0x766a0abbU, 0x81c2c92eU, 0x92722c85U,
-   0xa2bfe8a1U, 0xa81a664bU, 0xc24b8b70U, 0xc76c51a3U,
-   0xd192e819U, 0xd6990624U, 0xf40e3585U, 0x106aa070U,
-   0x19a4c116U, 0x1e376c08U, 0x2748774cU, 0x34b0bcb5U,
-   0x391c0cb3U, 0x4ed8aa4aU, 0x5b9cca4fU, 0x682e6ff3U,
-   0x748f82eeU, 0x78a5636fU, 0x84c87814U, 0x8cc70208U,
-   0x90befffaU, 0xa4506cebU, 0xbef9a3f7U, 0xc67178f2U,
+    0x428a2f98U, 0x71374491U, 0xb5c0fbcfU, 0xe9b5dba5U, 0x3956c25bU,
+    0x59f111f1U, 0x923f82a4U, 0xab1c5ed5U, 0xd807aa98U, 0x12835b01U,
+    0x243185beU, 0x550c7dc3U, 0x72be5d74U, 0x80deb1feU, 0x9bdc06a7U,
+    0xc19bf174U, 0xe49b69c1U, 0xefbe4786U, 0x0fc19dc6U, 0x240ca1ccU,
+    0x2de92c6fU, 0x4a7484aaU, 0x5cb0a9dcU, 0x76f988daU, 0x983e5152U,
+    0xa831c66dU, 0xb00327c8U, 0xbf597fc7U, 0xc6e00bf3U, 0xd5a79147U,
+    0x06ca6351U, 0x14292967U, 0x27b70a85U, 0x2e1b2138U, 0x4d2c6dfcU,
+    0x53380d13U, 0x650a7354U, 0x766a0abbU, 0x81c2c92eU, 0x92722c85U,
+    0xa2bfe8a1U, 0xa81a664bU, 0xc24b8b70U, 0xc76c51a3U, 0xd192e819U,
+    0xd6990624U, 0xf40e3585U, 0x106aa070U, 0x19a4c116U, 0x1e376c08U,
+    0x2748774cU, 0x34b0bcb5U, 0x391c0cb3U, 0x4ed8aa4aU, 0x5b9cca4fU,
+    0x682e6ff3U, 0x748f82eeU, 0x78a5636fU, 0x84c87814U, 0x8cc70208U,
+    0x90befffaU, 0xa4506cebU, 0xbef9a3f7U, 0xc67178f2U,
 };
 
 static const uint32_t bload_sha256_H0[8] = {
-   0x6a09e667U, 0xbb67ae85U, 0x3c6ef372U, 0xa54ff53aU,
-   0x510e527fU, 0x9b05688cU, 0x1f83d9abU, 0x5be0cd19U,
+    0x6a09e667U, 0xbb67ae85U, 0x3c6ef372U, 0xa54ff53aU,
+    0x510e527fU, 0x9b05688cU, 0x1f83d9abU, 0x5be0cd19U,
 };
 
 #define BLOAD_SHA256_ROR(x, n) (((x) >> (n)) | ((x) << (32U - (n))))
@@ -85,38 +84,45 @@ static void bload_sha256_compress(uint32_t state[8], const uint8_t blk[64])
 {
    uint32_t W[64];
    for (uint32_t i = 0; i < 16U; i++) {
-      W[i] = ((uint32_t)blk[i * 4U + 0U] << 24)
-           | ((uint32_t)blk[i * 4U + 1U] << 16)
-           | ((uint32_t)blk[i * 4U + 2U] << 8)
-           | ((uint32_t)blk[i * 4U + 3U]);
+      W[i] = ((uint32_t)blk[i * 4U + 0U] << 24) |
+             ((uint32_t)blk[i * 4U + 1U] << 16) |
+             ((uint32_t)blk[i * 4U + 2U] << 8) | ((uint32_t)blk[i * 4U + 3U]);
    }
    for (uint32_t i = 16; i < 64U; i++) {
-      const uint32_t s0 = BLOAD_SHA256_ROR(W[i - 15], 7)
-                        ^ BLOAD_SHA256_ROR(W[i - 15], 18)
-                        ^ (W[i - 15] >> 3);
-      const uint32_t s1 = BLOAD_SHA256_ROR(W[i - 2], 17)
-                        ^ BLOAD_SHA256_ROR(W[i - 2], 19)
-                        ^ (W[i - 2] >> 10);
+      const uint32_t s0 = BLOAD_SHA256_ROR(W[i - 15], 7) ^
+                          BLOAD_SHA256_ROR(W[i - 15], 18) ^ (W[i - 15] >> 3);
+      const uint32_t s1 = BLOAD_SHA256_ROR(W[i - 2], 17) ^
+                          BLOAD_SHA256_ROR(W[i - 2], 19) ^ (W[i - 2] >> 10);
       W[i] = W[i - 16] + s0 + W[i - 7] + s1;
    }
    uint32_t a = state[0], b = state[1], c = state[2], d = state[3];
    uint32_t e = state[4], f = state[5], g = state[6], h = state[7];
    for (uint32_t i = 0; i < 64U; i++) {
-      const uint32_t S1 = BLOAD_SHA256_ROR(e, 6)
-                        ^ BLOAD_SHA256_ROR(e, 11)
-                        ^ BLOAD_SHA256_ROR(e, 25);
+      const uint32_t S1 = BLOAD_SHA256_ROR(e, 6) ^ BLOAD_SHA256_ROR(e, 11) ^
+                          BLOAD_SHA256_ROR(e, 25);
       const uint32_t ch = (e & f) ^ ((~e) & g);
       const uint32_t t1 = h + S1 + ch + bload_sha256_K[i] + W[i];
-      const uint32_t S0 = BLOAD_SHA256_ROR(a, 2)
-                        ^ BLOAD_SHA256_ROR(a, 13)
-                        ^ BLOAD_SHA256_ROR(a, 22);
+      const uint32_t S0 = BLOAD_SHA256_ROR(a, 2) ^ BLOAD_SHA256_ROR(a, 13) ^
+                          BLOAD_SHA256_ROR(a, 22);
       const uint32_t mj = (a & b) ^ (a & c) ^ (b & c);
       const uint32_t t2 = S0 + mj;
-      h = g; g = f; f = e; e = d + t1;
-      d = c; c = b; b = a; a = t1 + t2;
+      h                 = g;
+      g                 = f;
+      f                 = e;
+      e                 = d + t1;
+      d                 = c;
+      c                 = b;
+      b                 = a;
+      a                 = t1 + t2;
    }
-   state[0] += a; state[1] += b; state[2] += c; state[3] += d;
-   state[4] += e; state[5] += f; state[6] += g; state[7] += h;
+   state[0] += a;
+   state[1] += b;
+   state[2] += c;
+   state[3] += d;
+   state[4] += e;
+   state[5] += f;
+   state[6] += g;
+   state[7] += h;
 }
 
 static void bload_kernel_sha256_compute(const uint8_t *data, uint32_t len,
@@ -124,7 +130,7 @@ static void bload_kernel_sha256_compute(const uint8_t *data, uint32_t len,
 {
    uint32_t state[8];
    uint8_t buf[64];
-   uint32_t buf_len = 0;
+   uint32_t buf_len    = 0;
    uint64_t total_bits = (uint64_t)len * 8U;
 
    for (uint32_t i = 0; i < 8U; i++)
@@ -185,7 +191,7 @@ static uint8_t bad[FMC_PLANE_NBR * FMC_PLANE_SIZE_BLOCKS];
  * a NAND_CMD_STATUS FAIL on a specific block without needing real flash
  * wear-out.  Armed by fmc_inject_pgm_fail blk=N; consumed (cleared) when the
  * next matching write is attempted. */
-static int inject_pgm_fail_armed   = 0;
+static int inject_pgm_fail_armed    = 0;
 static uint32_t inject_pgm_fail_blk = 0;
 
 volatile int fmc_flush_active = 0;
@@ -195,7 +201,6 @@ volatile int fmc_flush_active = 0;
  * for the next operation (e.g. a recovery initrd) are counted independently. */
 static uint32_t usb_written_end_lba = 0U;
 
-// cppcheck-suppress unusedFunction
 void fmc_note_usb_write(uint32_t blk_addr, uint16_t blk_len)
 {
    const uint32_t end = blk_addr + (uint32_t)blk_len;
@@ -203,7 +208,7 @@ void fmc_note_usb_write(uint32_t blk_addr, uint16_t blk_len)
       usb_written_end_lba = end;
 }
 
-uint32_t fmc_usb_written_bytes(void)
+static uint32_t fmc_usb_written_bytes(void)
 {
    return usb_written_end_lba * FMC_SECTOR_SIZE;
 }
@@ -744,10 +749,10 @@ void fmc_test_write(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    /* If called with "blk=N" restrict the run to a single block.  This both
     * supports the targeted program-fail injection path and keeps the
     * runtime under the bench step's 10 s sentinel timeout. */
-   const int single_blk    = (argc >= 1 && arg1 < total);
-   const uint32_t blk_lo   = single_blk ? arg1 : 0U;
-   const uint32_t blk_hi   = single_blk ? (arg1 + 1U) : total;
-   const uint32_t n        = blk_hi - blk_lo;
+   const int single_blk  = (argc >= 1 && arg1 < total);
+   const uint32_t blk_lo = single_blk ? arg1 : 0U;
+   const uint32_t blk_hi = single_blk ? (arg1 + 1U) : total;
+   const uint32_t n      = blk_hi - blk_lo;
 
    uint64_t prng     = TEST_SEED;
    uint32_t errors   = 0;
@@ -1035,11 +1040,11 @@ void fmc_flush(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    const uint32_t max_blks = FMC_DDR_BUF_SIZE / BLOCK_BYTES;
    const uint32_t pt_n     = pt_total_blocks();
    uint32_t n              = 0U;
-   uint32_t erase_tail      = 0U;
+   uint32_t erase_tail     = 0U;
    if (argc >= 1 && arg1 > 0 && arg1 <= max_blks)
       n = arg1;
    else if (pt_n > 0 && pt_n <= max_blks) {
-      n = pt_n;
+      n          = pt_n;
       erase_tail = 1U;
    } else {
       n = max_blks;
@@ -1048,14 +1053,14 @@ void fmc_flush(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 
    fmc_flush_active = 1;
 
-   uint32_t written  = 0;
-   uint32_t skipped  = 0;
-   uint32_t bad_new  = 0;
+   uint32_t written     = 0;
+   uint32_t skipped     = 0;
+   uint32_t bad_new     = 0;
    uint32_t tail_erased = 0;
-   uint32_t good_idx = 0;
-   uint32_t phys     = 0;
-   const uint32_t t0 = HAL_GetTick();
-   uint32_t t_print  = t0;
+   uint32_t good_idx    = 0;
+   uint32_t phys        = 0;
+   const uint32_t t0    = HAL_GetTick();
+   uint32_t t_print     = t0;
 
    my_printf("FMC flush: %lu blocks\r\n", (unsigned long)n);
 
@@ -1089,12 +1094,12 @@ void fmc_flush(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    }
 
    if (erase_tail && phys < total) {
-      const uint32_t end_phys =
-          total > FMC_BBT_RESERVED_BLOCKS ? total - FMC_BBT_RESERVED_BLOCKS
-                                          : total;
+      const uint32_t end_phys = total > FMC_BBT_RESERVED_BLOCKS
+                                    ? total - FMC_BBT_RESERVED_BLOCKS
+                                    : total;
       if (phys < end_phys) {
-         my_printf("\r\nerasing tail: phys %lu..%lu\r\n",
-                   (unsigned long)phys, (unsigned long)(end_phys - 1U));
+         my_printf("\r\nerasing tail: phys %lu..%lu\r\n", (unsigned long)phys,
+                   (unsigned long)(end_phys - 1U));
          erase_tail_blocks(phys, end_phys, &tail_erased, &bad_new);
       }
    }
@@ -1159,8 +1164,9 @@ static int load_dtb(const nand_part_t *dtb_p, int have_initrd,
    my_printf("bload: DTB  blk %lu+%lu -> 0x%08lx\r\n",
              (unsigned long)dtb_p->start_block,
              (unsigned long)dtb_p->num_blocks, (unsigned long)DEF_DTB_ADDR);
-   int primary_ok = (load_partition("DTB", dtb_p, (uint8_t *)DEF_DTB_ADDR) == 0)
-                  && dtb_magic_ok(DEF_DTB_ADDR);
+   int primary_ok =
+       (load_partition("DTB", dtb_p, (uint8_t *)DEF_DTB_ADDR) == 0) &&
+       dtb_magic_ok(DEF_DTB_ADDR);
    if (!primary_ok) {
       my_printf("dtb: bad magic\r\n");
       if (read_block(NAND_BLOCK_DTB_MIRROR, (uint8_t *)DEF_DTB_ADDR) !=
@@ -1218,8 +1224,8 @@ void fmc_bload(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
     * error, bad magic, bad version, checksum mismatch) the bootloader
     * prints `pt: primary checksum mismatch` and falls through to the
     * mirror copy; on mirror success it prints `pt: using mirror`. */
-   const nand_pt_t *pt   = NULL;
-   int pt_primary_ok     = 0;
+   const nand_pt_t *pt = NULL;
+   int pt_primary_ok   = 0;
 
    if (read_block(NAND_BLOCK_PT, buf_a) == HAL_OK) {
       const nand_pt_t *cand = (const nand_pt_t *)buf_a;
@@ -1298,8 +1304,8 @@ void fmc_bload(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    {
       uint8_t digest[32];
       const uint32_t hash_len = kern_p->num_blocks * BLOCK_BYTES;
-      bload_kernel_sha256_compute((const uint8_t *)DEF_LINUX_ADDR,
-                                  hash_len, digest);
+      bload_kernel_sha256_compute((const uint8_t *)DEF_LINUX_ADDR, hash_len,
+                                  digest);
       if (memcmp(digest, pt->kernel_sha256, 32) != 0) {
          my_printf("kernel: hash mismatch\r\n");
          my_printf("bload: refused\r\n");
