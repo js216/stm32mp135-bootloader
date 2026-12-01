@@ -426,8 +426,8 @@
 #define LCD_DE_PORT    GPIOG
 #define LCD_DE_PIN     GPIO_PIN_6
 #define LCD_DE_AF      GPIO_AF13_LCD
-#define LCD_R3_PORT    GPIOD
-#define LCD_R3_PIN     GPIO_PIN_9
+#define LCD_R3_PORT    GPIOB
+#define LCD_R3_PIN     GPIO_PIN_12
 #define LCD_R3_AF      GPIO_AF13_LCD
 #define LCD_R4_PORT    GPIOE
 #define LCD_R4_PIN     GPIO_PIN_3
@@ -470,7 +470,7 @@
 #define LCD_B5_AF      GPIO_AF9_LCD
 #define LCD_B6_PORT    GPIOF
 #define LCD_B6_PIN     GPIO_PIN_4
-#define LCD_B6_AF      GPIO_AF13_LCD
+#define LCD_B6_AF      GPIO_AF14_LCD
 #define LCD_B7_PORT    GPIOB
 #define LCD_B7_PIN     GPIO_PIN_6
 #define LCD_B7_AF      GPIO_AF14_LCD

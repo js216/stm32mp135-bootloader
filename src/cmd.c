@@ -195,6 +195,15 @@ static const struct cmd cmd_list[] = {
 #endif
 
     {
+     .name         = "hse_switch",
+     .syntax       = "",
+     .summary      = "Re-base system clocks onto HSE (non-fatal if it fails)",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = hse_switch,
+     },
+
+    {
      .name         = "lse_init",
      .syntax       = "",
      .summary      = "Setup LSE clock (32.768 kHz)",

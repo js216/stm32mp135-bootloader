@@ -19,22 +19,17 @@
 #include "stm32mp13xx_hal_rcc_ex.h"
 #include <stdint.h>
 
-/* Per-PLL divider/multiplier set. PLLRGE is only meaningful for PLL3/PLL4. */
 struct pll_params {
    uint32_t m, n, p, q, r, fracv, mode, rge;
 };
 
-/* Source + dividers for all four PLLs off one reference clock. The HSI and
- * HSE tables produce identical outputs, so switching between them is glitch-
- * free downstream. */
 struct pll_ref {
-   uint32_t pll12_src; /* RCC_PLL12SOURCE_xxx (PLL1 and PLL2) */
-   uint32_t pll3_src;  /* RCC_PLL3SOURCE_xxx */
-   uint32_t pll4_src;  /* RCC_PLL4SOURCE_xxx */
+   uint32_t pll12_src;
+   uint32_t pll3_src;
+   uint32_t pll4_src;
    struct pll_params pll1, pll2, pll3, pll4;
 };
 
-/* HSE-referenced PLL set (24 MHz reference): the production frequencies. */
 static const struct pll_ref pll_ref_hse = {
     .pll12_src = RCC_PLL12SOURCE_HSE,
     .pll3_src  = RCC_PLL3SOURCE_HSE,
@@ -73,16 +68,10 @@ static const struct pll_ref pll_ref_hse = {
                   .rge   = RCC_PLL4IFRANGE_1},
 };
 
-/* HSI-referenced PLL set: HSI/8 = 8 MHz into every PLL, with dividers chosen
- * so each VCO matches pll_ref_hse. PLL2 (DDR) is bit-identical at 533 MHz;
- * PLL1/PLL3/PLL4 match to within ~1 kHz. Used to bootstrap before the
- * external 24 MHz oscillator is running. */
 static const struct pll_ref pll_ref_hsi = {
     .pll12_src = RCC_PLL12SOURCE_HSI,
     .pll3_src  = RCC_PLL3SOURCE_HSI,
     .pll4_src  = RCC_PLL4SOURCE_HSI,
-    /* N=125 exceeds the integer-N range (25-100); use fractional mode with
-     * FRACV=0 for the same 1000 MHz VCO. */
     .pll1 = {.m     = 8,
              .n     = 125,
              .p     = 1,
@@ -162,7 +151,6 @@ static void pll_program(RCC_OscInitTypeDef *osc, const struct pll_ref *ref)
    osc->PLL4.PLLMODE   = ref->pll4.mode;
 }
 
-/* Route MPU, AXI and MLAHB (and the APB buses) to the given sources. */
 static void clk_route(uint32_t mpu_src, uint32_t axi_src, uint32_t mlahb_src)
 {
    RCC_ClkInitTypeDef clk = {0};
@@ -195,9 +183,6 @@ void sysclk_init(void)
    HAL_RCC_DeInit();
    RCC_OscInitTypeDef osc = {0};
 
-   /* Boot on HSI so HSE need not be present yet: the same path works whether
-    * HSE comes from a crystal or an external oscillator. Run the PLLs
-    * from HSI; sysclk_switch_hse() moves to HSE. */
    osc.OscillatorType      = (RCC_OSCILLATORTYPE_HSI | RCC_OSCILLATORTYPE_CSI |
                          RCC_OSCILLATORTYPE_LSI);
    osc.HSIState            = RCC_HSI_ON;
@@ -207,7 +192,6 @@ void sysclk_init(void)
    osc.CSICalibrationValue = 0x10;         // Default reset value
    osc.HSIDivValue         = RCC_HSI_DIV1; // Default value
 
-   /* PLL configuration (HSI-referenced; same outputs as the HSE table) */
    pll_program(&osc, &pll_ref_hsi);
 
    /* Enable access to RTC and backup registers */
@@ -339,43 +323,56 @@ void perclk_init(void)
    }
 }
 
-void sysclk_switch_hse(void)
+int sysclk_switch_hse(void)
 {
    RCC_OscInitTypeDef osc      = {0};
    RCC_PeriphCLKInitTypeDef pc = {0};
 
-   /* 1. Bring up HSE (crystal or bypass, per board.h) and wait for it. */
    if (HAL_RCC_HSEConfig(BOARD_HSE_MODE) != HAL_OK) {
-      ERROR("HSE failed to start");
+      my_printf("sysclk: HSE failed to start (no 24 MHz on OSC_IN?)\r\n");
+      return -1;
    }
+   my_printf("sysclk: [1] HSE running\r\n");
 
-   /* 2. Park MPU/AXI/MLAHB on HSI so PLL1-3 are no longer in use and may be
-    *    reprogrammed (the HAL skips reconfiguring a PLL that feeds a running
-    *    clock). PLL4 has no such guard. */
    clk_route(RCC_MPUSOURCE_HSI, RCC_AXISSOURCE_HSI, RCC_MLAHBSSOURCE_HSI);
+   my_printf("sysclk: [2] parked on HSI\r\n");
 
-   /* 3. Re-base the PLLs onto HSE. Outputs are identical to the HSI table, so
-    *    downstream clocks do not change. OscillatorType NONE: touch only the
-    *    PLLs, leaving HSI/CSI/LSI as they are. */
    osc.OscillatorType = RCC_OSCILLATORTYPE_NONE;
    pll_program(&osc, &pll_ref_hse);
    if (HAL_RCC_OscConfig(&osc) != HAL_OK) {
-      ERROR("HAL RCC Osc reconfiguration error");
+      my_printf("sysclk: PLL re-base onto HSE failed\r\n");
+      return -1;
    }
+   my_printf("sysclk: [3] PLLs re-based onto HSE\r\n");
 
-   /* 4. Route MPU/AXI/MLAHB back onto the (now HSE-fed) PLLs. */
    clk_route(RCC_MPUSOURCE_PLL1, RCC_AXISSOURCE_PLL2, RCC_MLAHBSSOURCE_PLL3);
+   my_printf("sysclk: [4] routed back onto PLLs\r\n");
 
-   /* 5. Move the system tick source (STGEN) onto HSE. HAL_GetTick() reads
-    *    STGENCKSELR and rescales automatically, so no further fix-up. */
    pc.PeriphClockSelection = RCC_PERIPHCLK_STGEN;
    pc.StgenClockSelection  = RCC_STGENCLKSOURCE_HSE;
    if (HAL_RCCEx_PeriphCLKConfig(&pc) != HAL_OK) {
-      ERROR("STGEN");
+      my_printf("sysclk: STGEN switch to HSE failed\r\n");
+      return -1;
    }
+   my_printf("sysclk: [5] STGEN on HSE\r\n");
 
-   /* 6. Nothing runs on HSI any more -- drop it. */
    __HAL_RCC_HSI_DISABLE();
+   my_printf("sysclk: [6] HSI off -- now running on HSE\r\n");
+   return 0;
+}
+
+void hse_switch(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
+{
+   (void)argc;
+   (void)arg1;
+   (void)arg2;
+   (void)arg3;
+   my_printf("switching system clocks to HSE ...\r\n");
+   if (sysclk_switch_hse() != 0) {
+      my_printf("hse_switch: FAILED -- still running on HSI\r\n");
+      return;
+   }
+   my_printf("hse_switch: OK -- PLLs referenced to HSE, HSI disabled\r\n");
 }
 
 void lse_init(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)

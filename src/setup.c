@@ -177,6 +177,16 @@ void uart4_init(void)
 
 void usb_init(void)
 {
+   if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSERDY) == 0U) {
+      my_printf("usb: HSE not ready -- USB not started\r\n");
+      return;
+   }
+   if (__HAL_RCC_GET_PLL12_SOURCE() != RCC_PLL12SOURCE_HSE) {
+      my_printf("usb: PLL1/2 not sourced from HSE -- USB not started\r\n");
+      return;
+   }
+
+   my_printf("usb: HSE valid, starting MSC (backed by SD card)\r\n");
    usb_msc_init();
 }
 
