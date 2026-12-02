@@ -267,7 +267,7 @@
 
 #else
 
-#define AUTOBOOT           0
+#define AUTOBOOT           1
 #define BOOT_NOPROMPT      0
 #define REG_PRINTOUT       0
 #define ETHERNET           0

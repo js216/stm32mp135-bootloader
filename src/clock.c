@@ -304,6 +304,17 @@ void perclk_init(void)
       ERROR("UART4");
    }
 
+   /* UART7/8 come out of the boot ROM pointed at hsi_ker_ck, and the kernel
+    * clock muxes are glitch-free, so they only hand over while both the old
+    * and the new source run (erratum 2.2.2).  Move them while HSI is still
+    * alive; sysclk_switch_hse() stops HSI later, and a mux left on it can
+    * neither deliver a clock nor be moved. */
+   pclk.PeriphClockSelection = RCC_PERIPHCLK_UART78;
+   pclk.Uart78ClockSelection = RCC_UART78CLKSOURCE_PCLK1;
+   if (HAL_RCCEx_PeriphCLKConfig(&pclk) != HAL_OK) {
+      ERROR("UART78");
+   }
+
    pclk.PeriphClockSelection = RCC_PERIPHCLK_SAES;
    pclk.SaesClockSelection   = RCC_SAESCLKSOURCE_ACLK;
    if (HAL_RCCEx_PeriphCLKConfig(&pclk) != HAL_OK) {
