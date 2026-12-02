@@ -11,13 +11,25 @@ LBA1 = 128   # always used
 LBA2 = 640   # used if possible
 LBA3 = 896   # used if possible
 
-def write_aligned(img, lba, data):
-    """Write to image at the given LBA, padded to 512 bytes. Returns padded size."""
-    pad = (-len(data)) % SECTOR
-    data_padded = data + b"\x00" * pad
+def parse_size(text):
+    """Parse a size such as 512, 64K or 2M into bytes."""
+    units = {"K": 1024, "M": 1024 * 1024}
+    mult = units.get(text[-1].upper(), 1)
+    digits = text[:-1] if mult > 1 else text
+    try:
+        return int(digits, 0) * mult
+    except ValueError:
+        sys.exit(f"error: cannot parse size '{text}'")
+
+def write_aligned(img, lba, data, extra=0):
+    """Write to image at the given LBA, padded to 512 bytes.  `extra` reserves
+    slack after the data so the region can grow without moving what follows.
+    Returns the padded size."""
+    total = len(data) + extra
+    pad = (-total) % SECTOR
     img.seek(lba * SECTOR)
-    img.write(data_padded)
-    return len(data_padded)
+    img.write(data + b"\x00" * (extra + pad))
+    return total + pad
 
 def choose_lba(preferred, current, name):
     """Use preferred LBA if it does not overlap previous data, otherwise next free LBA."""
@@ -63,16 +75,19 @@ def create_mbr(img, partitions):
 
 def main():
     if len(sys.argv) < 3:
-        print("Usage: sdimage.py image.img file1 [file2 ...] [--partition part1 ...]")
+        print("Usage: sdimage.py image.img file1 [--pad SIZE] [file2 ...] "
+              "[--partition part1 [--pad SIZE] ...]")
+        print("       --pad reserves slack after the preceding file or partition")
         sys.exit(1)
 
     img_path = Path(sys.argv[1])
     args = sys.argv[2:]
 
-    # Separate files and partitions
+    # Separate files and partitions; each entry carries its own slack
     files = []
     partitions_args = []
     saw_partition = False
+    last = None
 
     i = 0
     while i < len(args):
@@ -80,17 +95,23 @@ def main():
             saw_partition = True
             i += 1
             while i < len(args) and not args[i].startswith("--"):
-                partitions_args.append(args[i])
+                partitions_args.append([Path(args[i]), 0])
+                last = partitions_args[-1]
                 i += 1
+        elif args[i] == "--pad":
+            if last is None:
+                sys.exit("error: --pad must follow a file or a partition")
+            if i + 1 >= len(args):
+                sys.exit("error: --pad needs a size")
+            last[1] = parse_size(args[i + 1])
+            i += 2
         else:
             if saw_partition:
                 print(f"warning: non-partition file '{args[i]}' comes after --partition; "
                       "this may overlap partition space")
-            files.append(args[i])
+            files.append([Path(args[i]), 0])
+            last = files[-1]
             i += 1
-
-    files = [Path(p) for p in files]
-    partitions_args = [Path(p) for p in partitions_args]
 
     # create or truncate image
     with img_path.open("wb") as f:
@@ -103,7 +124,7 @@ def main():
         current_lba = 0
 
         # --- write ordinary files ---
-        for i, p in enumerate(files):
+        for i, (p, slack) in enumerate(files):
             data = p.read_bytes()
 
             if i == 0:
@@ -115,15 +136,15 @@ def main():
             else:
                 lba = current_lba
 
-            size = write_aligned(img, lba, data)
+            size = write_aligned(img, lba, data, slack)
             placements.append((p.name, lba, size))
             current_lba = lba + (size // SECTOR)
 
         # --- write partition files ---
-        for p in partitions_args:
+        for p, slack in partitions_args:
             data = p.read_bytes()
             lba = choose_lba(current_lba, current_lba, p.name)  # no preferred LBA yet
-            size = write_aligned(img, lba, data)
+            size = write_aligned(img, lba, data, slack)
             current_lba = lba + (size // SECTOR)
             partition_infos.append({
                 "name": p.name,
