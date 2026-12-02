@@ -14,6 +14,7 @@
 #ifdef NAND_FLASH
 #include "fmc.h"
 #endif
+#include "lmk.h"
 #include "setup.h"
 #include "stm32mp135fxx_ca7.h"
 #include "stm32mp13xx_hal.h"
@@ -52,6 +53,7 @@ int main(void)
    etzpc_init();
    gic_init();
    gpio_init();
+   lmk_init();
    sysclk_switch_hse(); /* re-base PLLs onto HSE, then drop HSI */
    ddr_init();
    mmu_init();

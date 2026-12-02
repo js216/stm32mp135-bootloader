@@ -205,6 +205,9 @@ to the build command line (or directly to `board.h`):
   `lcd_init()` is a no-op and the `backlight`/`color` commands are omitted
 - `NAND_FLASH` changes the USB MSC and bootloading code to use NAND flash (SD
   card is used by default when `NAND_FLASH` not defined)
+- `LMK5B12204_ENABLED` enables the SPI driver for the LMK5B12204 clock
+  generator that feeds `OSC_IN`; when not defined, HSE runs off a crystal
+  and the `lmk_*` commands are omitted
 
 Other features can be disabled just by removing them from the `main()` function:
 

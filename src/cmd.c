@@ -35,6 +35,10 @@
 #include "lcd.h"
 #endif
 
+#ifdef LMK5B12204_ENABLED
+#include "lmk.h"
+#endif
+
 #define CMD_MAX_LEN  32
 #define HISTORY_SIZE 8
 
@@ -160,6 +164,53 @@ static const struct cmd cmd_list[] = {
      .defaults     = NULL,
      .num_defaults = 0,
      .handler      = lcd_color,
+     },
+#endif
+
+#ifdef LMK5B12204_ENABLED
+    {
+     .name     = "lmk_init",
+     .syntax   = "[hard_reset]",
+     .summary  = "Init LMK5B12204 SPI link, print ID (arg 1 = PDN reset)",
+     .defaults = NULL,
+     .num_defaults = 0,
+     .handler      = lmk_cmd_init,
+     },
+
+    {
+     .name         = "lmk_reset",
+     .syntax       = "",
+     .summary      = "LMK hard reset via PDN (reloads EEPROM defaults)",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = lmk_hard_reset,
+     },
+
+    {
+     .name         = "lmk_soft_reset",
+     .syntax       = "",
+     .summary      = "LMK soft reset (RESET_SW); registers preserved",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = lmk_soft_reset,
+     },
+
+    {
+     .name         = "lmk_read_reg",
+     .syntax       = "<addr>",
+     .summary      = "Read one LMK register",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = lmk_read_reg,
+     },
+
+    {
+     .name         = "lmk_write_reg",
+     .syntax       = "<addr> <val>",
+     .summary      = "Write one LMK register, then read it back",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = lmk_write_reg,
      },
 #endif
 

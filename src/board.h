@@ -18,6 +18,7 @@
 #define BOARD_HSE_MODE RCC_HSE_ON
 
 #undef REG_PRINTOUT
+#undef LMK5B12204_ENABLED
 /* LCD_DISPLAY is a -D build flag (EVB build passes -DLCD_DISPLAY) */
 #undef NAND_FLASH
 #define USE_MCP23x17 1
@@ -271,6 +272,7 @@
 #define BOARD_HSE_MODE RCC_HSE_ON
 
 #undef REG_PRINTOUT
+#undef LMK5B12204_ENABLED
 #undef LCD_DISPLAY
 /* Custom PCB can build either SD or NAND boot paths; select NAND with
  * CFLAGS_EXTRA=-DNAND_FLASH. */
