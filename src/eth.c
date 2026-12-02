@@ -8,10 +8,12 @@
  */
 
 #include "eth.h"
-#include <stdint.h>
 
-#ifdef ETHERNET
 #include "board.h"
+
+#if ETHERNET
+
+#include <stdint.h>
 
 #include "irq.h"
 #include "irq_ctrl.h"
@@ -25,104 +27,9 @@
 #include <inttypes.h>
 #include <string.h>
 
-#if (USE_MCP23x17 == 1)
-#include "stm32mp13xx_hal_i2c.h"
-#include <stdbool.h>
-
-/* MCP23x17 GPIO expander (EVB only).  Folded here because eth.c is its
- * only caller; keeping it separate caused cross-TU unusedFunction warnings. */
-enum mcp_pin {
-   MCP_PIN_0 = 0,
-   MCP_PIN_1,
-   MCP_PIN_2,
-   MCP_PIN_3,
-   MCP_PIN_4,
-   MCP_PIN_5,
-   MCP_PIN_6,
-   MCP_PIN_7,
-   MCP_PIN_8,
-   MCP_PIN_9,
-   MCP_PIN_10,
-   MCP_PIN_11,
-   MCP_PIN_12,
-   MCP_PIN_13,
-   MCP_PIN_14,
-   MCP_PIN_15,
-};
-
-#define MCP_I2C_ADDR 0x21U
-#define MCP_IODIRA   0x00U
-#define MCP_IODIRB   0x01U
-#define MCP_GPIOA    0x12U
-#define MCP_GPIOB    0x13U
-
-static I2C_HandleTypeDef mcp_hi2c;
-
-static void mcp_init(void)
-{
-   GPIO_InitTypeDef g = {0};
-   g.Mode             = GPIO_MODE_AF_OD;
-   g.Pull             = GPIO_PULLUP;
-   g.Speed            = GPIO_SPEED_FREQ_LOW;
-   g.Alternate        = GPIO_AF5_I2C1;
-   g.Pin              = GPIO_PIN_12;
-   HAL_GPIO_Init(GPIOD, &g);
-   g.Pin = GPIO_PIN_8;
-   HAL_GPIO_Init(GPIOE, &g);
-   __HAL_RCC_I2C1_CLK_ENABLE();
-   /* 100 kHz @ 64 MHz: PRESC=7, SCLL=43, SCLH=35, SDADEL=2, SCLDEL=2 */
-   mcp_hi2c.Instance = I2C1;
-   mcp_hi2c.Init.Timing =
-       (7U << 28U) | (2U << 20U) | (2U << 16U) | (35U << 8U) | 43U;
-   mcp_hi2c.Init.OwnAddress1      = 0;
-   mcp_hi2c.Init.AddressingMode   = I2C_ADDRESSINGMODE_7BIT;
-   mcp_hi2c.Init.DualAddressMode  = I2C_DUALADDRESS_DISABLE;
-   mcp_hi2c.Init.OwnAddress2      = 0;
-   mcp_hi2c.Init.OwnAddress2Masks = I2C_OA2_NOMASK;
-   mcp_hi2c.Init.GeneralCallMode  = I2C_GENERALCALL_DISABLE;
-   mcp_hi2c.Init.NoStretchMode    = I2C_NOSTRETCH_DISABLE;
-   if (HAL_I2C_Init(&mcp_hi2c) != HAL_OK)
-      my_printf("mcp_init: HAL_I2C_Init failed\r\n");
-}
-
-static void mcp_set_pin_mode(enum mcp_pin pin, bool is_output)
-{
-   const uint8_t reg = (pin < 8) ? MCP_IODIRA : MCP_IODIRB;
-   const uint8_t bit = (uint8_t)((uint8_t)pin % 8U);
-   uint8_t val       = 0;
-   if (HAL_I2C_Mem_Read(&mcp_hi2c, MCP_I2C_ADDR << 1U, reg,
-                        I2C_MEMADD_SIZE_8BIT, &val, 1, 100) != HAL_OK) {
-      my_printf("mcp_set_pin_mode: read failed\r\n");
-      return;
-   }
-   if (is_output)
-      val &= (uint8_t)~(uint8_t)(1U << bit);
-   else
-      val |= (uint8_t)(1U << bit);
-   if (HAL_I2C_Mem_Write(&mcp_hi2c, MCP_I2C_ADDR << 1U, reg,
-                         I2C_MEMADD_SIZE_8BIT, &val, 1, 100) != HAL_OK)
-      my_printf("mcp_set_pin_mode: write failed\r\n");
-}
-
-static void mcp_pin_write(enum mcp_pin pin, bool is_high)
-{
-   const uint8_t reg = (pin < 8) ? MCP_GPIOA : MCP_GPIOB;
-   const uint8_t bit = (uint8_t)((uint8_t)pin % 8U);
-   uint8_t val       = 0;
-   if (HAL_I2C_Mem_Read(&mcp_hi2c, MCP_I2C_ADDR << 1U, reg,
-                        I2C_MEMADD_SIZE_8BIT, &val, 1, 100) != HAL_OK) {
-      my_printf("mcp_pin_write: read failed\r\n");
-      return;
-   }
-   if (is_high)
-      val |= (uint8_t)(1U << bit);
-   else
-      val &= (uint8_t)~(uint8_t)(1U << bit);
-   if (HAL_I2C_Mem_Write(&mcp_hi2c, MCP_I2C_ADDR << 1U, reg,
-                         I2C_MEMADD_SIZE_8BIT, &val, 1, 100) != HAL_OK)
-      my_printf("mcp_pin_write: write failed\r\n");
-}
-#endif /* USE_MCP23x17 */
+#if USE_MCP23x17
+#include "mcp.h"
+#endif
 
 #define ETH_MAC_ADDR0  0x00U
 #define ETH_MAC_ADDR1  0x19U
@@ -131,6 +38,11 @@ static void mcp_pin_write(enum mcp_pin pin, bool is_high)
 #define ETH_MAC_ADDR4  0x00U
 #define ETH_MAC_ADDR5  0x00U
 #define ETH_TIMEOUT_MS 1000U
+
+#define ETH_MAC_BASE_ADDR 0x5800A000U
+#define ETH_MMC_BASE_ADDR (ETH_MAC_BASE_ADDR + 0x700U)
+#define ETH_REG(off)      (*(volatile uint32_t *)(ETH_MAC_BASE_ADDR + (off)))
+#define MMC_REG(off)      (*(volatile uint32_t *)(ETH_MMC_BASE_ADDR + (off)))
 
 #define LAN8742_ADDR              ((uint16_t)0x0000U)
 #define LAN8742_BCR               ((uint16_t)0x0000U)
@@ -216,7 +128,7 @@ static void eth_pin_init(void)
    init.Alternate = ETH_TXD1_AF;
    HAL_GPIO_Init(ETH_TXD1_PORT, &init);
 
-#if (USE_MCP23x17 == 1)
+#if USE_MCP23x17
    mcp_init();
    mcp_set_pin_mode(ETH_NRST_PIN, true);
    mcp_pin_write(ETH_NRST_PIN, true);
@@ -486,6 +398,211 @@ static uint16_t build_test_frame(uint8_t *buf)
    return (uint16_t)i;
 }
 
+/**
+ * @brief Count frames arriving at the MAC over a sampling window.
+ *
+ * Reads the MMC counters, which see frames off the RMII interface before the
+ * DMA engine, so no buffers are involved.  Feed the board broadcast traffic
+ * while it samples: nonzero frames means RMII receive works, only crc/align
+ * means arriving but sampled wrong, all zero means nothing reaches the MAC.
+ */
+
+/**
+ * @brief "eth_clk_sel <set> <clear>": poke the SYSCFG RMII clock mux.
+ *
+ * PMCSETR is set-only and PMCCLRR clear-only, so both are needed to move a
+ * bit either way.  Bit 16 ETH1_CLK_SEL, bit 17 ETH1_REF_CLK_SEL, bits 23:21
+ * ETH1_SEL (0b100 = RMII here).
+ */
+void eth_clk_sel(int argc, uint32_t set, uint32_t clr, uint32_t arg3)
+{
+   (void)arg3;
+   if (argc >= 2 && clr != 0U)
+      SYSCFG->PMCCLRR = clr;
+   if (argc >= 1 && set != 0U)
+      SYSCFG->PMCSETR = set;
+
+   const uint32_t v = SYSCFG->PMCSETR;
+   my_printf("PMCSETR = 0x%08" PRIX32 "  ETH1_SEL=%lu REF_CLK_SEL=%lu "
+             "CLK_SEL=%lu\r\n",
+             v, (unsigned long)((v >> 21) & 7U),
+             (unsigned long)((v >> 17) & 1U), (unsigned long)((v >> 16) & 1U));
+}
+
+/**
+ * @brief Renegotiate at 10 Mbps, to give RMII sampling more margin.
+ *
+ * RMII keeps the 50 MHz reference at both speeds, repeating each di-bit ten
+ * times at 10 Mbps, so a marginal sampling failure should clear up here.
+ * PHY and MAC must agree, hence the MACCR write as well as the BCR write.
+ */
+void eth_speed10(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
+{
+   (void)argc;
+   (void)arg1;
+   (void)arg2;
+   (void)arg3;
+   uint32_t v = 0;
+
+   /* Restrict the advertisement to 10BASE-T and renegotiate, rather than
+    * forcing BCR with autoneg off, which makes the switch drop the link
+    * instead of parallel-detecting, which invalidates any measurement.
+    * ANAR: selector 00001 (802.3) + 10BT (bit5) + 10BT-FD (bit6) = 0x0061. */
+   if (HAL_ETH_WritePHYRegister(&eth_handle, LAN8742_ADDR, 4U, 0x0061U) !=
+       HAL_OK) {
+      my_printf("eth_speed10: ANAR write failed\r\n");
+      return;
+   }
+   if (HAL_ETH_WritePHYRegister(&eth_handle, LAN8742_ADDR, LAN8742_BCR,
+                                0x1200U) != HAL_OK) { /* aneg enable+restart */
+      my_printf("eth_speed10: BCR write failed\r\n");
+      return;
+   }
+
+   /* wait for autoneg complete (BSR bit 5) and link up (bit 2) */
+   uint32_t t0 = HAL_GetTick();
+   int ok      = 0;
+   while ((HAL_GetTick() - t0) < 6000U) {
+      if (HAL_ETH_ReadPHYRegister(&eth_handle, LAN8742_ADDR, LAN8742_BSR, &v) ==
+              HAL_OK &&
+          ((v & 0x0024U) == 0x0024U)) {
+         ok = 1;
+         break;
+      }
+   }
+   my_printf("BSR = 0x%04" PRIX32 " (%s)\r\n", v,
+             ok ? "link up, aneg complete" : "NOT settled");
+
+   /* PHYSCSR (reg 31) bits [4:2]: 001=10HD 101=10FD 010=100HD 110=100FD */
+   HAL_ETH_ReadPHYRegister(&eth_handle, LAN8742_ADDR, 31U, &v);
+   const uint32_t sp = (v >> 2) & 7U;
+   const int is10    = (sp == 1U) || (sp == 5U);
+   my_printf("PHYSCSR = 0x%04" PRIX32 " -> %s %s\r\n", v,
+             is10 ? "10 Mbps" : "100 Mbps",
+             (sp == 5U || sp == 6U) ? "full" : "half");
+
+   /* MAC must agree: FES (bit 14) 0 = 10 Mbps, 1 = 100 Mbps. */
+   uint32_t maccr = ETH_REG(0x0000U);
+   if (is10)
+      maccr &= ~(1U << 14);
+   else
+      maccr |= (1U << 14);
+   maccr |= (1U << 13); /* PS: MII/RMII */
+   ETH_REG(0x0000U) = maccr;
+   my_printf("MACCR = 0x%08" PRIX32 " (FES=%lu)\r\n", ETH_REG(0x0000U),
+             (unsigned long)((ETH_REG(0x0000U) >> 14) & 1U));
+}
+
+/**
+ * @brief Sample RXD0/RXD1/CRS_DV as GPIO inputs.
+ *
+ * Bypasses the MAC: if the signals reach the pins at all they must toggle
+ * while traffic is present, separating "nothing arriving" from "arriving but
+ * not decoded".  Sampling is far below 50 MHz, which is enough to see that a
+ * pin is not stuck.  Restores the alternate-function mux afterwards.
+ */
+void eth_rx_probe(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
+{
+   (void)arg2;
+   (void)arg3;
+   uint32_t ms =
+       ((argc >= 1) && (arg1 > 0U) && (arg1 <= 20000U)) ? arg1 : 3000U;
+   GPIO_InitTypeDef g = {0};
+
+   g.Mode  = GPIO_MODE_INPUT;
+   g.Pull  = GPIO_NOPULL;
+   g.Speed = GPIO_SPEED_FREQ_HIGH;
+   g.Pin   = ETH_CRS_DV_PIN;
+   HAL_GPIO_Init(ETH_CRS_DV_PORT, &g);
+   g.Pin = ETH_RXD0_PIN;
+   HAL_GPIO_Init(ETH_RXD0_PORT, &g);
+   g.Pin = ETH_RXD1_PIN;
+   HAL_GPIO_Init(ETH_RXD1_PORT, &g);
+
+   uint32_t n0 = 0, n1 = 0, nc = 0; /* transitions */
+   uint32_t h0 = 0, h1 = 0, hc = 0; /* samples seen high */
+   uint32_t samples = 0;
+   uint32_t s0 = 2, s1 = 2, sc = 2; /* 2 = "no previous sample" */
+
+   const uint32_t t0 = HAL_GetTick();
+   while ((HAL_GetTick() - t0) < ms) {
+      samples++;
+      uint32_t v0 =
+          (HAL_GPIO_ReadPin(ETH_RXD0_PORT, ETH_RXD0_PIN) == GPIO_PIN_SET);
+      uint32_t v1 =
+          (HAL_GPIO_ReadPin(ETH_RXD1_PORT, ETH_RXD1_PIN) == GPIO_PIN_SET);
+      uint32_t vc =
+          (HAL_GPIO_ReadPin(ETH_CRS_DV_PORT, ETH_CRS_DV_PIN) == GPIO_PIN_SET);
+      if (s0 != 2U && v0 != s0)
+         n0++;
+      if (s1 != 2U && v1 != s1)
+         n1++;
+      if (sc != 2U && vc != sc)
+         nc++;
+      s0 = v0;
+      s1 = v1;
+      sc = vc;
+      h0 += v0;
+      h1 += v1;
+      hc += vc;
+   }
+
+   /* Duty cycle in tenths of a percent, computed without floating point.
+    * A pin carrying real RMII traffic sits low most of the time but moves;
+    * a stuck pin reads ~0.0% or ~100.0% with almost no transitions. */
+   const uint32_t d0 = (samples ? (h0 / (samples / 1000U + 1U)) : 0U);
+   const uint32_t d1 = (samples ? (h1 / (samples / 1000U + 1U)) : 0U);
+   const uint32_t dc = (samples ? (hc / (samples / 1000U + 1U)) : 0U);
+
+   my_printf("probed %lu ms, %lu samples:\r\n", (unsigned long)ms,
+             (unsigned long)samples);
+   my_printf("  RXD0   (PC4): transitions=%-8lu high=%lu.%lu%%\r\n",
+             (unsigned long)n0, (unsigned long)(d0 / 10U),
+             (unsigned long)(d0 % 10U));
+   my_printf("  RXD1   (PC5): transitions=%-8lu high=%lu.%lu%%\r\n",
+             (unsigned long)n1, (unsigned long)(d1 / 10U),
+             (unsigned long)(d1 % 10U));
+   my_printf("  CRS_DV (PA7): transitions=%-8lu high=%lu.%lu%%\r\n",
+             (unsigned long)nc, (unsigned long)(dc / 10U),
+             (unsigned long)(dc % 10U));
+
+   /* restore AF11 so the MAC owns the pins again */
+   g.Mode      = GPIO_MODE_AF_PP;
+   g.Alternate = ETH_CRS_DV_AF;
+   g.Pin       = ETH_CRS_DV_PIN;
+   HAL_GPIO_Init(ETH_CRS_DV_PORT, &g);
+   g.Pin       = ETH_RXD0_PIN;
+   g.Alternate = ETH_RXD0_AF;
+   HAL_GPIO_Init(ETH_RXD0_PORT, &g);
+   g.Pin       = ETH_RXD1_PIN;
+   g.Alternate = ETH_RXD1_AF;
+   HAL_GPIO_Init(ETH_RXD1_PORT, &g);
+   my_printf("pins restored to AF\r\n");
+}
+
+void eth_rx_test(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
+{
+   (void)arg2;
+   (void)arg3;
+   uint32_t secs = ((argc >= 1) && (arg1 > 0U) && (arg1 <= 60U)) ? arg1 : 5U;
+
+   const uint32_t maccr = ETH_REG(0x0000U);
+   my_printf("MACCR = 0x%08" PRIX32 "  (RE=%lu TE=%lu)\r\n", maccr,
+             (unsigned long)(maccr & 1U), (unsigned long)((maccr >> 1U) & 1U));
+
+   MMC_REG(0x00U) |= 0x1U; /* MMC_CNTRL: counter reset (self-clearing) */
+   my_printf("counters cleared, listening for %lu s ...\r\n",
+             (unsigned long)secs);
+   HAL_Delay(secs * 1000U);
+
+   my_printf("  rx frames (good+bad) : %lu\r\n", (unsigned long)MMC_REG(0x80U));
+   my_printf("  rx octets (good+bad) : %lu\r\n", (unsigned long)MMC_REG(0x84U));
+   my_printf("  rx octets (good)     : %lu\r\n", (unsigned long)MMC_REG(0x88U));
+   my_printf("  rx broadcast (good)  : %lu\r\n", (unsigned long)MMC_REG(0x8CU));
+   my_printf("  rx CRC errors        : %lu\r\n", (unsigned long)MMC_REG(0x94U));
+   my_printf("  rx alignment errors  : %lu\r\n", (unsigned long)MMC_REG(0x98U));
+}
+
 void eth_send_test_frame(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
    (void)argc;
@@ -512,26 +629,46 @@ void eth_send_test_frame(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    my_printf("Test Ethernet frame sent\r\n");
 }
 
+/**
+ * @brief "eth_mdio <reg> [val]": read, or write then read back, a PHY register.
+ *
+ * With one argument this reads, with two it writes and reads back.  Needed to
+ * drive the PHY into loopback, the only way to exercise the RMII receive pins
+ * without depending on the link partner.
+ */
+void eth_mdio(int argc, uint32_t reg, uint32_t val, uint32_t arg3)
+{
+   uint32_t v = 0;
+
+   (void)arg3;
+
+   if (argc < 1) {
+      my_printf("usage: eth_mdio <reg> [val]\r\n");
+      return;
+   }
+
+   if (argc >= 2) {
+      if (HAL_ETH_WritePHYRegister(&eth_handle, LAN8742_ADDR, (uint32_t)reg,
+                                   (uint32_t)val) != HAL_OK) {
+         my_printf("eth_mdio: write of reg %u failed\r\n", (unsigned)reg);
+         return;
+      }
+   }
+
+   if (HAL_ETH_ReadPHYRegister(&eth_handle, LAN8742_ADDR, (uint32_t)reg, &v) !=
+       HAL_OK) {
+      my_printf("eth_mdio: read of reg %u failed\r\n", (unsigned)reg);
+      return;
+   }
+
+   my_printf("eth_mdio: reg %u (0x%02X) = 0x%04X\r\n", (unsigned)reg,
+             (unsigned)reg, (unsigned)v);
+}
+
 #else // ETHERNET
 
 void eth_init(void)
 {
-}
-
-void eth_status(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
-{
-   (void)argc;
-   (void)arg1;
-   (void)arg2;
-   (void)arg3;
-}
-
-void eth_send_test_frame(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
-{
-   (void)argc;
-   (void)arg1;
-   (void)arg2;
-   (void)arg3;
 }
 
 #endif // ETHERNET

@@ -10,12 +10,14 @@
 #ifndef SD_H
 #define SD_H
 
+#include "board.h"
 #include "stm32mp13xx_hal_sd.h"
 
 extern SD_HandleTypeDef sd_handle;
 
-#ifndef NAND_FLASH
 void sd_init(void);
+
+#if !NAND_FLASH
 void load_sd_cmd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 int sd_read_blocks(uint32_t lba, uint8_t *buf, uint32_t num_blocks);
 int sd_write_blocks(uint32_t lba, const uint8_t *buf, uint32_t num_blocks);

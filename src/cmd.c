@@ -8,14 +8,17 @@
  */
 
 #include "cmd.h"
+#include "board.h"
 #include "boot.h"
 #include "clock.h"
 #include "console.h"
 #include "ddr.h"
 #include "defaults.h"
 #include "diag.h"
+#if ETHERNET
 #include "eth.h"
-#ifdef NAND_FLASH
+#endif
+#if NAND_FLASH
 #include "fmc.h"
 #endif
 #include "printf.h"
@@ -27,15 +30,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifndef NAND_FLASH
+#if !NAND_FLASH
 #include "sd.h"
 #endif
 
-#ifdef LCD_DISPLAY
+#if LCD_DISPLAY
 #include "lcd.h"
 #endif
 
-#ifdef LMK5B12204_ENABLED
+#if LMK5B12204_ENABLED
 #include "lmk.h"
 #endif
 
@@ -60,6 +63,41 @@ struct cmd {
 
 static void cmd_help(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 static void cmd_reset(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
+
+/**
+ * @brief "peek <addr>": read one 32-bit word from anywhere in the memory map.
+ */
+static void cmd_peek(int argc, uint32_t addr, uint32_t a2, uint32_t a3)
+{
+   (void)a2;
+   (void)a3;
+   if (argc < 1) {
+      my_printf("usage: peek <addr>\r\n");
+      return;
+   }
+   addr &= ~3U;
+   my_printf("[0x%08X] = 0x%08X\r\n", (unsigned)addr,
+             (unsigned)(*(volatile uint32_t *)addr));
+}
+
+/**
+ * @brief "poke <addr> <val>": write one 32-bit word, then read it back.
+ *
+ * Deliberately unguarded: this is a bring-up bootloader and the point is to
+ * reach peripheral registers that no dedicated command covers.
+ */
+static void cmd_poke(int argc, uint32_t addr, uint32_t val, uint32_t a3)
+{
+   (void)a3;
+   if (argc < 2) {
+      my_printf("usage: poke <addr> <val>\r\n");
+      return;
+   }
+   addr &= ~3U;
+   *(volatile uint32_t *)addr = val;
+   my_printf("[0x%08X] <- 0x%08X, reads 0x%08X\r\n", (unsigned)addr,
+             (unsigned)val, (unsigned)(*(volatile uint32_t *)addr));
+}
 
 static const struct cmd cmd_list[] = {
     {
@@ -87,11 +125,11 @@ static const struct cmd cmd_list[] = {
      .defaults =
             (const struct cmd_defaults[]){
                 {"ddr", DEF_PRINT_LEN, 0, DEF_LINUX_ADDR},
-            },                                          .num_defaults = 1,
+            },                                    .num_defaults = 1,
      .handler      = ddr_print_cmd,
      },
 
-#ifndef NAND_FLASH
+#if !NAND_FLASH
     {
      .name    = "load_sd",
      .syntax  = "[length_blocks [sd_block [dest_addr]]]",
@@ -99,7 +137,7 @@ static const struct cmd cmd_list[] = {
      .defaults =
             (const struct cmd_defaults[]){
                 {"image", DEF_LINUX_LEN, DEF_LINUX_BLK, DEF_LINUX_ADDR},
-            },       .num_defaults = 1,
+            }, .num_defaults = 1,
      .handler      = load_sd_cmd,
      },
 #endif
@@ -111,7 +149,7 @@ static const struct cmd cmd_list[] = {
      .defaults =
             (const struct cmd_defaults[]){
                 {"target", 0, 0, DEF_LINUX_ADDR},
-            },                             .num_defaults = 1,
+            },                       .num_defaults = 1,
      .handler      = boot_jump,
      },
 
@@ -124,7 +162,7 @@ static const struct cmd cmd_list[] = {
      .handler      = diag_all,
      },
 
-#ifndef NAND_FLASH
+#if !NAND_FLASH
     {
      .name    = "two",
      .syntax  = "",
@@ -133,7 +171,7 @@ static const struct cmd cmd_list[] = {
             (const struct cmd_defaults[]){
                 {"linux", DEF_LINUX_LEN, DEF_LINUX_BLK, DEF_LINUX_ADDR},
                 {"dtb", DEF_DTB_LEN, DEF_DTB_BLK, DEF_DTB_ADDR},
-            },                                          .num_defaults = 2,
+            },                                    .num_defaults = 2,
      .handler      = sd_load_mbr,
      },
 #endif
@@ -147,7 +185,7 @@ static const struct cmd cmd_list[] = {
      .handler      = ddr_align_test,
      },
 
-#ifdef LCD_DISPLAY
+#if LCD_DISPLAY
     {
      .name         = "backlight",
      .syntax       = "",
@@ -167,7 +205,7 @@ static const struct cmd cmd_list[] = {
      },
 #endif
 
-#ifdef LMK5B12204_ENABLED
+#if LMK5B12204_ENABLED
     {
      .name     = "lmk_init",
      .syntax   = "[hard_reset]",
@@ -215,6 +253,25 @@ static const struct cmd cmd_list[] = {
 #endif
 
     {
+     .name         = "peek",
+     .syntax       = "<addr>",
+     .summary      = "Read a 32-bit word from any address",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = cmd_peek,
+     },
+
+    {
+     .name         = "poke",
+     .syntax       = "<addr> <val>",
+     .summary      = "Write a 32-bit word to any address",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = cmd_poke,
+     },
+
+#if ETHERNET
+    {
      .name         = "eth_status",
      .syntax       = "",
      .summary      = "Check Ethernet status",
@@ -223,7 +280,51 @@ static const struct cmd cmd_list[] = {
      .handler      = eth_status,
      },
 
-#ifdef ETHERNET
+    {
+     .name         = "eth_clk_sel",
+     .syntax       = "<set> <clr>",
+     .summary      = "Poke SYSCFG RMII clock mux bits",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = eth_clk_sel,
+     },
+
+    {
+     .name         = "eth_speed10",
+     .syntax       = "",
+     .summary      = "Force PHY+MAC to 10 Mbps (RMII timing margin test)",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = eth_speed10,
+     },
+
+    {
+     .name         = "eth_mdio",
+     .syntax       = "<reg> [val]",
+     .summary      = "Read (or write then read back) a PHY register",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = eth_mdio,
+     },
+
+    {
+     .name         = "eth_rx_probe",
+     .syntax       = "[ms]",
+     .summary      = "Sample RXD0/RXD1/CRS_DV as GPIO inputs",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = eth_rx_probe,
+     },
+
+    {
+     .name         = "eth_rx_test",
+     .syntax       = "[seconds]",
+     .summary      = "Count frames arriving at the MAC (no buffers used)",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = eth_rx_test,
+     },
+
     {
      .name         = "send_frame",
      .syntax       = "",
@@ -234,7 +335,7 @@ static const struct cmd cmd_list[] = {
      },
 #endif
 
-#ifndef NAND_FLASH
+#if !NAND_FLASH
     {
      .name         = "mbr_load",
      .syntax       = "",
@@ -246,10 +347,10 @@ static const struct cmd cmd_list[] = {
 #endif
 
     {
-     .name         = "hse_switch",
-     .syntax       = "",
-     .summary      = "Re-base system clocks onto HSE (non-fatal if it fails)",
-     .defaults     = NULL,
+     .name     = "hse_switch",
+     .syntax   = "",
+     .summary  = "Re-base system clocks onto HSE (non-fatal if it fails)",
+     .defaults = NULL,
      .num_defaults = 0,
      .handler      = hse_switch,
      },
@@ -263,7 +364,7 @@ static const struct cmd cmd_list[] = {
      .handler      = lse_init,
      },
 
-#ifdef NAND_FLASH
+#if NAND_FLASH
     {
      .name         = "fmc_erase",
      .syntax       = "[n_blocks]",
@@ -286,7 +387,7 @@ static const struct cmd cmd_list[] = {
      .name     = "fmc_flush",
      .syntax   = "[n_blocks]",
      .summary  = "Write DDR buffer to NAND (erase before write; USB blocked "
-                    "during operation)",                                .defaults = NULL,
+                    "during operation)",                                                    .defaults = NULL,
      .num_defaults = 0,
      .handler      = fmc_flush,
      },
@@ -349,7 +450,7 @@ static const struct cmd cmd_list[] = {
      .name         = "fmc_inject_pgm_fail",
      .syntax       = "blk=N",
      .summary      = "Arm a one-shot program-fail injection at block N "
-                        "(consumed by next fmc_test_write blk=N)",                                                    .defaults     = NULL,
+                        "(consumed by next fmc_test_write blk=N)",                                                                    .defaults     = NULL,
      .num_defaults = 0,
      .handler      = fmc_inject_pgm_fail,
      },
@@ -358,7 +459,7 @@ static const struct cmd cmd_list[] = {
      .name     = "fmc_corrupt_pt",
      .syntax   = "",
      .summary  = "Wipe primary PT block (2) with 0x55 to force PT mirror "
-                    "fall-back on next fmc_bload", .defaults = NULL,
+                    "fall-back on next fmc_bload",                                                    .defaults = NULL,
      .num_defaults = 0,
      .handler      = fmc_corrupt_pt,
      },
@@ -367,7 +468,7 @@ static const struct cmd cmd_list[] = {
      .name     = "fmc_corrupt_dtb",
      .syntax   = "",
      .summary  = "Wipe primary DTB block (3) with 0x55 to force DTB mirror "
-                    "fall-back on next fmc_bload",                                          .defaults = NULL,
+                    "fall-back on next fmc_bload",          .defaults = NULL,
      .num_defaults = 0,
      .handler      = fmc_corrupt_dtb,
      },
@@ -413,7 +514,8 @@ static void line_erase(void)
 
 void cmd_autoboot(void)
 {
-#ifndef BOOT_NOPROMPT
+#if AUTOBOOT
+#if !BOOT_NOPROMPT
    my_printf("Press any key to stop autoload ");
    int boot_ticks = 10000000;
    while (boot_ticks > 0) {
@@ -427,13 +529,14 @@ void cmd_autoboot(void)
       }
       boot_ticks--;
    }
-#ifdef NAND_FLASH
+#if NAND_FLASH
    fmc_bload(0, 0, 0, 0);
 #else
    sd_load_mbr(0, 0, 0, 0);
 #endif
    boot_jump(1, DEF_LINUX_ADDR, 0, 0);
 #endif
+#endif // AUTOBOOT
 }
 
 static void line_load(const char *src)

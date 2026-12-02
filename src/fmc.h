@@ -10,10 +10,11 @@
 #ifndef FMC_H
 #define FMC_H
 
+#include "board.h"
 #include "stm32mp13xx_hal_def.h"
 #include <stdint.h>
 
-void fmc_init(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
+void fmc_init(void);
 
 void fmc_erase_all(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 void fmc_scan(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
@@ -32,7 +33,7 @@ void fmc_corrupt_dtb(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
  * writes (e.g. a recovery initrd) are counted independently. */
 void fmc_note_usb_write(uint32_t blk_addr, uint16_t blk_len);
 
-#ifdef NAND_FLASH
+#if NAND_FLASH
 extern volatile int fmc_flush_active;
 /* Returns nonzero if a successful fmc_bload has completed since reset. */
 int fmc_is_kernel_loaded(void);

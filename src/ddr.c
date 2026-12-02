@@ -28,7 +28,6 @@
 #include "stm32mp13xx_hal_rcc.h"
 #include <inttypes.h>
 #include <stdint.h>
-#include <string.h>
 
 void ddr_init(void)
 {
@@ -112,6 +111,10 @@ void ddr_print_cmd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    ddr_print(addr, n);
 }
 
+#if NAND_FLASH
+
+#include <string.h>
+
 void ddr_relocate_initrd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
    (void)argc;
@@ -124,6 +127,8 @@ void ddr_relocate_initrd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    memcpy((void *)DEF_INITRD_ADDR, (const void *)FMC_DDR_BUF_ADDR,
           DEF_INITRD_END - DEF_INITRD_ADDR);
 }
+
+#endif // NAND_FLASH
 
 void ddr_align_test(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {

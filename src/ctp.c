@@ -9,15 +9,11 @@
 
 #include "ctp.h"
 #include "board.h"
-#include "irq.h"
 #include "irq_ctrl.h"
 #include "printf.h"
 #include "stm32mp135fxx_ca7.h"
-#include "stm32mp13xx_hal.h"
 #include "stm32mp13xx_hal_def.h"
-#include "stm32mp13xx_hal_gpio.h"
 #include "stm32mp13xx_hal_i2c.h"
-#include "stm32mp13xx_hal_rcc.h"
 #include <stdint.h>
 
 #define CTP_I2C_ADDRESS    0x5DU
@@ -106,6 +102,16 @@ static int ctp_read_touch(void)
 
    return 1;
 }
+
+/* Only the LCD path brings the touch controller up; the EXTI handlers above
+ * stay unconditional because the vector table references them. */
+#if LCD_DISPLAY
+
+#include "irq.h"
+
+#include "stm32mp13xx_hal.h"
+#include "stm32mp13xx_hal_gpio.h"
+#include "stm32mp13xx_hal_rcc.h"
 
 static void ctp_pin_setup(void)
 {
@@ -223,6 +229,8 @@ void ctp_init(void)
    IRQ_SetPriority(CTP_INT_IRQn, PRIO_GPIO);
    IRQ_Enable(CTP_INT_IRQn);
 }
+
+#endif // LCD_DISPLAY
 
 static void ctp_print_last_touch(void)
 {

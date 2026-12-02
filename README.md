@@ -17,7 +17,7 @@ Features include:
 - Set image or solid color on LCD display; control backlight; read touch (CTP)
 - Send Ethernet frame and check on PHY & link status
 - Command line with tab completion and "up arrow" history
-- Super simple, hackable code: <3k lines of code plus [ST
+- Super simple, hackable code: <10k lines of code plus [ST
   HAL](https://wiki.st.com/stm32mpu/wiki/STM32CubeMP13_Package_-_Getting_started)
 - Single stage, small (<160 kB), fits into SYSRAM/SRAM
 - All features optional and easily removed
@@ -119,7 +119,7 @@ Linux system that runs on the STM32MP135 evaluation board.
 
 ### Booting Linux from NAND Flash
 
-When `NAND_FLASH` is defined, the bootloader uses the FMC NAND controller
+When `NAND_FLASH` is 1, the bootloader uses the FMC NAND controller
 instead of the SD card for storage. The NAND is partitioned as follows:
 
 | Block(s) | Label      | Size   | Description                              |
@@ -182,38 +182,42 @@ In Buildroot:
 
 To customize the behavior of the bootloader for a new board or application,
 consult [`src/board.h`](src/board.h). The whole header is essentially a giant
-if/else, defining the pin configurations of these boards:
-
-- `EVB`: [STM32PM135F eval
-  board](https://www.st.com/en/evaluation-tools/stm32mp135f-dk.html)
-
-- [Custom board](https://github.com/js216/stm32mp135_test_board)
+if/else, defining the pin configurations of the [STM32PM135F eval
+  board](https://www.st.com/en/evaluation-tools/stm32mp135f-dk.html) and other
+suppored boards.
 
 Enable the eval board by passing `CFLAGS_EXTRA=-DEVB`, otherwise the bootloader
 will be built for the custom board. If adding support for a new board, add it to
 list above and into `board.h` as another else statement.
 
-To enable/disable application specific functionality as desired, add these flags
-to the build command line (or directly to `board.h`):
+Application specific functionality is selected per board: every flag below is
+`#define`d to `1` or `0` in each board's section of `board.h`, which is the
+single source of truth. Flags are always defined, so guards are written `#if
+FLAG` rather than `#ifdef FLAG` -- an `#ifdef` would be true even for a disabled
+flag. Any file that tests a flag must include `board.h`. Because `board.h` is
+included after the command line is applied, passing `-DFLAG` does not enable a
+flag that `board.h` sets to `0`; edit the board section instead.
 
-- `BOOT_NOPROMPT`, when not defined, asks for any key to be pressed to stop
-  autoboot; when defined, we proceed to autoboot immediately
+- `AUTOBOOT`, when 1, loads the kernel from the boot medium and jumps to
+  it; when 0, `main()` goes straight to the interactive prompt
+- `BOOT_NOPROMPT`, when 0, asks for any key to be pressed to stop
+  autoboot; when 1, we proceed to autoboot immediately
 - `REG_PRINTOUT` defines a command to print out the register values for `RCC`
   and all `TIMx`, `GPIOx` blocks
 - `ETHERNET` defines a command to send an Ethernet frame
-- `LCD_DISPLAY` enables the LCD and CTP touch controller; when not defined,
+- `LCD_DISPLAY` enables the LCD and CTP touch controller; when 0,
   `lcd_init()` is a no-op and the `backlight`/`color` commands are omitted
 - `NAND_FLASH` changes the USB MSC and bootloading code to use NAND flash (SD
-  card is used by default when `NAND_FLASH` not defined)
+  card is used by default when `NAND_FLASH` is 0)
 - `LMK5B12204_ENABLED` enables the SPI driver for the LMK5B12204 clock
-  generator that feeds `OSC_IN`; when not defined, HSE runs off a crystal
-  and the `lmk_*` commands are omitted
+  generator that feeds `OSC_IN`; when 0, HSE runs off a crystal and
+  the `lmk_*` commands are omitted
+- `USE_MCP23x17` is 1 on boards that reach the Ethernet PHY reset through
+  an MCP23x17 I/O expander, and 0 where the PHY is wired directly
 
-Other features can be disabled just by removing them from the `main()` function:
-
-- Remove the blinking by removing `blink()`.
-- Remove USB support by removing `usb_init()`.
-- Remove SD card support by removing `sd_init()`.
+`main()` calls every module's init in sequence, unconditionally. A module that
+is switched off compiles its init to a no-op stub, so disabling a feature is
+always a `board.h` edit and never an edit to `main()`.
 
 Note that if too much functionality is enabled at once, it may not all fit into
 SRAM anymore!

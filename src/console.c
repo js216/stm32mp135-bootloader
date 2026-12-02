@@ -8,6 +8,9 @@
  */
 
 #include "console.h"
+
+#include "board.h"
+
 #include "printf.h"
 #include <stdint.h>
 
@@ -44,6 +47,8 @@ int console_interrupted(void)
    return 0;
 }
 
+#if AUTOBOOT && !BOOT_NOPROMPT
+
 int console_key_pressed(void)
 {
    if (key_flag) {
@@ -52,6 +57,8 @@ int console_key_pressed(void)
    }
    return 0;
 }
+
+#endif // AUTOBOOT && !BOOT_NOPROMPT
 
 int console_rx_empty(void)
 {

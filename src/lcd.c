@@ -9,9 +9,9 @@
 
 #include "lcd.h"
 
-#ifdef LCD_DISPLAY
-
 #include "board.h"
+
+#if LCD_DISPLAY
 
 #include "ctp.h"
 #include "irq.h"
@@ -225,7 +225,9 @@ void lcd_color(int argc, uint32_t r, uint32_t g, uint32_t b)
 
 #else // LCD_DISPLAY
 
-typedef int lcd_c_not_empty;
+void lcd_init(void)
+{
+}
 
 #endif // LCD_DISPLAY
 

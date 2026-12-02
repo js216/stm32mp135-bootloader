@@ -14,16 +14,17 @@
 
 #ifdef EVB // STM32MP135F-DK: Discovery kit with STM32MP135F MPU
 
-/* DK carries a 24 MHz crystal on OSC_IN/OSC_OUT -> HSE oscillator mode. */
+#define AUTOBOOT           1
+#define BOOT_NOPROMPT      0
+#define REG_PRINTOUT       0
+#define ETHERNET           0
+#define LCD_DISPLAY        1
+#define NAND_FLASH         0
+#define LMK5B12204_ENABLED 0
+#define USE_MCP23x17       1
+
 #define BOARD_HSE_MODE RCC_HSE_ON
 
-#undef REG_PRINTOUT
-#undef LMK5B12204_ENABLED
-/* LCD_DISPLAY is a -D build flag (EVB build passes -DLCD_DISPLAY) */
-#undef NAND_FLASH
-#define USE_MCP23x17 1
-
-/* DDR REG VALUES TO BE SAVED */
 #define DDR_MEM_NAME  "DDR3-1066 bin F 1x4Gb 533MHz v1.53"
 #define DDR_MEM_SPEED 533000
 #define DDR_MEM_SIZE  0x20000000
@@ -266,19 +267,17 @@
 
 #else
 
-/* HSE source: RCC_HSE_ON for a 24 MHz crystal on OSC_IN/OSC_OUT;
- * RCC_HSE_BYPASS (or RCC_HSE_BYPASS_DIG for a full-swing digital clock) when an
- * external oscillator drives OSC_IN. */
-#define BOARD_HSE_MODE RCC_HSE_ON
+#define AUTOBOOT           0
+#define BOOT_NOPROMPT      0
+#define REG_PRINTOUT       0
+#define ETHERNET           0
+#define LCD_DISPLAY        0
+#define NAND_FLASH         0
+#define LMK5B12204_ENABLED 0
+#define USE_MCP23x17       0
 
-#undef REG_PRINTOUT
-#undef LMK5B12204_ENABLED
-#undef LCD_DISPLAY
-/* Custom PCB can build either SD or NAND boot paths; select NAND with
- * CFLAGS_EXTRA=-DNAND_FLASH. */
-#define USE_MCP23x17    0
+#define BOARD_HSE_MODE RCC_HSE_BYPASS_DIG
 
-/* DDR REG VALUES TO BE SAVED */
 #define DDR_MEM_NAME    "DDR3-1066 bin F 1x4Gb 533MHz v1.53"
 #define DDR_MEM_SPEED   533000
 #define DDR_MEM_SIZE    0x20000000

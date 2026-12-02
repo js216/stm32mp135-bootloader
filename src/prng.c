@@ -8,6 +8,11 @@
  */
 
 #include "prng.h"
+
+#include "board.h"
+
+#if NAND_FLASH
+
 #include <stdint.h>
 
 static inline uint64_t xorshift64(uint64_t *s)
@@ -40,3 +45,5 @@ void prng_fill(uint8_t *buf, uint32_t len, uint64_t *state)
          buf[i] = (uint8_t)v;
    }
 }
+
+#endif // NAND_FLASH

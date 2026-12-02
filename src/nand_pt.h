@@ -64,11 +64,11 @@
 #define NAND_BLOCK_PT_MIRROR  (NAND_BLOCK_ROOTFS - 2U) /* 202 */
 #define NAND_BLOCK_DTB_MIRROR (NAND_BLOCK_ROOTFS - 1U) /* 203 */
 
-typedef struct {
+struct nand_part {
    char name[16];
    uint32_t start_block;
    uint32_t num_blocks;
-} nand_part_t;
+};
 
 /* Total size: 4+4+4+4 + 8*24 + 4 = 212 bytes; fits in one NAND page.
  *
@@ -81,18 +81,18 @@ typedef struct {
  * the preprocessor and the struct layout stays byte-identical to its
  * iter-43 form (212 bytes).
  */
-typedef struct {
+struct nand_pt {
    uint32_t magic;
    uint32_t version;
    uint32_t total_blocks; /* total used blocks; default n for fmc_flush */
    uint32_t num_parts;
-   nand_part_t parts[NAND_PT_MAX_PARTS];
+   struct nand_part parts[NAND_PT_MAX_PARTS];
 #if BLOAD_KERNEL_HASH_CHECK
    /* SHA-256 digest of the block-padded kernel payload. When the gate
     * is 1 fmc_bload logs `kernel: hash mismatch` on a digest miss. */
    uint8_t kernel_sha256[32];
 #endif
    uint32_t checksum; /* sum of all preceding bytes, mod 2^32 */
-} nand_pt_t;
+};
 
 #endif /* NAND_PT_H */

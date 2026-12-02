@@ -8,8 +8,9 @@
  */
 
 #include "dtb.h"
+#include "board.h"
 
-#ifdef NAND_FLASH
+#if NAND_FLASH
 
 #include "defaults.h"
 #include "printf.h"
@@ -204,9 +205,10 @@ int dtb_patch_initrd(uint32_t initrd_start, uint32_t initrd_end)
    return 0;
 }
 
-#endif /* NAND_FLASH */
+#else /* NAND_FLASH */
 
-/* Suppress -Wpedantic empty translation unit warning. */
-typedef int dtb_dummy;
+typedef int dtb_c_not_empty;
+
+#endif /* NAND_FLASH */
 
 // end file dtb.c

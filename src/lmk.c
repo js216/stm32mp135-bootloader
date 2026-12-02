@@ -10,7 +10,7 @@
 #include "lmk.h"
 #include "board.h"
 
-#ifdef LMK5B12204_ENABLED
+#if LMK5B12204_ENABLED
 
 #include "printf.h"
 #include "stm32mp13xx_hal.h"

@@ -7,12 +7,16 @@
  */
 
 #include "usb_msc.h"
+
+/* must precede core_ca.h: defines __FPU_PRESENT, __CORTEX_A, __GIC_PRESENT */
+#include "stm32mp135fxx_ca7.h"
+
+#include "board.h"
 #include "core_ca.h"
 #include "debug.h"
 #include "defaults.h"
 #include "irq.h"
 #include "irq_ctrl.h"
-#include "stm32mp135fxx_ca7.h"
 #include "stm32mp13xx.h"
 #include "stm32mp13xx_hal.h"
 #include "stm32mp13xx_hal_def.h"
@@ -25,7 +29,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#ifndef NAND_FLASH
+#if !NAND_FLASH
 #include "sd.h"
 #else
 #include "fmc.h"
@@ -124,7 +128,7 @@ static uint8_t sense_ascq;
 static uint8_t ep0_status[2] __attribute__((aligned(32)));
 static uint8_t cbw_buf[31] __attribute__((aligned(32)));
 static uint8_t csw_buf[13] __attribute__((aligned(32)));
-#ifndef NAND_FLASH
+#if !NAND_FLASH
 static uint8_t *const block_buf = (uint8_t *)FMC_DDR_BUF_ADDR;
 #endif
 static uint8_t ctrl_buf[64] __attribute__((aligned(32)));
@@ -216,14 +220,14 @@ static void set_sense(uint8_t key, uint8_t asc, uint8_t ascq)
 
 static uint32_t storage_blocks(void)
 {
-#ifndef NAND_FLASH
+#if !NAND_FLASH
    return sd_block_count();
 #else
    return FMC_DDR_BUF_SIZE / MSC_BLOCK_SIZE;
 #endif
 }
 
-#ifndef NAND_FLASH
+#if !NAND_FLASH
 static int storage_read(uint32_t lba, uint8_t *buf, uint32_t blocks)
 {
    return sd_read_blocks(lba, buf, blocks);
@@ -355,7 +359,7 @@ static void data_in_next_block(void)
       send_csw(0U);
       return;
    }
-#ifndef NAND_FLASH
+#if !NAND_FLASH
    uint32_t blocks = data_blocks;
    if (blocks > MSC_SD_BURST_BLOCKS)
       blocks = MSC_SD_BURST_BLOCKS;
@@ -386,7 +390,7 @@ static void data_in_next_block(void)
 
 static void data_out_next_block(void)
 {
-#ifndef NAND_FLASH
+#if !NAND_FLASH
    uint32_t blocks = data_blocks;
    if (blocks > MSC_SD_BURST_BLOCKS)
       blocks = MSC_SD_BURST_BLOCKS;
@@ -738,7 +742,7 @@ void HAL_PCD_DataOutStageCallback(PCD_HandleTypeDef *hpcd, uint8_t epnum)
       handle_cbw();
    } else if (bot_state == BOT_DATA_OUT && rx != 0U) {
       L1C_CleanInvalidateDCacheAll();
-#ifndef NAND_FLASH
+#if !NAND_FLASH
       if (rx != data_len) {
          bot_recv_cbw();
          return;

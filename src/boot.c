@@ -8,8 +8,9 @@
  */
 
 #include "boot.h"
+#include "board.h"
 #include "defaults.h"
-#ifdef NAND_FLASH
+#if NAND_FLASH
 #include "fmc.h"
 #endif
 #include "printf.h"
@@ -44,7 +45,7 @@ void boot_jump(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    if ((argc == 1) && (arg1 >= DRAM_MEM_BASE))
       addr = arg1;
 
-#ifdef NAND_FLASH
+#if NAND_FLASH
    if (!fmc_is_kernel_loaded()) {
       my_printf("jump: no kernel loaded\r\n");
       return;

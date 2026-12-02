@@ -8,6 +8,7 @@
  */
 
 #include "sd.h"
+#include "board.h"
 #include "irq.h"
 
 void SDMMC1_IRQHandler(void)
@@ -18,7 +19,7 @@ void SDMMC1_IRQHandler(void)
 // global variables
 SD_HandleTypeDef sd_handle;
 
-#ifndef NAND_FLASH
+#if !NAND_FLASH
 
 #include "cmsis_gcc.h"
 #include "core_ca.h"
@@ -70,8 +71,8 @@ void sd_init(void)
        GPIO_PIN_8 | GPIO_PIN_9 | GPIO_PIN_10 | GPIO_PIN_11 | GPIO_PIN_12;
    HAL_GPIO_Init(GPIOC, &gpioi);
 
-   /* CMD on PD2 - AF12 NOPULL since there's an external pullup */
-   gpioi.Pull      = GPIO_NOPULL;
+   /* CMD on PD2 - AF12 PULLUP */
+   gpioi.Pull      = GPIO_PULLUP;
    gpioi.Alternate = GPIO_AF12_SDIO1;
    gpioi.Pin       = GPIO_PIN_2;
    HAL_GPIO_Init(GPIOD, &gpioi);
@@ -264,6 +265,12 @@ void load_sd_cmd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
       lba = arg2;
 
    sd_read(lba, n, arg3);
+}
+
+#else // NAND_FLASH
+
+void sd_init(void)
+{
 }
 
 #endif // NAND_FLASH

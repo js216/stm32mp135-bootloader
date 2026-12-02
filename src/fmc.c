@@ -9,9 +9,10 @@
 
 #include "fmc.h"
 
-#ifdef NAND_FLASH
-
 #include "board.h"
+
+#if NAND_FLASH
+
 #include <stdint.h>
 
 #include "console.h"
@@ -32,6 +33,9 @@
 #include "stm32mp13xx_ll_fmc.h"
 #include <stddef.h>
 #include <string.h>
+
+/* Sectors per page = PAGE/SECTOR = 4096/512 = 8; BCH-8 needs 5 words each. */
+#define ECC_BUF_WORDS ((FMC_PAGE_SIZE_BYTES / FMC_SECTOR_SIZE) * 5U)
 
 #define BLOCK_BYTES             (FMC_BLOCK_SIZE_PAGES * FMC_PAGE_SIZE_BYTES)
 #define BUF_A_ADDR              (FMC_SCRATCH_ADDR)
@@ -171,10 +175,7 @@ int fmc_is_kernel_loaded(void)
    return fmc_kernel_loaded;
 }
 
-/* MDMA channels and ECC buffer for the FMC sequencer.
- * Sectors per page = PAGE/SECTOR = 4096/512 = 8; BCH-8 needs 5 words per
- * sector. */
-#define ECC_BUF_WORDS ((FMC_PAGE_SIZE_BYTES / FMC_SECTOR_SIZE) * 5U)
+/* MDMA channels for the FMC sequencer. */
 static MDMA_HandleTypeDef hmdma_rd;  /* NAND -> DDR  (data)   */
 static MDMA_HandleTypeDef hmdma_wr;  /* DDR  -> NAND (data)   */
 static MDMA_HandleTypeDef hmdma_ecc; /* BCH DSR registers -> DDR (ECC read) */
@@ -423,13 +424,8 @@ static void print_mbs(uint32_t bytes, uint32_t elapsed_ms)
              (unsigned long)(x10 % 10U));
 }
 
-void fmc_init(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
+void fmc_init(void)
 {
-   (void)argc;
-   (void)arg1;
-   (void)arg2;
-   (void)arg3;
-
    __HAL_RCC_FMC_CLK_ENABLE();
    __HAL_RCC_FMC_FORCE_RESET();
    __HAL_RCC_FMC_RELEASE_RESET();
@@ -669,7 +665,7 @@ static void check_partition_table(void)
       my_printf("  read error\r\n");
       return;
    }
-   const nand_pt_t *pt = (const nand_pt_t *)buf_a;
+   const struct nand_pt *pt = (const struct nand_pt *)buf_a;
    if (pt->magic != NAND_PT_MAGIC) {
       my_printf("  bad magic: 0x%08lx\r\n", (unsigned long)pt->magic);
       return;
@@ -680,7 +676,7 @@ static void check_partition_table(void)
    }
    uint32_t sum     = 0;
    const uint8_t *b = (const uint8_t *)pt;
-   for (uint32_t i = 0; i < (uint32_t)offsetof(nand_pt_t, checksum); i++)
+   for (uint32_t i = 0; i < (uint32_t)offsetof(struct nand_pt, checksum); i++)
       sum += b[i];
    if (sum != pt->checksum) {
       my_printf("  checksum MISMATCH computed 0x%08lx stored 0x%08lx\r\n",
@@ -690,7 +686,7 @@ static void check_partition_table(void)
    my_printf("  checksum OK  total_blocks %lu  %lu partition(s)\r\n",
              (unsigned long)pt->total_blocks, (unsigned long)pt->num_parts);
    for (uint32_t i = 0; i < pt->num_parts && i < NAND_PT_MAX_PARTS; i++) {
-      const nand_part_t *p = &pt->parts[i];
+      const struct nand_part *p = &pt->parts[i];
       my_printf("  [%lu] %-16s  block %lu  len %lu\r\n", (unsigned long)i,
                 p->name, (unsigned long)p->start_block,
                 (unsigned long)p->num_blocks);
@@ -973,14 +969,14 @@ void fmc_scan(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 
 static uint32_t pt_total_blocks(void)
 {
-   const nand_pt_t *const pt =
-       (const nand_pt_t *)(FMC_DDR_BUF_ADDR +
-                           (uint32_t)(NAND_BLOCK_PT * BLOCK_BYTES));
+   const struct nand_pt *const pt =
+       (const struct nand_pt *)(FMC_DDR_BUF_ADDR +
+                                (uint32_t)(NAND_BLOCK_PT * BLOCK_BYTES));
    if (pt->magic != NAND_PT_MAGIC)
       return 0;
    uint32_t sum     = 0;
    const uint8_t *b = (const uint8_t *)pt;
-   for (uint32_t i = 0; i < (uint32_t)offsetof(nand_pt_t, checksum); i++)
+   for (uint32_t i = 0; i < (uint32_t)offsetof(struct nand_pt, checksum); i++)
       sum += b[i];
    if (sum != pt->checksum)
       return 0;
@@ -1117,7 +1113,8 @@ void fmc_flush(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 }
 
 /* Load all blocks of a NAND partition into DDR. Returns 0 on success. */
-static int load_partition(const char *label, const nand_part_t *p, uint8_t *dst)
+static int load_partition(const char *label, const struct nand_part *p,
+                          uint8_t *dst)
 {
    for (uint32_t i = 0; i < p->num_blocks; i++) {
       const uint32_t phys = lba_to_phys_block(p->start_block + i);
@@ -1154,7 +1151,7 @@ static int dtb_magic_ok(uint32_t addr)
  * valid header. The mirror is read directly by physical block (one
  * block; the on-flash DTB has always fit in one block) bypassing
  * lba_to_phys_block. */
-static int load_dtb(const nand_part_t *dtb_p, int have_initrd,
+static int load_dtb(const struct nand_part *dtb_p, int have_initrd,
                     uint32_t initrd_end)
 {
    if (!dtb_p) {
@@ -1224,15 +1221,16 @@ void fmc_bload(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
     * error, bad magic, bad version, checksum mismatch) the bootloader
     * prints `pt: primary checksum mismatch` and falls through to the
     * mirror copy; on mirror success it prints `pt: using mirror`. */
-   const nand_pt_t *pt = NULL;
-   int pt_primary_ok   = 0;
+   const struct nand_pt *pt = NULL;
+   int pt_primary_ok        = 0;
 
    if (read_block(NAND_BLOCK_PT, buf_a) == HAL_OK) {
-      const nand_pt_t *cand = (const nand_pt_t *)buf_a;
+      const struct nand_pt *cand = (const struct nand_pt *)buf_a;
       if (cand->magic == NAND_PT_MAGIC && cand->version == NAND_PT_VERSION) {
          uint32_t sum      = 0;
          const uint8_t *pb = (const uint8_t *)cand;
-         for (uint32_t i = 0; i < (uint32_t)offsetof(nand_pt_t, checksum); i++)
+         for (uint32_t i = 0; i < (uint32_t)offsetof(struct nand_pt, checksum);
+              i++)
             sum += pb[i];
          if (sum == cand->checksum) {
             pt            = cand;
@@ -1247,7 +1245,7 @@ void fmc_bload(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
          my_printf("bload: PT mirror read error\r\n");
          return;
       }
-      const nand_pt_t *cand = (const nand_pt_t *)buf_a;
+      const struct nand_pt *cand = (const struct nand_pt *)buf_a;
       if (cand->magic != NAND_PT_MAGIC) {
          my_printf("bload: bad PT mirror magic 0x%08lx\r\n",
                    (unsigned long)cand->magic);
@@ -1260,7 +1258,8 @@ void fmc_bload(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
       }
       uint32_t sum      = 0;
       const uint8_t *pb = (const uint8_t *)cand;
-      for (uint32_t i = 0; i < (uint32_t)offsetof(nand_pt_t, checksum); i++)
+      for (uint32_t i = 0; i < (uint32_t)offsetof(struct nand_pt, checksum);
+           i++)
          sum += pb[i];
       if (sum != cand->checksum) {
          my_printf("bload: PT mirror checksum mismatch\r\n");
@@ -1271,8 +1270,8 @@ void fmc_bload(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    }
 
    /* Find kernel and dtb partitions. */
-   const nand_part_t *kern_p = NULL;
-   const nand_part_t *dtb_p  = NULL;
+   const struct nand_part *kern_p = NULL;
+   const struct nand_part *dtb_p  = NULL;
    for (uint32_t i = 0; i < pt->num_parts && i < NAND_PT_MAX_PARTS; i++) {
       if (strcmp(pt->parts[i].name, "kernel") == 0)
          kern_p = &pt->parts[i];
@@ -1377,6 +1376,12 @@ void fmc_load(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
              (unsigned long)(elapsed / 1000U));
    print_mbs(n * BLOCK_BYTES, elapsed);
    my_printf("\r\n");
+}
+
+#else // NAND_FLASH
+
+void fmc_init(void)
+{
 }
 
 #endif // NAND_FLASH
