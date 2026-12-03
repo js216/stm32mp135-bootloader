@@ -272,7 +272,7 @@
 #define REG_PRINTOUT       0
 #define ETHERNET           0
 #define LCD_DISPLAY        0
-#define NAND_FLASH         0
+#define NAND_FLASH         1
 #define LMK5B12204_ENABLED 0
 #define USE_MCP23x17       0
 

@@ -8,6 +8,7 @@
  */
 
 #include "setup.h"
+#include "board.h"
 #include "console.h"
 #include "debug.h"
 #include "irq.h"
@@ -186,7 +187,11 @@ void usb_init(void)
       return;
    }
 
+#if NAND_FLASH
+   my_printf("usb: HSE valid, starting MSC (backed by DDR buffer)\r\n");
+#else
    my_printf("usb: HSE valid, starting MSC (backed by SD card)\r\n");
+#endif
    usb_msc_init();
 }
 
