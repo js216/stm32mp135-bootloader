@@ -33,14 +33,14 @@ BLOCK_BOOT       = 0
 BLOCK_PT         = 2
 BLOCK_DTB        = 3
 BLOCK_KERNEL     = 4
-KERNEL_MAX_BLOCKS = 200  # kernel partition is always this many blocks; rootfs follows after
-BLOCK_ROOTFS     = BLOCK_KERNEL + KERNEL_MAX_BLOCKS  # 204
+KERNEL_MAX_BLOCKS = 40  # kernel partition is always this many blocks; rootfs follows after
+BLOCK_ROOTFS     = BLOCK_KERNEL + KERNEL_MAX_BLOCKS  # 44
 # Redundant PT / DTB mirror blocks (must match nand_pt.h). Placed at
 # the tail of the kernel reservation so they sit inside the MTD kernel
 # partition and are out of reach of the mission's primary-corruption
 # steps (which target the ptable / dtb MTD partitions).
-BLOCK_PT_MIRROR  = BLOCK_ROOTFS - 2  # 202
-BLOCK_DTB_MIRROR = BLOCK_ROOTFS - 1  # 203
+BLOCK_PT_MIRROR  = BLOCK_ROOTFS - 2  # 42
+BLOCK_DTB_MIRROR = BLOCK_ROOTFS - 1  # 43
 
 # struct nand_part_t:  char name[16], uint32 start_block, uint32 num_blocks
 PART_FMT  = '<16sII'
@@ -167,8 +167,9 @@ def main():
         if args.kernel:
             kernel_data = Path(args.kernel).read_bytes()
             kernel_blks = nblocks(len(kernel_data))
-            if kernel_blks > KERNEL_MAX_BLOCKS:
-                print(f'ERROR: kernel is {kernel_blks} blocks, exceeds KERNEL_MAX_BLOCKS={KERNEL_MAX_BLOCKS}',
+            if kernel_blks > KERNEL_MAX_BLOCKS - 2:
+                print(f'ERROR: kernel is {kernel_blks} blocks, and the last two '
+                      f'of KERNEL_MAX_BLOCKS={KERNEL_MAX_BLOCKS} hold the PT and DTB mirrors',
                       file=sys.stderr)
                 sys.exit(1)
             write_block(img, BLOCK_KERNEL, kernel_data)

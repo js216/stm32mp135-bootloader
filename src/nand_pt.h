@@ -47,22 +47,22 @@
 #define NAND_BLOCK_DTB    3U /* device tree blob */
 #define NAND_BLOCK_KERNEL 4U /* kernel image */
 #define NAND_KERNEL_MAX_BLOCKS                                                 \
-   200U /* reserved for kernel; rootfs follows after */
+   40U /* reserved for kernel; rootfs follows after */
 #define NAND_BLOCK_ROOTFS                                                      \
-   (NAND_BLOCK_KERNEL + NAND_KERNEL_MAX_BLOCKS) /* 204                         \
+   (NAND_BLOCK_KERNEL + NAND_KERNEL_MAX_BLOCKS) /* 44                          \
                                                  */
 
 /* Redundant PT/DTB mirror slots, parked at the tail of the kernel
- * reservation (blocks 202 + 203, just before the rootfs region at
- * block 204). Living inside the MTD "kernel" partition means Linux
+ * reservation (blocks 42 + 43, just before the rootfs region at
+ * block 44). Living inside the MTD "kernel" partition means Linux
  * cannot reach them via the ptable / dtb MTD partitions, so the
  * mission's flash_erase + nandwrite primary-corruption sequence
  * leaves the mirrors intact. fmc_bload reads these directly by
  * physical block number, bypassing lba_to_phys_block, so the
  * fall-back path is not disturbed by transient bad-block shifts
  * caused by the corruption itself. */
-#define NAND_BLOCK_PT_MIRROR  (NAND_BLOCK_ROOTFS - 2U) /* 202 */
-#define NAND_BLOCK_DTB_MIRROR (NAND_BLOCK_ROOTFS - 1U) /* 203 */
+#define NAND_BLOCK_PT_MIRROR  (NAND_BLOCK_ROOTFS - 2U) /* 42 */
+#define NAND_BLOCK_DTB_MIRROR (NAND_BLOCK_ROOTFS - 1U) /* 43 */
 
 struct nand_part {
    char name[16];
