@@ -168,6 +168,54 @@ static void bload_kernel_sha256_compute(const uint8_t *data, uint32_t len,
       out[i * 4U + 3U] = (uint8_t)(state[i] & 0xFFU);
    }
 }
+
+/* SHA-256 on the HASH block.  Returns 0 on success. */
+#define BLOAD_HASH_SPIN 100000000U
+
+static int bload_sha256_hw(const uint8_t *data, uint32_t len, uint8_t out[32])
+{
+   const uint32_t words = len / 4U;
+   const uint32_t tail  = len % 4U;
+   const uint32_t *w    = (const uint32_t *)(const void *)data;
+   uint32_t spin        = 0U;
+
+   __HAL_RCC_HASH1_CLK_ENABLE();
+   (void)RCC->MP_AHB5ENSETR;
+
+   /* SHA-256, 8-bit data so the block swaps bytes, and start a new digest. */
+   HASH->CR = HASH_CR_ALGO_0 | HASH_CR_ALGO_1 | HASH_CR_DATATYPE_1 |
+              HASH_CR_INIT;
+
+   for (uint32_t i = 0U; i < words; i++)
+      HASH->DIN = w[i];
+
+   if (tail != 0U) {
+      uint32_t last = 0U;
+      memcpy(&last, data + (words * 4U), tail);
+      HASH->DIN = last;
+   }
+
+   /* NBLW: valid bits in the last word, then run the padding and rounds. */
+   HASH->STR = tail * 8U;
+   HASH->STR = (tail * 8U) | HASH_STR_DCAL;
+
+   while ((HASH->SR & HASH_SR_DCIS) == 0U) {
+      if (++spin > BLOAD_HASH_SPIN)
+         return -1;
+   }
+
+   /* The eight words are HASH_HR0..4 here and HASH_HR5..7 in the digest
+    * block at 0x310, which is indexed by the absolute word number. */
+   for (uint32_t i = 0U; i < 8U; i++) {
+      const uint32_t h = (i < 5U) ? HASH->HR[i] : HASH_DIGEST->HR[i];
+      out[i * 4U + 0U] = (uint8_t)(h >> 24U);
+      out[i * 4U + 1U] = (uint8_t)(h >> 16U);
+      out[i * 4U + 2U] = (uint8_t)(h >> 8U);
+      out[i * 4U + 3U] = (uint8_t)h;
+   }
+   return 0;
+}
+
 #endif /* BLOAD_KERNEL_HASH_CHECK */
 
 int fmc_is_kernel_loaded(void)
@@ -1303,8 +1351,12 @@ void fmc_bload(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    {
       uint8_t digest[32];
       const uint32_t hash_len = kern_p->num_blocks * BLOCK_BYTES;
-      bload_kernel_sha256_compute((const uint8_t *)DEF_LINUX_ADDR, hash_len,
-                                  digest);
+      if (bload_sha256_hw((const uint8_t *)DEF_LINUX_ADDR, hash_len, digest) !=
+          0) {
+         my_printf("kernel: HASH block did not answer, hashing in software\r\n");
+         bload_kernel_sha256_compute((const uint8_t *)DEF_LINUX_ADDR, hash_len,
+                                     digest);
+      }
       if (memcmp(digest, pt->kernel_sha256, 32) != 0) {
          my_printf("kernel: hash mismatch\r\n");
          my_printf("bload: refused\r\n");
