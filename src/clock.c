@@ -334,19 +334,52 @@ void perclk_init(void)
    }
 }
 
+/* The generic timer's count advances at whatever STGEN feeds it, and STGEN
+ * is re-sourced part way through boot: the count is continuous across that,
+ * the rate is not, so no single divisor converts it. */
+static uint64_t tick_cnt0;
+static uint32_t tick_ms0;
+static uint32_t tick_hz = HSI_VALUE;
+
+/* CNTPCT, the generic timer's 64-bit physical count. */
+static uint64_t tick_count(void)
+{
+   uint32_t lo = 0U, hi = 0U;
+
+   __asm__ volatile("mrrc p15, 0, %0, %1, c14" : "=r"(lo), "=r"(hi));
+
+   return ((uint64_t)hi << 32U) | lo;
+}
+
+uint32_t HAL_GetTick(void)
+{
+   return tick_ms0 + (uint32_t)((tick_count() - tick_cnt0) / (tick_hz / 1000U));
+}
+
+/* Called with the rate the counter is about to run at. */
+static void tick_rebase(uint32_t hz)
+{
+   tick_ms0  = HAL_GetTick();
+   tick_cnt0 = tick_count();
+   tick_hz   = hz;
+}
+
 int sysclk_switch_hse(void)
 {
    RCC_OscInitTypeDef osc      = {0};
    RCC_PeriphCLKInitTypeDef pc = {0};
+   uint32_t t[6];
 
+   /* The steps below move the clock the UART's baud rate derives from, so
+    * anything sent while they run goes out at the wrong rate. */
    if (HAL_RCC_HSEConfig(BOARD_HSE_MODE) != HAL_OK) {
       my_printf("sysclk: HSE failed to start (no 24 MHz on OSC_IN?)\r\n");
       return -1;
    }
-   my_printf("sysclk: [1] HSE running\r\n");
+   t[0] = HAL_GetTick();
 
    clk_route(RCC_MPUSOURCE_HSI, RCC_AXISSOURCE_HSI, RCC_MLAHBSSOURCE_HSI);
-   my_printf("sysclk: [2] parked on HSI\r\n");
+   t[1] = HAL_GetTick();
 
    osc.OscillatorType = RCC_OSCILLATORTYPE_NONE;
    pll_program(&osc, &pll_ref_hse);
@@ -354,21 +387,28 @@ int sysclk_switch_hse(void)
       my_printf("sysclk: PLL re-base onto HSE failed\r\n");
       return -1;
    }
-   my_printf("sysclk: [3] PLLs re-based onto HSE\r\n");
+   t[2] = HAL_GetTick();
 
    clk_route(RCC_MPUSOURCE_PLL1, RCC_AXISSOURCE_PLL2, RCC_MLAHBSSOURCE_PLL3);
-   my_printf("sysclk: [4] routed back onto PLLs\r\n");
+   t[3] = HAL_GetTick();
 
+   /* The old rate still applies until the switch below. */
+   tick_rebase(HSE_VALUE);
    pc.PeriphClockSelection = RCC_PERIPHCLK_STGEN;
    pc.StgenClockSelection  = RCC_STGENCLKSOURCE_HSE;
    if (HAL_RCCEx_PeriphCLKConfig(&pc) != HAL_OK) {
       my_printf("sysclk: STGEN switch to HSE failed\r\n");
       return -1;
    }
-   my_printf("sysclk: [5] STGEN on HSE\r\n");
+   t[4] = HAL_GetTick();
 
    __HAL_RCC_HSI_DISABLE();
-   my_printf("sysclk: [6] HSI off -- now running on HSE\r\n");
+   t[5] = HAL_GetTick();
+
+   my_printf("sysclk: HSE ok; hse=%lu park=%lu pll=%lu route=%lu stgen=%lu "
+             "hsioff=%lu\r\n",
+             (unsigned long)t[0], (unsigned long)t[1], (unsigned long)t[2],
+             (unsigned long)t[3], (unsigned long)t[4], (unsigned long)t[5]);
    return 0;
 }
 
