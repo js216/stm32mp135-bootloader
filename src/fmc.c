@@ -401,6 +401,29 @@ static int is_bad_oob(uint32_t blk)
    return oob[0] != 0xFFU;
 }
 
+static uint32_t scanned;
+
+static uint32_t nand_total_blocks(void)
+{
+   return (uint32_t)hnand.Config.PlaneNbr * (uint32_t)hnand.Config.PlaneSize;
+}
+
+static void scan_upto(uint32_t end)
+{
+   const uint32_t total = nand_total_blocks();
+   if (end > total)
+      end = total;
+   for (; scanned < end; scanned++)
+      bad[scanned] = (uint8_t)is_bad_oob(scanned);
+}
+
+/* bad[] carries a verdict only below `scanned`. */
+static int block_is_bad(uint32_t blk)
+{
+   scan_upto(blk + 1U);
+   return bad[blk] != 0U;
+}
+
 static void mark_bad_oob(uint32_t blk)
 {
    uint8_t oob[FMC_OOB_SIZE_BYTES];
@@ -423,7 +446,7 @@ static uint32_t lba_to_phys_block(uint32_t good_idx)
        * OOB state renumber every later logical block breaks reboot reloads:
        * LBA 2 would resolve to physical block 3 and fmc_bload would read the
        * DTB where the partition table belongs. */
-      if (!bad[b] || b < NAND_BLOCK_PT) {
+      if (!block_is_bad(b) || b < NAND_BLOCK_PT) {
          if (good == good_idx)
             return b;
          good++;
@@ -582,7 +605,7 @@ void fmc_init(void)
    }
 
    nand_ready = 1;
-   fmc_scan(0, 0, 0, 0);
+   scanned    = 0;
 }
 
 void fmc_erase_all(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
@@ -605,7 +628,7 @@ void fmc_erase_all(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 
    my_printf("FMC: erasing %lu blocks\r\n", (unsigned long)n);
    for (uint32_t blk = 0; blk < n; blk++) {
-      if (bad[blk]) {
+      if (block_is_bad(blk)) {
          my_printf("\rskip %lu (pre-marked bad)\r\n", (unsigned long)blk);
          pre++;
          continue;
@@ -1001,11 +1024,13 @@ void fmc_scan(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
       return;
    }
 
-   const uint32_t total = hnand.Config.PlaneNbr * hnand.Config.PlaneSize;
+   const uint32_t total = nand_total_blocks();
    uint32_t count       = 0;
+   scanned              = 0;
    for (uint32_t blk = 0; blk < total; blk++) {
       const int b = is_bad_oob(blk);
       bad[blk]    = (uint8_t)b;
+      scanned     = blk + 1U;
       if (b) {
          my_printf("bad: blk %lu\r\n", (unsigned long)blk);
          count++;
@@ -1057,7 +1082,7 @@ static void erase_tail_blocks(uint32_t start_phys, uint32_t end_phys,
                               uint32_t *erased, uint32_t *bad_new)
 {
    for (uint32_t phys = start_phys; phys < end_phys; phys++) {
-      if (bad[phys])
+      if (block_is_bad(phys))
          continue;
       if (erase_block(phys) == HAL_OK) {
          (*erased)++;
@@ -1109,7 +1134,7 @@ void fmc_flush(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    my_printf("FMC flush: %lu blocks\r\n", (unsigned long)n);
 
    while (good_idx < n && phys < total) {
-      if (!bad[phys]) {
+      if (!block_is_bad(phys)) {
          const uint8_t *const src = ddr + (good_idx * BLOCK_BYTES);
          const int result         = flush_one_block(phys, src, ppb);
          if (result == 0)
@@ -1395,7 +1420,7 @@ void fmc_load(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    my_printf("FMC load: %lu blocks\r\n", (unsigned long)n);
 
    while (good_idx < n && phys < total) {
-      if (bad[phys]) {
+      if (block_is_bad(phys)) {
          phys++;
          continue;
       }
