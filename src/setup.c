@@ -72,6 +72,8 @@ static void uart_write_char(char ch)
    }
 }
 
+#if STPMIC1_ENABLED
+
 void pmic_init(void)
 {
    if (BSP_PMIC_Init())
@@ -85,6 +87,14 @@ void pmic_init(void)
    STPMU1_Regulator_Enable(STPMU1_VREFDDR);
    HAL_Delay(1);
 }
+
+#else // STPMIC1_ENABLED
+
+void pmic_init(void)
+{
+}
+
+#endif // STPMIC1_ENABLED
 
 void etzpc_init(void)
 {

@@ -21,6 +21,7 @@
 #define LCD_DISPLAY        1
 #define NAND_FLASH         0
 #define LMK5B12204_ENABLED 0
+#define STPMIC1_ENABLED    1
 #define USE_MCP23x17       1
 
 #define BOARD_HSE_MODE RCC_HSE_ON
@@ -274,6 +275,7 @@
 #define LCD_DISPLAY        0
 #define NAND_FLASH         1
 #define LMK5B12204_ENABLED 0
+#define STPMIC1_ENABLED    0
 #define USE_MCP23x17       0
 
 #define BOARD_HSE_MODE RCC_HSE_BYPASS_DIG
