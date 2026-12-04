@@ -266,13 +266,17 @@
 #define FMC_SECTOR_SIZE       512U
 #define FMC_SCRATCH_ADDR      DEF_DDR_BASE
 
+/* zImage relocates itself and decompresses over the base of DDR, and Linux
+ * reserves what it lands on, so the panel is scanned out of the top. */
+#define LCD_FB_ADDR (DEF_DDR_BASE + 0x1F000000U)
+
 #else
 
 #define AUTOBOOT           1
 #define BOOT_NOPROMPT      0
 #define REG_PRINTOUT       0
 #define ETHERNET           0
-#define LCD_DISPLAY        0
+#define LCD_DISPLAY        1
 #define NAND_FLASH         1
 #define LMK5B12204_ENABLED 0
 #define STPMIC1_ENABLED    0
@@ -406,10 +410,10 @@
 
 #define LCD_WIDTH  800U
 #define LCD_HEIGHT 480U
-#define LCD_HSYNC  1U
+#define LCD_HSYNC  4U
 #define LCD_HBP    8U
 #define LCD_HFP    8U
-#define LCD_VSYNC  1U
+#define LCD_VSYNC  4U
 #define LCD_VBP    16U
 #define LCD_VFP    16U
 
@@ -526,6 +530,10 @@
 #define FMC_PLANE_NBR         2U
 #define FMC_SECTOR_SIZE       512U
 #define FMC_SCRATCH_ADDR      DEF_DDR_BASE
+
+/* zImage relocates itself and decompresses over the base of DDR, and Linux
+ * reserves what it lands on, so the panel is scanned out of the top. */
+#define LCD_FB_ADDR (DEF_DDR_BASE + 0x1F000000U)
 
 #endif
 

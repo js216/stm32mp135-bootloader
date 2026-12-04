@@ -14,17 +14,12 @@
 #if LCD_DISPLAY
 
 #include "ctp.h"
-#include "irq.h"
-#include "irq_ctrl.h"
 #include "printf.h"
 #include "stm32mp135fxx_ca7.h"
 #include "stm32mp13xx_hal_def.h"
 #include "stm32mp13xx_hal_gpio.h"
 #include "stm32mp13xx_hal_gpio_ex.h"
-#include "stm32mp13xx_hal_ltdc.h"
 #include "stm32mp13xx_hal_rcc.h"
-#include "stm32mp13xx_hal_tim.h"
-#include "stm32mp13xx_hal_tim_ex.h"
 #include <stddef.h>
 #include <stdint.h>
 
@@ -35,8 +30,31 @@ struct lcd_pin_cfg {
 };
 
 /* global variables */
-static TIM_HandleTypeDef htim1;
-static LTDC_HandleTypeDef hltdchandler;
+
+/* TIM1 CH3N drives the backlight.
+ *
+ * The values are the ones Linux's pwm-backlight ends up writing for this
+ * panel at its default brightness.  Handing the timer over already in that
+ * state leaves the driver nothing to change, so the backlight does not dip
+ * while it takes over. */
+#define BL_PSC   4U
+#define BL_ARR   0xEE33U
+#define BL_CCMR2 0x68U   /* OC3M = PWM mode 1, preloaded */
+#define BL_CCER  0x500U  /* CC3E | CC3NE, both active high */
+
+/* The driver writes the compare as the period minus the duty, so zero is
+ * full brightness.  The panel runs at full from here until userspace has a
+ * setting to apply: every state Linux passes through while it takes the
+ * timer over is full too, so none of them shows. */
+#define BL_CCR3_FULL 0U
+
+static void lcd_backlight_set(uint32_t pct)
+{
+   if (pct > 100U)
+      pct = 100U;
+
+   TIM1->CCR3 = ((BL_ARR + 1U) / 100U) * (100U - pct);
+}
 
 static void lcd_backlight_init(void)
 {
@@ -50,27 +68,15 @@ static void lcd_backlight_init(void)
    gpio.Alternate = GPIO_AF1_TIM1;
    HAL_GPIO_Init(LCD_BL_PORT, &gpio);
 
-   htim1.Instance               = TIM1;
-   htim1.Init.Prescaler         = 99U;
-   htim1.Init.CounterMode       = TIM_COUNTERMODE_UP;
-   htim1.Init.Period            = 999U;
-   htim1.Init.ClockDivision     = TIM_CLOCKDIVISION_DIV1;
-   htim1.Init.RepetitionCounter = 0;
-   htim1.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
-   HAL_TIM_PWM_Init(&htim1);
-
-   TIM_OC_InitTypeDef oc;
-   oc.OCMode       = TIM_OCMODE_PWM1;
-   oc.Pulse        = 500U;
-   oc.OCPolarity   = TIM_OCPOLARITY_HIGH;
-   oc.OCNPolarity  = TIM_OCNPOLARITY_HIGH;
-   oc.OCIdleState  = TIM_OCIDLESTATE_RESET;
-   oc.OCNIdleState = TIM_OCNIDLESTATE_RESET;
-   oc.OCFastMode   = TIM_OCFAST_DISABLE;
-
-   HAL_TIM_PWM_ConfigChannel(&htim1, &oc, TIM_CHANNEL_3);
-   HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_3);
-   htim1.Instance->BDTR |= TIM_BDTR_MOE;
+   TIM1->CR1   = 0U;
+   TIM1->PSC   = BL_PSC;
+   TIM1->ARR   = BL_ARR;
+   TIM1->CCMR2 = BL_CCMR2;
+   TIM1->CCER  = BL_CCER;
+   TIM1->BDTR  = TIM_BDTR_MOE;
+   TIM1->CCR3 = BL_CCR3_FULL;
+   TIM1->EGR   = TIM_EGR_UG;
+   TIM1->CR1   = TIM_CR1_ARPE | TIM_CR1_CEN;
 }
 
 static void lcd_panel_pin_setup(void)
@@ -101,7 +107,9 @@ static void lcd_panel_pin_setup(void)
    GPIO_InitTypeDef gpio;
    gpio.Mode  = GPIO_MODE_AF_PP;
    gpio.Pull  = GPIO_NOPULL;
-   gpio.Speed = GPIO_SPEED_FREQ_HIGH;
+   /* The DTS drives this bus at slew-rate 0; twenty lines switching together
+    * at 24 MHz ring badly at anything faster. */
+   gpio.Speed = GPIO_SPEED_FREQ_LOW;
 
    for (size_t i = 0; i < (sizeof(pins) / sizeof(pins[0])); i++) {
       gpio.Pin       = pins[i].pin;
@@ -110,73 +118,67 @@ static void lcd_panel_pin_setup(void)
    }
 }
 
+/* One fixed mode, programmed by register: the whole FSBL has to fit the
+ * SYSRAM the ROM loads it into. */
+#define TIM_HS   (LCD_HSYNC - 1U)
+#define TIM_VS   (LCD_VSYNC - 1U)
+#define TIM_AHBP (LCD_HSYNC + LCD_HBP - 1U)
+#define TIM_AVBP (LCD_VSYNC + LCD_VBP - 1U)
+#define TIM_AAW  (LCD_WIDTH + TIM_AHBP)
+#define TIM_AAH  (LCD_HEIGHT + TIM_AVBP)
+#define TIM_TW   (TIM_AAW + LCD_HFP)
+#define TIM_TH   (TIM_AAH + LCD_VFP)
+
+/* This LTDC does not use the classic pixel-format encoding: 2 there is
+ * RGBA8888, which fetches four bytes a pixel from a buffer holding two.
+ * RGB565 carries no alpha, so the layer blends on the constant one. */
+#define LTDC_PF_RGB565 4U
+#define LTDC_BF_CA     0x00000405U
+
+/* Global configuration 2 carries the log2 of the AXI bus width in bytes.
+ * The controller fetches whole bus beats, so a line is that much longer
+ * than its pixels; short-changing it makes the DMA restart mid-line. */
+#define LTDC_GC2R (*(volatile uint32_t *)(LTDC_BASE + 0x20U))
+
 static void lcd_panel_init(void)
 {
-   /* Timing Configuration */
-   hltdchandler.Init.HorizontalSync = (LCD_HSYNC - (uint16_t)1);
-   hltdchandler.Init.VerticalSync   = (LCD_VSYNC - (uint16_t)1);
-   hltdchandler.Init.AccumulatedHBP = (LCD_HSYNC + LCD_HBP - (uint16_t)1);
-   hltdchandler.Init.AccumulatedVBP = (LCD_VSYNC + LCD_VBP - (uint16_t)1);
-   hltdchandler.Init.AccumulatedActiveH =
-       (LCD_HEIGHT + LCD_VSYNC + LCD_VBP - (uint16_t)1);
-   hltdchandler.Init.AccumulatedActiveW =
-       (LCD_WIDTH + LCD_HSYNC + LCD_HBP - (uint16_t)1);
-   hltdchandler.Init.TotalHeigh =
-       (LCD_HEIGHT + LCD_VSYNC + LCD_VBP + LCD_VFP - (uint16_t)1);
-   hltdchandler.Init.TotalWidth =
-       (LCD_WIDTH + LCD_HSYNC + LCD_HBP + LCD_HFP - (uint16_t)1);
+   lcd_panel_pin_setup();
 
-   /* Background value */
-   hltdchandler.Init.Backcolor.Blue  = 0;
-   hltdchandler.Init.Backcolor.Green = 0;
-   hltdchandler.Init.Backcolor.Red   = 0;
+   __HAL_RCC_LTDC_CLK_ENABLE();
+   __HAL_RCC_LTDC_FORCE_RESET();
+   __HAL_RCC_LTDC_RELEASE_RESET();
 
-   /* Polarity */
-   hltdchandler.Init.HSPolarity = LTDC_HSPOLARITY_AL;
-   hltdchandler.Init.VSPolarity = LTDC_VSPOLARITY_AL;
-   hltdchandler.Init.DEPolarity = LTDC_DEPOLARITY_AL;
-   hltdchandler.Init.PCPolarity = LTDC_PCPOLARITY_IPC;
-   hltdchandler.Instance        = LTDC;
+   LTDC->SSCR = (TIM_HS << 16U) | TIM_VS;
+   LTDC->BPCR = (TIM_AHBP << 16U) | TIM_AVBP;
+   LTDC->AWCR = (TIM_AAW << 16U) | TIM_AAH;
+   LTDC->TWCR = (TIM_TW << 16U) | TIM_TH;
 
-   if (HAL_LTDC_GetState(&hltdchandler) == HAL_LTDC_STATE_RESET) {
-      IRQ_SetPriority(LTDC_IRQn, PRIO_LTDC);
-      IRQ_Enable(LTDC_IRQn);
+   /* Hsync, Vsync and data enable are all active low, and the data is
+    * clocked out on the rising edge: every polarity bit stays zero. */
+   LTDC->GCR &= ~(LTDC_GCR_HSPOL | LTDC_GCR_VSPOL | LTDC_GCR_DEPOL |
+                  LTDC_GCR_PCPOL);
+   LTDC->BCCR = 0U;
 
-      lcd_panel_pin_setup();
+   LTDC_Layer1->WHPCR  = ((TIM_AHBP + LCD_WIDTH) << 16U) | (TIM_AHBP + 1U);
+   LTDC_Layer1->WVPCR  = ((TIM_AVBP + LCD_HEIGHT) << 16U) | (TIM_AVBP + 1U);
+   LTDC_Layer1->PFCR   = LTDC_PF_RGB565;
+   LTDC_Layer1->CACR   = 255U;
+   LTDC_Layer1->DCCR   = 0U;
+   LTDC_Layer1->BFCR   = LTDC_BF_CA;
+   LTDC_Layer1->CFBAR  = LCD_FB_ADDR;
+   const uint32_t bus_bytes = 1U << ((LTDC_GC2R >> 4U) & 7U);
+   LTDC_Layer1->CFBLR =
+      ((LCD_WIDTH * 2U) << 16U) | ((LCD_WIDTH * 2U) + bus_bytes - 1U);
+   LTDC_Layer1->CFBLNR = LCD_HEIGHT;
+   LTDC_Layer1->CR    |= LTDC_LxCR_LEN;
 
-      __HAL_RCC_LTDC_CLK_ENABLE();
-      __HAL_RCC_LTDC_FORCE_RESET();
-      __HAL_RCC_LTDC_RELEASE_RESET();
-   }
+   LTDC->SRCR = LTDC_SRCR_IMR;
+   LTDC->GCR |= LTDC_GCR_LTDCEN;
 
-   if (HAL_LTDC_Init(&hltdchandler) != HAL_OK) {
-      my_printf("HAL_LTDC_Init() != HAL_OK\r\n");
-      return;
-   }
+   my_printf("lcd: %ux%u, %lu-byte bus, pitch %u, line %lu\r\n", LCD_WIDTH,
+             LCD_HEIGHT, (unsigned long)bus_bytes, LCD_WIDTH * 2U,
+             (unsigned long)((LCD_WIDTH * 2U) + bus_bytes - 1U));
 
-   // image layer
-   LTDC_LayerCfgTypeDef layer_cfg;
-   layer_cfg.WindowX0        = 0;
-   layer_cfg.WindowX1        = LCD_WIDTH;
-   layer_cfg.WindowY0        = 0;
-   layer_cfg.WindowY1        = LCD_HEIGHT;
-   layer_cfg.PixelFormat     = LTDC_PIXEL_FORMAT_RGB888;
-   layer_cfg.FBStartAdress   = DRAM_MEM_BASE;
-   layer_cfg.Alpha           = 255;
-   layer_cfg.Alpha0          = 0;
-   layer_cfg.Backcolor.Blue  = 0;
-   layer_cfg.Backcolor.Green = 0;
-   layer_cfg.Backcolor.Red   = 0;
-   layer_cfg.BlendingFactor1 = LTDC_BLENDING_FACTOR1_PAxCA;
-   layer_cfg.BlendingFactor2 = LTDC_BLENDING_FACTOR2_PAxCA;
-   layer_cfg.ImageWidth      = LCD_WIDTH;
-   layer_cfg.ImageHeight     = LCD_HEIGHT;
-   layer_cfg.HorMirrorEn     = 0;
-   layer_cfg.VertMirrorEn    = 0;
-   HAL_LTDC_ConfigLayer(&hltdchandler, &layer_cfg, LTDC_LAYER_1);
-   __HAL_LTDC_DISABLE_IT(&hltdchandler, LTDC_IT_FU); // no FIFO underrun IRQ
-
-   // LCD_DISP pin
    GPIO_InitTypeDef gpio;
    gpio.Pin   = LCD_DISP_PIN;
    gpio.Mode  = GPIO_MODE_OUTPUT_PP;
@@ -190,7 +192,6 @@ void lcd_init(void)
 {
    lcd_backlight_init();
    lcd_panel_init();
-   ctp_init();
 }
 
 void lcd_backlight(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
@@ -198,26 +199,20 @@ void lcd_backlight(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    (void)arg2;
    (void)arg3;
 
-   if (argc > 0) {
-      if (arg1 <= 100U) {
-         htim1.Instance->CCR3 = (htim1.Init.Period + 1U) * arg1 / 100U;
-      }
-   }
+   if (argc > 0)
+      lcd_backlight_set(arg1);
 }
 
 void lcd_color(int argc, uint32_t r, uint32_t g, uint32_t b)
 {
    (void)argc;
-   volatile uint8_t *lcd_fb = (volatile uint8_t *)DRAM_MEM_BASE;
+   volatile uint16_t *lcd_fb = (volatile uint16_t *)LCD_FB_ADDR;
+   const uint16_t v = (uint16_t)(((r & 0xF8U) << 8U) | ((g & 0xFCU) << 3U) |
+                                 (b >> 3U));
 
-   for (uint32_t y = 0; y < LCD_HEIGHT; y++) {
-      for (uint32_t x = 0; x < LCD_WIDTH; x++) {
-         uint32_t p    = (y * LCD_WIDTH + x) * 3U;
-         lcd_fb[p + 0] = b; // blue
-         lcd_fb[p + 1] = g; // green
-         lcd_fb[p + 2] = r; // red
-      }
-   }
+   for (uint32_t y = 0; y < LCD_HEIGHT; y++)
+      for (uint32_t x = 0; x < LCD_WIDTH; x++)
+         lcd_fb[(y * LCD_WIDTH) + x] = v;
 
    /* make sure CPU writes reach DDR before LTDC reads */
    L1C_CleanDCacheAll();
