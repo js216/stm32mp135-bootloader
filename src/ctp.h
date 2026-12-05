@@ -16,6 +16,9 @@
 
 void ctp_init(void);
 
+/* 1 if the panel has been touched since the last call. */
+int ctp_touched(void);
+
 /* Touch INT handlers; board.h aliases these to the EXTIn_IRQHandler names
  * referenced by the vector table. */
 void ctp_irqhandler(void);

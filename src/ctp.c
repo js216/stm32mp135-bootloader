@@ -50,6 +50,15 @@ static I2C_HandleTypeDef hi2c5;
 static uint8_t touch_buf[CTP_TOUCH_DATA_LEN];
 static int last_x = -1;
 static int last_y = -1;
+static volatile int touched;
+
+int ctp_touched(void)
+{
+   const int t = touched;
+
+   touched = 0;
+   return t;
+}
 
 void ctp_irqhandler(void)
 {
@@ -198,21 +207,9 @@ void ctp_init(void)
       return;
    }
 
-   // registers used to read device ID
-   uint8_t reg[2];
-   reg[0] = (uint8_t)(CTP_REG_ID >> 8U);
-   reg[1] = (uint8_t)(CTP_REG_ID & 0xFFU);
-
-   /* send read request for device ID registers */
-   ret = HAL_I2C_Master_Transmit(&hi2c5, CTP_I2C_ADDRESS << 1U, reg, 2, 100);
-   if (ret != HAL_OK) {
-      my_printf("CTP init failed: ID addr write failed\r\n");
-      return;
-   }
-
    /* read out device ID */
-   ret =
-       HAL_I2C_Master_Receive(&hi2c5, CTP_I2C_ADDRESS << 1U, touch_buf, 3, 100);
+   ret = HAL_I2C_Mem_Read(&hi2c5, CTP_I2C_ADDRESS << 1U, CTP_REG_ID,
+                          I2C_MEMADD_SIZE_16BIT, touch_buf, 3, 100);
    if (ret != HAL_OK) {
       my_printf("CTP init failed: ID read failed\r\n");
       return;
@@ -248,7 +245,8 @@ static void ctp_print_last_touch(void)
       return;
    }
 
-   last_x = touch_point_get_x(&touch_buf[CTP_POINT0_OFF]);
-   last_y = touch_point_get_y(&touch_buf[CTP_POINT0_OFF]);
+   touched = 1;
+   last_x  = touch_point_get_x(&touch_buf[CTP_POINT0_OFF]);
+   last_y  = touch_point_get_y(&touch_buf[CTP_POINT0_OFF]);
    my_printf("CTP: touch #%d at (%d,%d)\r\n", 1, last_x, last_y);
 }

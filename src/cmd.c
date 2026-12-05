@@ -12,6 +12,7 @@
 #include "boot.h"
 #include "clock.h"
 #include "console.h"
+#include "ctp.h"
 #include "ddr.h"
 #include "defaults.h"
 #include "diag.h"
@@ -517,7 +518,7 @@ void cmd_autoboot(void)
 {
 #if (AUTOBOOT_SECONDS >= 0)
 #if (AUTOBOOT_SECONDS > 0)
-   static char waiting[64] = "Press any key to stop autoload ";
+   static char waiting[64] = "Press any key or touch the panel to stop autoload ";
    unsigned waiting_len = 0U;
 
    while (waiting[waiting_len] != '\0')
@@ -543,7 +544,7 @@ void cmd_autoboot(void)
 
       cmd_poll();
 
-      if (console_key_pressed()) {
+      if (console_key_pressed() || ctp_touched()) {
          my_printf("\n");
          line_erase();
          splash_status("Autoboot stopped");

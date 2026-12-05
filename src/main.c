@@ -10,6 +10,7 @@
 #include "board.h"
 #include "clock.h"
 #include "cmd.h"
+#include "ctp.h"
 #include "ddr.h"
 #include "eth.h"
 #include "fmc.h"
@@ -51,6 +52,9 @@ int main(void)
     * powered on holding. */
    lcd_color(0, 0, 0, 0);
    lcd_init();
+#if LCD_DISPLAY
+   ctp_init();
+#endif
    fmc_init();
    splash_init();
 #if !NAND_FLASH
