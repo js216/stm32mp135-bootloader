@@ -14,8 +14,7 @@
 
 #ifdef EVB // STM32MP135F-DK: Discovery kit with STM32MP135F MPU
 
-#define AUTOBOOT           1
-#define BOOT_NOPROMPT      0
+#define AUTOBOOT_SECONDS   3 // <0 stay at prompt, 0 boot at once, >0 seconds
 #define REG_PRINTOUT       0
 #define ETHERNET           0
 #define LCD_DISPLAY        1
@@ -272,8 +271,7 @@
 
 #else
 
-#define AUTOBOOT           1
-#define BOOT_NOPROMPT      0
+#define AUTOBOOT_SECONDS   3 // <0 stay at prompt, 0 boot at once, >0 seconds
 #define REG_PRINTOUT       0
 #define ETHERNET           0
 #define LCD_DISPLAY        1

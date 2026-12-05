@@ -198,10 +198,10 @@ flag. Any file that tests a flag must include `board.h`. Because `board.h` is
 included after the command line is applied, passing `-DFLAG` does not enable a
 flag that `board.h` sets to `0`; edit the board section instead.
 
-- `AUTOBOOT`, when 1, loads the kernel from the boot medium and jumps to
-  it; when 0, `main()` goes straight to the interactive prompt
-- `BOOT_NOPROMPT`, when 0, asks for any key to be pressed to stop
-  autoboot; when 1, we proceed to autoboot immediately
+- `AUTOBOOT_SECONDS` sets how `main()` reaches the kernel: negative goes
+  straight to the interactive prompt and stays there, 0 loads from the boot
+  medium and jumps to it at once, and a positive value first offers that many
+  seconds in which any key stops the autoboot
 - `REG_PRINTOUT` defines a command to print out the register values for `RCC`
   and all `TIMx`, `GPIOx` blocks
 - `ETHERNET` defines a command to send an Ethernet frame

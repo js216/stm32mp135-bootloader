@@ -47,7 +47,7 @@ int console_interrupted(void)
    return 0;
 }
 
-#if AUTOBOOT && !BOOT_NOPROMPT
+#if (AUTOBOOT_SECONDS > 0)
 
 int console_key_pressed(void)
 {
@@ -58,7 +58,7 @@ int console_key_pressed(void)
    return 0;
 }
 
-#endif // AUTOBOOT && !BOOT_NOPROMPT
+#endif // AUTOBOOT_SECONDS > 0
 
 int console_rx_empty(void)
 {

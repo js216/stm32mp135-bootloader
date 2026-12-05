@@ -514,29 +514,40 @@ static void line_erase(void)
 
 void cmd_autoboot(void)
 {
-#if AUTOBOOT
-#if !BOOT_NOPROMPT
+#if (AUTOBOOT_SECONDS >= 0)
+#if (AUTOBOOT_SECONDS > 0)
    my_printf("Press any key to stop autoload ");
-   int boot_ticks = 10000000;
-   while (boot_ticks > 0) {
-      if (boot_ticks % 1000000 == 0)
+
+   const uint32_t total   = (uint32_t)AUTOBOOT_SECONDS * 1000U;
+   const uint32_t started = HAL_GetTick();
+   uint32_t dots          = 0U;
+
+   while ((HAL_GetTick() - started) < total) {
+      const uint32_t due = ((HAL_GetTick() - started) * 10U) / total;
+
+      if (due > dots) {
+         dots = due;
          my_printf(".");
+      }
+
       cmd_poll();
+
       if (console_key_pressed()) {
          my_printf("\n");
          line_erase();
          return;
       }
-      boot_ticks--;
    }
+
+   my_printf("\n");
+#endif
 #if NAND_FLASH
    fmc_bload(0, 0, 0, 0);
 #else
    sd_load_mbr(0, 0, 0, 0);
 #endif
    boot_jump(1, DEF_LINUX_ADDR, 0, 0);
-#endif
-#endif // AUTOBOOT
+#endif // AUTOBOOT_SECONDS >= 0
 }
 
 static void line_load(const char *src)
