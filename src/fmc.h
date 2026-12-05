@@ -16,6 +16,10 @@
 
 void fmc_init(void);
 
+/* Reads `count` pages starting at page `first` of block `blk`, running on
+ * into the blocks after it.  Non-zero on a read that failed. */
+int fmc_read_pages(uint32_t blk, uint32_t first, uint32_t count, uint8_t *dst);
+
 void fmc_erase_all(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 void fmc_scan(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 void fmc_flush(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);

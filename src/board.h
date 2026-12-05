@@ -269,6 +269,10 @@
  * reserves what it lands on, so the panel is scanned out of the top. */
 #define LCD_FB_ADDR (DEF_DDR_BASE + 0x1F000000U)
 
+/* Staged below where the kernel lands, so the blob outlives the load and
+ * the glyphs stay readable while the status line is still changing. */
+#define SPLASH_BLOB_ADDR (DEF_DDR_BASE + 0x00080000U)
+
 #else
 
 #define AUTOBOOT_SECONDS   3 // <0 stay at prompt, 0 boot at once, >0 seconds
@@ -532,6 +536,10 @@
 /* zImage relocates itself and decompresses over the base of DDR, and Linux
  * reserves what it lands on, so the panel is scanned out of the top. */
 #define LCD_FB_ADDR (DEF_DDR_BASE + 0x1F000000U)
+
+/* Staged below where the kernel lands, so the blob outlives the load and
+ * the glyphs stay readable while the status line is still changing. */
+#define SPLASH_BLOB_ADDR (DEF_DDR_BASE + 0x00080000U)
 
 #endif
 

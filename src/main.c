@@ -7,6 +7,7 @@
  * @copyright 2025 Jakob Kastelic
  */
 
+#include "board.h"
 #include "clock.h"
 #include "cmd.h"
 #include "ddr.h"
@@ -16,6 +17,7 @@
 #include "lmk.h"
 #include "sd.h"
 #include "setup.h"
+#include "splash.h"
 #include "stm32mp135fxx_ca7.h"
 #include "stm32mp13xx_hal.h"
 #include "stm32mp13xx_hal_gpio.h"
@@ -45,9 +47,15 @@ int main(void)
    sysclk_switch_hse();
    ddr_init();
    mmu_init();
-   sd_init();
-   fmc_init();
+   /* Black before the backlight comes up, or the panel shows whatever DDR
+    * powered on holding. */
+   lcd_color(0, 0, 0, 0);
    lcd_init();
+   fmc_init();
+   splash_init();
+#if !NAND_FLASH
+   sd_init();
+#endif
    blink();
    cmd_init();
    cmd_autoboot();

@@ -7,9 +7,10 @@ Build a NAND flash image with a partition table.
 Block layout (matches nand_pt.h):
   0    bootloader primary   (ROM scans 0..3 for STM32 header)
   1    bootloader redundant
-  2    partition table
-  3    DTB
-  4+   kernel
+  2    splash logo and font (2 blocks)
+  4    partition table
+  5    DTB
+  6+   kernel
   N+   rootfs
 """
 
@@ -30,17 +31,19 @@ PT_VERSION   = 1
 PT_MAX_PARTS = 8
 
 BLOCK_BOOT       = 0
-BLOCK_PT         = 2
-BLOCK_DTB        = 3
-BLOCK_KERNEL     = 4
+BLOCK_SPLASH     = 2
+SPLASH_BLOCKS    = 2   # one block spare for a larger logo
+BLOCK_PT         = 4
+BLOCK_DTB        = 5
+BLOCK_KERNEL     = 6
 KERNEL_MAX_BLOCKS = 40  # kernel partition is always this many blocks; rootfs follows after
-BLOCK_ROOTFS     = BLOCK_KERNEL + KERNEL_MAX_BLOCKS  # 44
+BLOCK_ROOTFS     = BLOCK_KERNEL + KERNEL_MAX_BLOCKS  # 46
 # Redundant PT / DTB mirror blocks (must match nand_pt.h). Placed at
 # the tail of the kernel reservation so they sit inside the MTD kernel
 # partition and are out of reach of the mission's primary-corruption
 # steps (which target the ptable / dtb MTD partitions).
-BLOCK_PT_MIRROR  = BLOCK_ROOTFS - 2  # 42
-BLOCK_DTB_MIRROR = BLOCK_ROOTFS - 1  # 43
+BLOCK_PT_MIRROR  = BLOCK_ROOTFS - 2  # 44
+BLOCK_DTB_MIRROR = BLOCK_ROOTFS - 1  # 45
 
 # struct nand_part_t:  char name[16], uint32 start_block, uint32 num_blocks
 PART_FMT  = '<16sII'
@@ -125,6 +128,8 @@ def main():
     parser.add_argument('image',   help='Output image file')
     parser.add_argument('--boot',   required=True, metavar='FILE',
                         help='Bootloader binary (.stm32)')
+    parser.add_argument('--splash', metavar='FILE',
+                        help='Splash blob (scripts/mksplash.py)')
     parser.add_argument('--dtb',    metavar='FILE',
                         help='Device tree blob (.dtb)')
     parser.add_argument('--kernel', metavar='FILE',
@@ -150,7 +155,21 @@ def main():
         placements.append((Path(args.boot).name + ' [0]', BLOCK_BOOT,     len(boot_data)))
         placements.append((Path(args.boot).name + ' [1]', BLOCK_BOOT + 1, len(boot_data)))
 
-        # DTB at block 3 (fixed, even if absent -- kernel still starts at 4).
+        # Splash next to the bootloader: the panel is painted from it before
+        # anything else is read.
+        if args.splash:
+            splash_data = Path(args.splash).read_bytes()
+            splash_blks = nblocks(len(splash_data))
+            if splash_blks > SPLASH_BLOCKS:
+                print(f'ERROR: splash is {splash_blks} blocks, '
+                      f'SPLASH_BLOCKS={SPLASH_BLOCKS}', file=sys.stderr)
+                sys.exit(1)
+            write_block(img, BLOCK_SPLASH, splash_data)
+            parts.append(('splash', BLOCK_SPLASH, SPLASH_BLOCKS))
+            placements.append((Path(args.splash).name, BLOCK_SPLASH,
+                               len(splash_data)))
+
+        # DTB at a fixed block, even if absent -- the kernel still follows it.
         # Also write a mirror copy at BLOCK_DTB_MIRROR so the bootloader can
         # fall back when the primary DTB block is wiped.
         dtb_data = None
@@ -163,7 +182,7 @@ def main():
             placements.append((Path(args.dtb).name + ' [mirror]',
                                BLOCK_DTB_MIRROR, len(dtb_data)))
 
-        # Kernel at block 4; always occupies KERNEL_MAX_BLOCKS regardless of actual size
+        # Kernel always occupies KERNEL_MAX_BLOCKS regardless of actual size
         if args.kernel:
             kernel_data = Path(args.kernel).read_bytes()
             kernel_blks = nblocks(len(kernel_data))
@@ -176,7 +195,7 @@ def main():
             parts.append(('kernel', BLOCK_KERNEL, kernel_blks))
             placements.append((Path(args.kernel).name, BLOCK_KERNEL, len(kernel_data)))
 
-        # Rootfs always starts at BLOCK_ROOTFS (block 68) for a fixed MTD layout
+        # Rootfs always starts at BLOCK_ROOTFS for a fixed MTD layout
         total_blocks = BLOCK_ROOTFS
         rootfs_blks  = 0
         if args.rootfs:
@@ -187,7 +206,7 @@ def main():
             placements.append((Path(args.rootfs).name, BLOCK_ROOTFS, len(rootfs_data)))
             total_blocks = BLOCK_ROOTFS + rootfs_blks
 
-        # Partition table at block 2 (written last, after total_blocks is
+        # Partition table written last, after total_blocks is
         # known). Also written at BLOCK_PT_MIRROR for the redundant-copy
         # boot path.
         parts.append(('ptable', BLOCK_PT, 1))

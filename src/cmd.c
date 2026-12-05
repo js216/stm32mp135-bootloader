@@ -22,6 +22,7 @@
 #include "fmc.h"
 #endif
 #include "printf.h"
+#include "splash.h"
 #include "stm32mp135fxx_ca7.h"
 #include "stm32mp13xx_hal.h"
 #include <inttypes.h>
@@ -516,7 +517,14 @@ void cmd_autoboot(void)
 {
 #if (AUTOBOOT_SECONDS >= 0)
 #if (AUTOBOOT_SECONDS > 0)
-   my_printf("Press any key to stop autoload ");
+   static char waiting[64] = "Press any key to stop autoload ";
+   unsigned waiting_len = 0U;
+
+   while (waiting[waiting_len] != '\0')
+      waiting_len++;
+
+   my_printf("%s", waiting);
+   splash_status(waiting);
 
    const uint32_t total   = (uint32_t)AUTOBOOT_SECONDS * 1000U;
    const uint32_t started = HAL_GetTick();
@@ -525,9 +533,12 @@ void cmd_autoboot(void)
    while ((HAL_GetTick() - started) < total) {
       const uint32_t due = ((HAL_GetTick() - started) * 10U) / total;
 
-      if (due > dots) {
+      if ((due > dots) && (waiting_len < (sizeof(waiting) - 1U))) {
          dots = due;
          my_printf(".");
+         waiting[waiting_len++] = '.';
+         waiting[waiting_len]   = '\0';
+         splash_status(waiting);
       }
 
       cmd_poll();
@@ -535,17 +546,20 @@ void cmd_autoboot(void)
       if (console_key_pressed()) {
          my_printf("\n");
          line_erase();
+         splash_status("Autoboot stopped");
          return;
       }
    }
 
    my_printf("\n");
 #endif
+   splash_status("Loading kernel");
 #if NAND_FLASH
    fmc_bload(0, 0, 0, 0);
 #else
    sd_load_mbr(0, 0, 0, 0);
 #endif
+   splash_status("Starting kernel");
    boot_jump(1, DEF_LINUX_ADDR, 0, 0);
 #endif // AUTOBOOT_SECONDS >= 0
 }

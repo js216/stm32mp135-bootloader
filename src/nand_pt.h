@@ -10,9 +10,10 @@
  * Block layout:
  *   0   bootloader primary   (ROM scans blocks 0..3 for STM32 header)
  *   1   bootloader redundant
- *   2   partition table      (this struct, first page of block)
- *   3   DTB
- *   4+  kernel
+ *   2   splash logo and font (2 blocks)
+ *   4   partition table      (this struct, first page of block)
+ *   5   DTB
+ *   6+  kernel
  */
 
 #ifndef NAND_PT_H
@@ -43,26 +44,27 @@
 #define BLOAD_KERNEL_HASH_CHECK 1
 
 #define NAND_BLOCK_BOOT   0U /* bootloader (primary + redundant, 2 blocks) */
-#define NAND_BLOCK_PT     2U /* partition table */
-#define NAND_BLOCK_DTB    3U /* device tree blob */
-#define NAND_BLOCK_KERNEL 4U /* kernel image */
+#define NAND_BLOCK_SPLASH 2U /* boot logo and font */
+#define NAND_SPLASH_BLOCKS 2U /* one block spare for a larger logo */
+#define NAND_BLOCK_PT     4U /* partition table */
+#define NAND_BLOCK_DTB    5U /* device tree blob */
+#define NAND_BLOCK_KERNEL 6U /* kernel image */
 #define NAND_KERNEL_MAX_BLOCKS                                                 \
    40U /* reserved for kernel; rootfs follows after */
 #define NAND_BLOCK_ROOTFS                                                      \
-   (NAND_BLOCK_KERNEL + NAND_KERNEL_MAX_BLOCKS) /* 44                          \
-                                                 */
+   (NAND_BLOCK_KERNEL + NAND_KERNEL_MAX_BLOCKS) /* 46 */
 
 /* Redundant PT/DTB mirror slots, parked at the tail of the kernel
- * reservation (blocks 42 + 43, just before the rootfs region at
- * block 44). Living inside the MTD "kernel" partition means Linux
+ * reservation (blocks 44 + 45, just before the rootfs region at
+ * block 46). Living inside the MTD "kernel" partition means Linux
  * cannot reach them via the ptable / dtb MTD partitions, so the
  * mission's flash_erase + nandwrite primary-corruption sequence
  * leaves the mirrors intact. fmc_bload reads these directly by
  * physical block number, bypassing lba_to_phys_block, so the
  * fall-back path is not disturbed by transient bad-block shifts
  * caused by the corruption itself. */
-#define NAND_BLOCK_PT_MIRROR  (NAND_BLOCK_ROOTFS - 2U) /* 42 */
-#define NAND_BLOCK_DTB_MIRROR (NAND_BLOCK_ROOTFS - 1U) /* 43 */
+#define NAND_BLOCK_PT_MIRROR  (NAND_BLOCK_ROOTFS - 2U) /* 44 */
+#define NAND_BLOCK_DTB_MIRROR (NAND_BLOCK_ROOTFS - 1U) /* 45 */
 
 struct nand_part {
    char name[16];

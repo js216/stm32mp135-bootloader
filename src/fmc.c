@@ -455,6 +455,17 @@ static uint32_t lba_to_phys_block(uint32_t good_idx)
    return UINT32_MAX;
 }
 
+int fmc_read_pages(uint32_t blk, uint32_t first, uint32_t count, uint8_t *dst)
+{
+   for (uint32_t i = 0U; i < count; i++)
+      if (read_page(blk + ((first + i) / FMC_BLOCK_SIZE_PAGES),
+                    (first + i) % FMC_BLOCK_SIZE_PAGES,
+                    dst + (i * FMC_PAGE_SIZE_BYTES)) != HAL_OK)
+         return -1;
+
+   return 0;
+}
+
 static HAL_StatusTypeDef read_block(uint32_t blk, uint8_t *buf)
 {
    for (uint32_t pg = 0; pg < hnand.Config.BlockSize; pg++)
