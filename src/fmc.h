@@ -21,6 +21,7 @@ void fmc_init(void);
 int fmc_read_pages(uint32_t blk, uint32_t first, uint32_t count, uint8_t *dst);
 
 void fmc_erase_all(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
+void fmc_erase_range(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 void fmc_scan(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 void fmc_flush(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 void fmc_load(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);

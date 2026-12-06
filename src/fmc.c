@@ -19,6 +19,7 @@
 #include "defaults.h"
 #include "dtb.h"
 #include "irq_ctrl.h"
+#include "nand_map.h"
 #include "nand_pt.h"
 #include "printf.h"
 #include "prng.h"
@@ -41,7 +42,6 @@
 #define BUF_A_ADDR              (FMC_SCRATCH_ADDR)
 #define BUF_B_ADDR              (FMC_SCRATCH_ADDR + BLOCK_BYTES)
 #define TEST_SEED               UINT64_C(0xCAFEBABEDEADBEEF)
-#define FMC_BBT_RESERVED_BLOCKS 4U
 
 static NAND_HandleTypeDef hnand;
 static int nand_ready        = 0;
@@ -435,26 +435,6 @@ static void mark_bad_oob(uint32_t blk)
    HAL_NAND_Write_SpareArea_8b(&hnand, &a, oob, 1);
 }
 
-static uint32_t lba_to_phys_block(uint32_t good_idx)
-{
-   const uint32_t total = hnand.Config.PlaneNbr * hnand.Config.PlaneSize;
-   uint32_t good        = 0;
-   for (uint32_t b = 0; b < total; b++) {
-      /* The STM32 ROM/CubeProgrammer bootloader-only DFU path may rewrite
-       * boot-block OOB bytes in a way that looks bad to our simple marker
-       * scan.  Those blocks are outside the Linux payload, and letting their
-       * OOB state renumber every later logical block breaks reboot reloads:
-       * LBA 2 would resolve to physical block 3 and fmc_bload would read the
-       * DTB where the partition table belongs. */
-      if (!block_is_bad(b) || b < NAND_BLOCK_PT) {
-         if (good == good_idx)
-            return b;
-         good++;
-      }
-   }
-   return UINT32_MAX;
-}
-
 int fmc_read_pages(uint32_t blk, uint32_t first, uint32_t count, uint8_t *dst)
 {
    for (uint32_t i = 0U; i < count; i++)
@@ -619,26 +599,17 @@ void fmc_init(void)
    scanned    = 0;
 }
 
-void fmc_erase_all(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
+static void erase_range(uint32_t first, uint32_t end)
 {
-   (void)argc;
-   (void)arg1;
-   (void)arg2;
-   (void)arg3;
-   if (!nand_ready) {
-      my_printf("FMC: not initialised\r\n");
-      return;
-   }
-
-   const uint32_t total = hnand.Config.PlaneNbr * hnand.Config.PlaneSize;
-   const uint32_t n  = (argc >= 1 && arg1 > 0 && arg1 <= total) ? arg1 : total;
+   const uint32_t n  = end - first;
    uint32_t pre      = 0;
    uint32_t new_bad  = 0;
    const uint32_t t0 = HAL_GetTick();
    uint32_t t_print  = t0;
 
-   my_printf("FMC: erasing %lu blocks\r\n", (unsigned long)n);
-   for (uint32_t blk = 0; blk < n; blk++) {
+   my_printf("FMC: erasing blocks %lu..%lu\r\n", (unsigned long)first,
+             (unsigned long)(end - 1U));
+   for (uint32_t blk = first; blk < end; blk++) {
       if (block_is_bad(blk)) {
          my_printf("\rskip %lu (pre-marked bad)\r\n", (unsigned long)blk);
          pre++;
@@ -653,9 +624,9 @@ void fmc_erase_all(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
       const uint32_t now = HAL_GetTick();
       if ((now - t_print) >= 2000U) {
          my_printf("\rblk %lu/%lu  (%lu pre-bad, %lu new-bad)  ",
-                   (unsigned long)blk + 1UL, (unsigned long)n,
+                   (unsigned long)(blk - first + 1U), (unsigned long)n,
                    (unsigned long)pre, (unsigned long)new_bad);
-         print_mbs((blk + 1U) * BLOCK_BYTES, now - t0);
+         print_mbs((blk - first + 1U) * BLOCK_BYTES, now - t0);
          t_print = now;
          if (console_interrupted()) {
             my_printf("\r\ninterrupted\r\n");
@@ -669,6 +640,38 @@ void fmc_erase_all(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
              (unsigned long)(elapsed / 1000U));
    print_mbs(n * BLOCK_BYTES, elapsed);
    my_printf("\r\n");
+}
+
+void fmc_erase_all(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
+{
+   (void)arg2;
+   (void)arg3;
+   if (!nand_ready) {
+      my_printf("FMC: not initialised\r\n");
+      return;
+   }
+
+   const uint32_t n =
+       (argc >= 1 && arg1 > 0 && arg1 < NAND_BLOCK_CAL) ? arg1 : NAND_BLOCK_CAL;
+   erase_range(0U, n);
+}
+
+/* `fmc_erase_range first end`: erase blocks first..end-1, calibration and
+ * settings included; the only command that reaches them. */
+void fmc_erase_range(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
+{
+   (void)arg3;
+   if (!nand_ready) {
+      my_printf("FMC: not initialised\r\n");
+      return;
+   }
+   const uint32_t total = hnand.Config.PlaneNbr * hnand.Config.PlaneSize;
+   if (argc < 2 || arg1 >= arg2 || arg2 > total) {
+      my_printf("usage: fmc_erase_range first end (end <= %lu)\r\n",
+                (unsigned long)total);
+      return;
+   }
+   erase_range(arg1, arg2);
 }
 
 static void check_boot_block(uint32_t blk)
@@ -822,14 +825,17 @@ void fmc_test_write(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
       return;
    }
 
-   const uint32_t total = hnand.Config.PlaneNbr * hnand.Config.PlaneSize;
-
    /* If called with "blk=N" restrict the run to a single block.  This both
     * supports the targeted program-fail injection path and keeps the
-    * runtime under the bench step's 10 s sentinel timeout. */
-   const int single_blk  = (argc >= 1 && arg1 < total);
+    * runtime under the bench step's 10 s sentinel timeout.  Calibration
+    * and settings lie past the range either way. */
+   if (argc >= 1 && !nand_writable(arg1)) {
+      my_printf("fmc_test_write: block %lu is kept\r\n", (unsigned long)arg1);
+      return;
+   }
+   const int single_blk  = (argc >= 1);
    const uint32_t blk_lo = single_blk ? arg1 : 0U;
-   const uint32_t blk_hi = single_blk ? (arg1 + 1U) : total;
+   const uint32_t blk_hi = single_blk ? (arg1 + 1U) : NAND_BLOCK_CAL;
    const uint32_t n      = blk_hi - blk_lo;
 
    uint64_t prng     = TEST_SEED;
@@ -904,10 +910,8 @@ void fmc_inject_pgm_fail(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
  *
  * Note: we deliberately *do not* mark the block bad in OOB. The
  * mirror-fall-back path is exercised by content corruption, not by a
- * bad-block table shift; leaving the OOB clean keeps lba_to_phys_block
- * stable so the dtb partition entry still resolves to physical block 3
- * (the now-corrupt primary), which is what `dtb: bad magic` is meant
- * to catch. */
+ * bad block, so the primary is still read and `dtb: bad magic` is what
+ * catches it. */
 static int corrupt_block_pattern(uint32_t blk, uint8_t pattern)
 {
    if (erase_block(blk) != HAL_OK)
@@ -984,7 +988,7 @@ void fmc_test_read(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
       return;
    }
 
-   const uint32_t n  = hnand.Config.PlaneNbr * hnand.Config.PlaneSize;
+   const uint32_t n  = NAND_BLOCK_CAL;
    uint64_t prng     = TEST_SEED;
    uint32_t bit_errs = 0;
    uint32_t rd_errs  = 0;
@@ -1051,20 +1055,73 @@ void fmc_scan(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
              (unsigned long)total);
 }
 
-static uint32_t pt_total_blocks(void)
+/* The entry named `name` of `pt`, or NULL. */
+static const struct nand_part *pt_part(const struct nand_pt *pt,
+                                       const char *name)
 {
+   for (uint32_t i = 0; i < pt->num_parts && i < NAND_PT_MAX_PARTS; i++)
+      if (strncmp(pt->parts[i].name, name, sizeof(pt->parts[i].name)) == 0)
+         return &pt->parts[i];
+   return NULL;
+}
+
+/* The partition table in the DDR image, if this layout can flush it: a
+ * valid table with every partition at its extent, each no larger than its
+ * extent, and the image ending with the rootfs.  An image built for
+ * another layout is refused rather than written over calibration or
+ * settings. */
+static const struct nand_pt *image_pt(void)
+{
+   static const struct {
+      const char *name;
+      uint32_t start;
+      uint32_t max;
+   } want[] = {
+       {"bootloader", NAND_BLOCK_BOOT, NAND_BLOCK_SPLASH - NAND_BLOCK_BOOT},
+       {"ptable", NAND_BLOCK_PT, 1U},
+       {"dtb", NAND_BLOCK_DTB, 1U},
+       {"kernel", NAND_BLOCK_KERNEL, NAND_BLOCK_PT_MIRROR - NAND_BLOCK_KERNEL},
+       {"rootfs", NAND_BLOCK_ROOTFS, NAND_ROOTFS_BLOCKS},
+       {"cal", NAND_BLOCK_CAL, 0U},
+       {"nvdata", NAND_BLOCK_NVDATA, 0U},
+   };
    const struct nand_pt *const pt =
        (const struct nand_pt *)(FMC_DDR_BUF_ADDR +
                                 (uint32_t)(NAND_BLOCK_PT * BLOCK_BYTES));
-   if (pt->magic != NAND_PT_MAGIC)
-      return 0;
+   if (pt->magic != NAND_PT_MAGIC || pt->version != NAND_PT_VERSION) {
+      my_printf("image: no partition table\r\n");
+      return NULL;
+   }
    uint32_t sum     = 0;
    const uint8_t *b = (const uint8_t *)pt;
    for (uint32_t i = 0; i < (uint32_t)offsetof(struct nand_pt, checksum); i++)
       sum += b[i];
-   if (sum != pt->checksum)
-      return 0;
-   return pt->total_blocks;
+   if (sum != pt->checksum) {
+      my_printf("image: partition table checksum mismatch\r\n");
+      return NULL;
+   }
+   for (uint32_t i = 0; i < sizeof(want) / sizeof(want[0]); i++) {
+      const struct nand_part *e = pt_part(pt, want[i].name);
+      if (e == NULL || e->start_block != want[i].start ||
+          e->num_blocks > want[i].max) {
+         my_printf("image: %s is not where this bootloader keeps it\r\n",
+                   want[i].name);
+         return NULL;
+      }
+   }
+   const struct nand_part *splash = pt_part(pt, "splash");
+   if (splash != NULL && (splash->start_block != NAND_BLOCK_SPLASH ||
+                          splash->num_blocks > NAND_SPLASH_BLOCKS)) {
+      my_printf("image: splash is not where this bootloader keeps it\r\n");
+      return NULL;
+   }
+   if (pt->total_blocks !=
+       NAND_BLOCK_ROOTFS + pt_part(pt, "rootfs")->num_blocks) {
+      my_printf("image: total_blocks %lu does not end with the rootfs\r\n",
+                (unsigned long)pt->total_blocks);
+      return NULL;
+   }
+   return pt;
 }
 
 /* Flush one good physical block from DDR src to NAND phys.
@@ -1089,21 +1146,39 @@ static int flush_one_block(uint32_t phys, const uint8_t *src, uint32_t ppb)
    return 0;
 }
 
-static void erase_tail_blocks(uint32_t start_phys, uint32_t end_phys,
-                              uint32_t *erased, uint32_t *bad_new)
+/* Erase the good blocks of a skipping extent after its first `used`
+ * image blocks, so nothing of an earlier image is left in it. */
+static void erase_rest(uint32_t start, uint32_t used, uint32_t end,
+                       uint32_t *erased, uint32_t *bad_new)
 {
-   for (uint32_t phys = start_phys; phys < end_phys; phys++) {
+   uint32_t phys = start;
+   if (used > 0U) {
+      phys = nand_map(start + used - 1U, block_is_bad);
+      if (phys == NAND_NONE)
+         return;
+      phys++;
+   }
+   for (; phys < end && nand_writable(phys); phys++) {
       if (block_is_bad(phys))
          continue;
       if (erase_block(phys) == HAL_OK) {
          (*erased)++;
       } else {
-         my_printf("\rnewly bad %lu (tail erase)\r\n", (unsigned long)phys);
+         my_printf("\rnewly bad %lu (erase)\r\n", (unsigned long)phys);
          mark_bad_oob(phys);
          bad[phys] = 1;
          (*bad_new)++;
       }
    }
+}
+
+/* Whether image block `img` of a whole image carries data: a kernel or
+ * rootfs block past its payload is left out, and erased instead. */
+static int img_has_data(const struct nand_pt *pt, uint32_t img)
+{
+   if (img >= NAND_BLOCK_KERNEL && img < NAND_BLOCK_PT_MIRROR)
+      return img < NAND_BLOCK_KERNEL + pt_part(pt, "kernel")->num_blocks;
+   return 1;
 }
 
 void fmc_flush(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
@@ -1115,53 +1190,76 @@ void fmc_flush(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
       return;
    }
 
-   const uint32_t ppb      = hnand.Config.BlockSize;
-   const uint32_t total    = hnand.Config.PlaneNbr * hnand.Config.PlaneSize;
-   const uint32_t max_blks = FMC_DDR_BUF_SIZE / BLOCK_BYTES;
-   const uint32_t pt_n     = pt_total_blocks();
-   uint32_t n              = 0U;
-   uint32_t erase_tail     = 0U;
-   if (argc >= 1 && arg1 > 0 && arg1 <= max_blks)
+   /* A whole image goes by its partition table; `fmc_flush n` writes the
+    * first n image blocks the same way, as for a bootloader alone. */
+   const uint32_t ppb = hnand.Config.BlockSize;
+   const struct nand_pt *pt = NULL;
+   uint32_t n               = 0U;
+   if (argc >= 1 && arg1 > 0) {
+      if (arg1 > NAND_BLOCK_CAL) {
+         my_printf("fmc_flush: at most %lu blocks\r\n",
+                   (unsigned long)NAND_BLOCK_CAL);
+         return;
+      }
       n = arg1;
-   else if (pt_n > 0 && pt_n <= max_blks) {
-      n          = pt_n;
-      erase_tail = 1U;
    } else {
-      n = max_blks;
+      pt = image_pt();
+      if (pt == NULL) {
+         my_printf("fmc_flush: nothing written\r\n");
+         return;
+      }
+      n = pt->total_blocks;
    }
    const uint8_t *const ddr = (const uint8_t *)FMC_DDR_BUF_ADDR;
 
    fmc_flush_active = 1;
 
-   uint32_t written     = 0;
-   uint32_t skipped     = 0;
-   uint32_t bad_new     = 0;
-   uint32_t tail_erased = 0;
-   uint32_t good_idx    = 0;
-   uint32_t phys        = 0;
-   const uint32_t t0    = HAL_GetTick();
-   uint32_t t_print     = t0;
+   uint32_t written  = 0;
+   uint32_t skipped  = 0;
+   uint32_t bad_new  = 0;
+   uint32_t erased   = 0;
+   const uint32_t t0 = HAL_GetTick();
+   uint32_t t_print  = t0;
 
    my_printf("FMC flush: %lu blocks\r\n", (unsigned long)n);
 
-   while (good_idx < n && phys < total) {
-      if (!block_is_bad(phys)) {
-         const uint8_t *const src = ddr + (good_idx * BLOCK_BYTES);
-         const int result         = flush_one_block(phys, src, ppb);
-         if (result == 0)
+   for (uint32_t img = 0; img < n; img++) {
+      if (pt != NULL && !img_has_data(pt, img))
+         continue;
+      for (;;) {
+         const uint32_t phys = nand_map(img, block_is_bad);
+         if (phys == NAND_NONE) {
+            const struct nand_extent *e = nand_extent_of(img);
+            if (e != NULL && e->kind == NAND_FIXED) {
+               my_printf("\rblock %lu is bad: not written\r\n",
+                         (unsigned long)img);
+               skipped++;
+               break;
+            }
+            fmc_flush_active = 0;
+            my_printf("\r\nfmc_flush: no good block left for image block "
+                      "%lu; stopped\r\n",
+                      (unsigned long)img);
+            return;
+         }
+         if (!nand_writable(phys)) {
+            fmc_flush_active = 0;
+            my_printf("\r\nfmc_flush: BUG: block %lu is kept; stopped\r\n",
+                      (unsigned long)phys);
+            return;
+         }
+         if (flush_one_block(phys, ddr + (img * BLOCK_BYTES), ppb) == 0) {
             written++;
-         else
-            bad_new++;
-         if (result != -1)
-            good_idx++;
+            break;
+         }
+         bad_new++;
       }
-      phys++;
 
       const uint32_t now = HAL_GetTick();
       if ((now - t_print) >= 2000U) {
-         my_printf("\rblk %lu/%lu  ", (unsigned long)good_idx,
+         my_printf("\rblk %lu/%lu  ", (unsigned long)img + 1UL,
                    (unsigned long)n);
-         print_mbs(good_idx * BLOCK_BYTES, now - t0);
+         print_mbs((img + 1U) * BLOCK_BYTES, now - t0);
          my_printf("  (%lu written, %lu skipped)  ", (unsigned long)written,
                    (unsigned long)skipped);
          t_print = now;
@@ -1173,26 +1271,23 @@ void fmc_flush(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
       }
    }
 
-   if (erase_tail && phys < total) {
-      const uint32_t end_phys = total > FMC_BBT_RESERVED_BLOCKS
-                                    ? total - FMC_BBT_RESERVED_BLOCKS
-                                    : total;
-      if (phys < end_phys) {
-         my_printf("\r\nerasing tail: phys %lu..%lu\r\n", (unsigned long)phys,
-                   (unsigned long)(end_phys - 1U));
-         erase_tail_blocks(phys, end_phys, &tail_erased, &bad_new);
-      }
+   if (pt != NULL) {
+      my_printf("\r\nerasing the rest of the kernel and rootfs\r\n");
+      erase_rest(NAND_BLOCK_KERNEL, pt_part(pt, "kernel")->num_blocks,
+                 NAND_BLOCK_PT_MIRROR, &erased, &bad_new);
+      erase_rest(NAND_BLOCK_ROOTFS, pt_part(pt, "rootfs")->num_blocks,
+                 NAND_BLOCK_CAL, &erased, &bad_new);
    }
 
    fmc_flush_active       = 0;
    usb_written_end_lba    = 0U;
    const uint32_t elapsed = HAL_GetTick() - t0;
-   my_printf("\r\ndone: %lu written, %lu skipped, %lu tail-erased, "
+   my_printf("\r\ndone: %lu written, %lu skipped, %lu erased, "
              "%lu new-bad, %lu s, avg ",
              (unsigned long)written, (unsigned long)skipped,
-             (unsigned long)tail_erased, (unsigned long)bad_new,
+             (unsigned long)erased, (unsigned long)bad_new,
              (unsigned long)(elapsed / 1000U));
-   print_mbs((written + skipped) * BLOCK_BYTES, elapsed);
+   print_mbs(written * BLOCK_BYTES, elapsed);
    my_printf("\r\n");
 }
 
@@ -1201,8 +1296,8 @@ static int load_partition(const char *label, const struct nand_part *p,
                           uint8_t *dst)
 {
    for (uint32_t i = 0; i < p->num_blocks; i++) {
-      const uint32_t phys = lba_to_phys_block(p->start_block + i);
-      if (phys == UINT32_MAX) {
+      const uint32_t phys = nand_map(p->start_block + i, block_is_bad);
+      if (phys == NAND_NONE) {
          my_printf("bload: %s block %lu missing\r\n", label, (unsigned long)i);
          return -1;
       }
@@ -1233,8 +1328,7 @@ static int dtb_magic_ok(uint32_t addr)
  * physical block NAND_BLOCK_DTB_MIRROR. We log `dtb: bad magic` on the
  * primary miss and `dtb: using mirror` once the mirror read produces a
  * valid header. The mirror is read directly by physical block (one
- * block; the on-flash DTB has always fit in one block) bypassing
- * lba_to_phys_block. */
+ * block; the on-flash DTB has always fit in one block). */
 static int load_dtb(const struct nand_part *dtb_p, int have_initrd,
                     uint32_t initrd_end)
 {
@@ -1298,10 +1392,8 @@ void fmc_bload(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
       }
    }
 
-   /* Read partition table. Direct physical reads on the fixed PT
-    * block and its mirror slot -- bypass lba_to_phys_block so the
-    * corruption-induced bad-block shift cannot redirect the PT read
-    * to the DTB block. On any failure of the primary copy (read
+   /* Read partition table: direct physical reads on the fixed PT
+    * block and its mirror slot. On any failure of the primary copy (read
     * error, bad magic, bad version, checksum mismatch) the bootloader
     * prints `pt: primary checksum mismatch` and falls through to the
     * mirror copy; on mirror success it prints `pt: using mirror`. */
@@ -1414,40 +1506,36 @@ void fmc_load(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
       return;
    }
 
-   const uint32_t total    = hnand.Config.PlaneNbr * hnand.Config.PlaneSize;
-   const uint32_t max_blks = FMC_DDR_BUF_SIZE / BLOCK_BYTES;
+   /* The image back as fmc_flush lays it out: a bad fixed block reads as
+    * erased. */
    const uint32_t n =
-       (argc >= 1 && arg1 > 0 && arg1 <= max_blks) ? arg1 : max_blks;
+       (argc >= 1 && arg1 > 0 && arg1 < NAND_BLOCK_CAL) ? arg1 : NAND_BLOCK_CAL;
    uint8_t *const ddr = (uint8_t *)FMC_DDR_BUF_ADDR;
 
    fmc_flush_active = 1;
 
    uint32_t rd_errs  = 0;
-   uint32_t good_idx = 0;
-   uint32_t phys     = 0;
+   uint32_t missing  = 0;
    const uint32_t t0 = HAL_GetTick();
    uint32_t t_print  = t0;
 
    my_printf("FMC load: %lu blocks\r\n", (unsigned long)n);
 
-   while (good_idx < n && phys < total) {
-      if (block_is_bad(phys)) {
-         phys++;
-         continue;
-      }
-
-      uint8_t *const dst = ddr + (good_idx * BLOCK_BYTES);
-      if (read_block(phys, dst) != HAL_OK)
+   for (uint32_t img = 0; img < n; img++) {
+      uint8_t *const dst  = ddr + (img * BLOCK_BYTES);
+      const uint32_t phys = nand_map(img, block_is_bad);
+      if (phys == NAND_NONE) {
+         memset(dst, 0xFF, BLOCK_BYTES);
+         missing++;
+      } else if (read_block(phys, dst) != HAL_OK) {
          rd_errs++;
-
-      good_idx++;
-      phys++;
+      }
 
       const uint32_t now = HAL_GetTick();
       if ((now - t_print) >= 2000U) {
-         my_printf("\rblk %lu/%lu  ", (unsigned long)good_idx,
+         my_printf("\rblk %lu/%lu  ", (unsigned long)img + 1UL,
                    (unsigned long)n);
-         print_mbs(good_idx * BLOCK_BYTES, now - t0);
+         print_mbs((img + 1U) * BLOCK_BYTES, now - t0);
          my_printf("  (%lu rd errs)  ", (unsigned long)rd_errs);
          t_print = now;
          if (console_interrupted()) {
@@ -1460,7 +1548,8 @@ void fmc_load(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 
    fmc_flush_active       = 0;
    const uint32_t elapsed = HAL_GetTick() - t0;
-   my_printf("\r\ndone: %lu rd errs, %lu s, avg ", (unsigned long)rd_errs,
+   my_printf("\r\ndone: %lu rd errs, %lu without a good block, %lu s, avg ",
+             (unsigned long)rd_errs, (unsigned long)missing,
              (unsigned long)(elapsed / 1000U));
    print_mbs(n * BLOCK_BYTES, elapsed);
    my_printf("\r\n");

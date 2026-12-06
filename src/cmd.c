@@ -369,10 +369,19 @@ static const struct cmd cmd_list[] = {
     {
      .name         = "fmc_erase",
      .syntax       = "[n_blocks]",
-     .summary      = "Erase FMC NAND Flash (default: all blocks)",
+     .summary      = "Erase NAND from block 0 (default: all below calibration)",
      .defaults     = NULL,
      .num_defaults = 0,
      .handler      = fmc_erase_all,
+     },
+
+    {
+     .name         = "fmc_erase_range",
+     .syntax       = "first end",
+     .summary      = "Erase NAND blocks first..end-1, calibration included",
+     .defaults     = NULL,
+     .num_defaults = 0,
+     .handler      = fmc_erase_range,
      },
 
     {
@@ -432,7 +441,7 @@ static const struct cmd cmd_list[] = {
     {
      .name         = "fmc_test_write",
      .syntax       = "",
-     .summary      = "Write PRBS to NAND flash (run fmc_erase first).",
+     .summary      = "Write PRBS below calibration (run fmc_erase first).",
      .defaults     = NULL,
      .num_defaults = 0,
      .handler      = fmc_test_write,
@@ -441,7 +450,7 @@ static const struct cmd cmd_list[] = {
     {
      .name         = "fmc_test_read",
      .syntax       = "",
-     .summary      = "Check PRBS on NAND flash.",
+     .summary      = "Check PRBS below calibration.",
      .defaults     = NULL,
      .num_defaults = 0,
      .handler      = fmc_test_read,

@@ -7,13 +7,17 @@
  * @author Jakob Kastelic
  * @copyright 2026 Jakob Kastelic
  *
- * Block layout:
- *   0   bootloader primary   (ROM scans blocks 0..3 for STM32 header)
- *   1   bootloader redundant
- *   2   splash logo and font (2 blocks)
- *   4   partition table      (this struct, first page of block)
- *   5   DTB
- *   6+  kernel
+ * Block layout, all below 64 MiB (block 256):
+ *   0       bootloader primary   (ROM scans blocks 0..3 for STM32 header)
+ *   1       bootloader redundant
+ *   2-3     splash logo and font
+ *   4       partition table      (this struct, first page of block)
+ *   5       DTB
+ *   6-43    kernel, skipping bad blocks within
+ *   44, 45  partition table and DTB mirrors
+ *   46-141  rootfs (UBI), skipping bad blocks within
+ *   142-157 calibration (UBI), never written by the bootloader
+ *   158-255 settings (UBI), never written by the bootloader
  */
 
 #ifndef NAND_PT_H
@@ -54,17 +58,17 @@
 #define NAND_BLOCK_ROOTFS                                                      \
    (NAND_BLOCK_KERNEL + NAND_KERNEL_MAX_BLOCKS) /* 46 */
 
-/* Redundant PT/DTB mirror slots, parked at the tail of the kernel
- * reservation (blocks 44 + 45, just before the rootfs region at
- * block 46). Living inside the MTD "kernel" partition means Linux
- * cannot reach them via the ptable / dtb MTD partitions, so the
- * mission's flash_erase + nandwrite primary-corruption sequence
- * leaves the mirrors intact. fmc_bload reads these directly by
- * physical block number, bypassing lba_to_phys_block, so the
- * fall-back path is not disturbed by transient bad-block shifts
- * caused by the corruption itself. */
+/* Redundant PT/DTB mirror slots at the tail of the kernel reservation
+ * (blocks 44 + 45, just before the rootfs region at block 46), read by
+ * physical block number. */
 #define NAND_BLOCK_PT_MIRROR  (NAND_BLOCK_ROOTFS - 2U) /* 44 */
 #define NAND_BLOCK_DTB_MIRROR (NAND_BLOCK_ROOTFS - 1U) /* 45 */
+
+#define NAND_ROOTFS_BLOCKS 96U
+#define NAND_BLOCK_CAL     (NAND_BLOCK_ROOTFS + NAND_ROOTFS_BLOCKS) /* 142 */
+#define NAND_CAL_BLOCKS    16U
+#define NAND_BLOCK_NVDATA  (NAND_BLOCK_CAL + NAND_CAL_BLOCKS) /* 158 */
+#define NAND_BLOCK_END     256U /* nothing at or above it is used */
 
 struct nand_part {
    char name[16];
