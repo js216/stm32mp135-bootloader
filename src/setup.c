@@ -16,8 +16,6 @@
 #include "mmu_stm32mp13xx.h"
 #include "printf.h"
 #include "stm32mp135fxx_ca7.h"
-#include "stm32mp13xx_disco_stpmic1.h"
-#include "stm32mp13xx_hal.h"
 #include "stm32mp13xx_hal_def.h"
 #include "stm32mp13xx_hal_gpio.h"
 #include "stm32mp13xx_hal_gpio_ex.h"
@@ -27,6 +25,11 @@
 #include "stm32mp13xx_ll_etzpc.h"
 #include "usb_msc.h"
 #include <stdint.h>
+
+#if STPMIC1_ENABLED
+#include "stm32mp13xx_disco_stpmic1.h"
+#include "stm32mp13xx_hal.h"
+#endif
 
 // global variables
 UART_HandleTypeDef huart4;

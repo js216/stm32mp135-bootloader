@@ -16,8 +16,8 @@
  *   6-43    kernel, skipping bad blocks within
  *   44, 45  partition table and DTB mirrors
  *   46-141  rootfs (UBI), skipping bad blocks within
- *   142-157 calibration (UBI), never written by the bootloader
- *   158-255 settings (UBI), never written by the bootloader
+ *   142-157 calibration, never written by the bootloader; not yet formatted
+ *   158-255 settings, never written by the bootloader; not yet formatted
  */
 
 #ifndef NAND_PT_H
@@ -29,34 +29,22 @@
 #define NAND_PT_VERSION   1U
 #define NAND_PT_MAX_PARTS 8U
 
-/* Build-time gate for the SHA-256 kernel-image verification path.
- *
- * When defined to 1, `fmc_bload` recomputes a SHA-256 digest over the
- * block-padded kernel payload at DEF_LINUX_ADDR and refuses to boot if
- * it does not match the on-flash `kernel_sha256[32]` field below. On
- * mismatch the UART prints `kernel: hash mismatch` followed by
- * `bload: refused`, so a subsequent `jump` reports `jump: no kernel
- * loaded`.
- *
- * The macro stays at 0 by default so the entire compute+compare path
- * (the gated `kernel_sha256` field, the gated stub in fmc.c, and the
- * gated call site in fmc_bload) is stripped by the preprocessor and
- * the on-flash PT layout and bootloader binary md5 are unchanged. A
- * later mission section flips this to 1 once `nandimage.py` is
- * teaching the on-flash PT struct to carry the digest.
- */
+/* At 1, `fmc_bload` recomputes a SHA-256 digest over the block-padded
+ * kernel payload at DEF_LINUX_ADDR and refuses to boot if it does not
+ * match the table's `kernel_sha256[32]`: the UART prints `kernel: hash
+ * mismatch` and `bload: refused`.  At 0 the digest field and its check
+ * are left out. */
 #define BLOAD_KERNEL_HASH_CHECK 1
 
-#define NAND_BLOCK_BOOT   0U /* bootloader (primary + redundant, 2 blocks) */
-#define NAND_BLOCK_SPLASH 2U /* boot logo and font */
+#define NAND_BLOCK_BOOT    0U /* bootloader (primary + redundant, 2 blocks) */
+#define NAND_BLOCK_SPLASH  2U /* boot logo and font */
 #define NAND_SPLASH_BLOCKS 2U /* one block spare for a larger logo */
-#define NAND_BLOCK_PT     4U /* partition table */
-#define NAND_BLOCK_DTB    5U /* device tree blob */
-#define NAND_BLOCK_KERNEL 6U /* kernel image */
-#define NAND_KERNEL_MAX_BLOCKS                                                 \
-   40U /* reserved for kernel; rootfs follows after */
-#define NAND_BLOCK_ROOTFS                                                      \
-   (NAND_BLOCK_KERNEL + NAND_KERNEL_MAX_BLOCKS) /* 46 */
+#define NAND_BLOCK_PT      4U /* partition table */
+#define NAND_BLOCK_DTB     5U /* device tree blob */
+#define NAND_BLOCK_KERNEL  6U /* kernel image */
+/* Reserved for the kernel; the rootfs follows, at block 46. */
+#define NAND_KERNEL_MAX_BLOCKS 40U
+#define NAND_BLOCK_ROOTFS      (NAND_BLOCK_KERNEL + NAND_KERNEL_MAX_BLOCKS)
 
 /* Redundant PT/DTB mirror slots at the tail of the kernel reservation
  * (blocks 44 + 45, just before the rootfs region at block 46), read by
@@ -76,17 +64,8 @@ struct nand_part {
    uint32_t num_blocks;
 };
 
-/* Total size: 4+4+4+4 + 8*24 + 4 = 212 bytes; fits in one NAND page.
- *
- * When BLOAD_KERNEL_HASH_CHECK is enabled, a 32-byte digest field
- * `uint8_t kernel_sha256[32];` is reserved just before the trailing
- * `checksum`. fmc_bload recomputes SHA-256 over the kernel payload
- * loaded into DDR at DEF_LINUX_ADDR and refuses to continue (logging
- * `kernel: hash mismatch`) when it does not match this stored digest.
- * The default build keeps the macro at 0 so the field is dropped by
- * the preprocessor and the struct layout stays byte-identical to its
- * iter-43 form (212 bytes).
- */
+/* 4+4+4+4 + 8*24 + 4 = 212 bytes, and 244 with BLOAD_KERNEL_HASH_CHECK's
+ * 32-byte kernel digest before the checksum; one NAND page holds it. */
 struct nand_pt {
    uint32_t magic;
    uint32_t version;

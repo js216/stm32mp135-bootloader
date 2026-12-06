@@ -14,6 +14,7 @@
 #include "stm32mp135fxx_ca7.h"
 #include "stm32mp13xx.h"
 #include "stm32mp13xx_hal.h"
+#include "stm32mp13xx_hal_conf.h"
 #include "stm32mp13xx_hal_def.h"
 #include "stm32mp13xx_hal_rcc.h"
 #include "stm32mp13xx_hal_rcc_ex.h"
@@ -344,7 +345,8 @@ static uint32_t tick_hz = HSI_VALUE;
 /* CNTPCT, the generic timer's 64-bit physical count. */
 static uint64_t tick_count(void)
 {
-   uint32_t lo = 0U, hi = 0U;
+   uint32_t lo = 0U;
+   uint32_t hi = 0U;
 
    __asm__ volatile("mrrc p15, 0, %0, %1, c14" : "=r"(lo), "=r"(hi));
 

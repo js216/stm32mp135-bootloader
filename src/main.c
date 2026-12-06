@@ -16,13 +16,16 @@
 #include "fmc.h"
 #include "lcd.h"
 #include "lmk.h"
-#include "sd.h"
 #include "setup.h"
 #include "splash.h"
 #include "stm32mp135fxx_ca7.h"
 #include "stm32mp13xx_hal.h"
 #include "stm32mp13xx_hal_gpio.h"
 #include <stdint.h>
+
+#if !NAND_FLASH
+#include "sd.h"
+#endif
 
 static void blink(void)
 {

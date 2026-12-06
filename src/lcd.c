@@ -13,10 +13,8 @@
 
 #if LCD_DISPLAY
 
-#include "ctp.h"
 #include "printf.h"
 #include "stm32mp135fxx_ca7.h"
-#include "stm32mp13xx_hal_def.h"
 #include "stm32mp13xx_hal_gpio.h"
 #include "stm32mp13xx_hal_gpio_ex.h"
 #include "stm32mp13xx_hal_rcc.h"
@@ -39,8 +37,8 @@ struct lcd_pin_cfg {
  * while it takes over. */
 #define BL_PSC   4U
 #define BL_ARR   0xEE33U
-#define BL_CCMR2 0x68U   /* OC3M = PWM mode 1, preloaded */
-#define BL_CCER  0x500U  /* CC3E | CC3NE, both active high */
+#define BL_CCMR2 0x68U  /* OC3M = PWM mode 1, preloaded */
+#define BL_CCER  0x500U /* CC3E | CC3NE, both active high */
 
 /* The driver writes the compare as the period minus the duty, so zero is
  * full brightness.  The panel runs at full from here until userspace has a
@@ -74,7 +72,7 @@ static void lcd_backlight_init(void)
    TIM1->CCMR2 = BL_CCMR2;
    TIM1->CCER  = BL_CCER;
    TIM1->BDTR  = TIM_BDTR_MOE;
-   TIM1->CCR3 = BL_CCR3_FULL;
+   TIM1->CCR3  = BL_CCR3_FULL;
    TIM1->EGR   = TIM_EGR_UG;
    TIM1->CR1   = TIM_CR1_ARPE | TIM_CR1_CEN;
 }
@@ -105,8 +103,8 @@ static void lcd_panel_pin_setup(void)
    };
 
    GPIO_InitTypeDef gpio;
-   gpio.Mode  = GPIO_MODE_AF_PP;
-   gpio.Pull  = GPIO_NOPULL;
+   gpio.Mode = GPIO_MODE_AF_PP;
+   gpio.Pull = GPIO_NOPULL;
    /* The DTS drives this bus at slew-rate 0; twenty lines switching together
     * at 24 MHz ring badly at anything faster. */
    gpio.Speed = GPIO_SPEED_FREQ_LOW;
@@ -155,22 +153,22 @@ static void lcd_panel_init(void)
 
    /* Hsync, Vsync and data enable are all active low, and the data is
     * clocked out on the rising edge: every polarity bit stays zero. */
-   LTDC->GCR &= ~(LTDC_GCR_HSPOL | LTDC_GCR_VSPOL | LTDC_GCR_DEPOL |
-                  LTDC_GCR_PCPOL);
+   LTDC->GCR &=
+       ~(LTDC_GCR_HSPOL | LTDC_GCR_VSPOL | LTDC_GCR_DEPOL | LTDC_GCR_PCPOL);
    LTDC->BCCR = 0U;
 
-   LTDC_Layer1->WHPCR  = ((TIM_AHBP + LCD_WIDTH) << 16U) | (TIM_AHBP + 1U);
-   LTDC_Layer1->WVPCR  = ((TIM_AVBP + LCD_HEIGHT) << 16U) | (TIM_AVBP + 1U);
-   LTDC_Layer1->PFCR   = LTDC_PF_RGB565;
-   LTDC_Layer1->CACR   = 255U;
-   LTDC_Layer1->DCCR   = 0U;
-   LTDC_Layer1->BFCR   = LTDC_BF_CA;
-   LTDC_Layer1->CFBAR  = LCD_FB_ADDR;
+   LTDC_Layer1->WHPCR = ((TIM_AHBP + LCD_WIDTH) << 16U) | (TIM_AHBP + 1U);
+   LTDC_Layer1->WVPCR = ((TIM_AVBP + LCD_HEIGHT) << 16U) | (TIM_AVBP + 1U);
+   LTDC_Layer1->PFCR  = LTDC_PF_RGB565;
+   LTDC_Layer1->CACR  = 255U;
+   LTDC_Layer1->DCCR  = 0U;
+   LTDC_Layer1->BFCR  = LTDC_BF_CA;
+   LTDC_Layer1->CFBAR = LCD_FB_ADDR;
    const uint32_t bus_bytes = 1U << ((LTDC_GC2R >> 4U) & 7U);
    LTDC_Layer1->CFBLR =
-      ((LCD_WIDTH * 2U) << 16U) | ((LCD_WIDTH * 2U) + bus_bytes - 1U);
+       ((LCD_WIDTH * 2U) << 16U) | ((LCD_WIDTH * 2U) + bus_bytes - 1U);
    LTDC_Layer1->CFBLNR = LCD_HEIGHT;
-   LTDC_Layer1->CR    |= LTDC_LxCR_LEN;
+   LTDC_Layer1->CR |= LTDC_LxCR_LEN;
 
    LTDC->SRCR = LTDC_SRCR_IMR;
    LTDC->GCR |= LTDC_GCR_LTDCEN;
@@ -207,8 +205,8 @@ void lcd_color(int argc, uint32_t r, uint32_t g, uint32_t b)
 {
    (void)argc;
    volatile uint16_t *lcd_fb = (volatile uint16_t *)LCD_FB_ADDR;
-   const uint16_t v = (uint16_t)(((r & 0xF8U) << 8U) | ((g & 0xFCU) << 3U) |
-                                 (b >> 3U));
+   const uint16_t v =
+       (uint16_t)(((r & 0xF8U) << 8U) | ((g & 0xFCU) << 3U) | (b >> 3U));
 
    for (uint32_t y = 0; y < LCD_HEIGHT; y++)
       for (uint32_t x = 0; x < LCD_WIDTH; x++)

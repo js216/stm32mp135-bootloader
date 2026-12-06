@@ -367,10 +367,10 @@ static const struct cmd cmd_list[] = {
 
 #if NAND_FLASH
     {
-     .name         = "fmc_erase",
-     .syntax       = "[n_blocks]",
-     .summary      = "Erase NAND from block 0 (default: all below calibration)",
-     .defaults     = NULL,
+     .name     = "fmc_erase",
+     .syntax   = "[n_blocks]",
+     .summary  = "Erase NAND from block 0 (default: all below calibration)",
+     .defaults = NULL,
      .num_defaults = 0,
      .handler      = fmc_erase_all,
      },
@@ -397,7 +397,7 @@ static const struct cmd cmd_list[] = {
      .name     = "fmc_flush",
      .syntax   = "[n_blocks]",
      .summary  = "Write DDR buffer to NAND (erase before write; USB blocked "
-                    "during operation)",                                                    .defaults = NULL,
+                    "during operation)",   .defaults = NULL,
      .num_defaults = 0,
      .handler      = fmc_flush,
      },
@@ -460,7 +460,7 @@ static const struct cmd cmd_list[] = {
      .name         = "fmc_inject_pgm_fail",
      .syntax       = "blk=N",
      .summary      = "Arm a one-shot program-fail injection at block N "
-                        "(consumed by next fmc_test_write blk=N)",                                                                    .defaults     = NULL,
+                        "(consumed by next fmc_test_write blk=N)",                                                      .defaults     = NULL,
      .num_defaults = 0,
      .handler      = fmc_inject_pgm_fail,
      },
@@ -468,8 +468,8 @@ static const struct cmd cmd_list[] = {
     {
      .name     = "fmc_corrupt_pt",
      .syntax   = "",
-     .summary  = "Wipe primary PT block (2) with 0x55 to force PT mirror "
-                    "fall-back on next fmc_bload",                                                    .defaults = NULL,
+     .summary  = "Wipe primary PT block (4) with 0x55 to force PT mirror "
+                    "fall-back on next fmc_bload", .defaults = NULL,
      .num_defaults = 0,
      .handler      = fmc_corrupt_pt,
      },
@@ -477,8 +477,8 @@ static const struct cmd cmd_list[] = {
     {
      .name     = "fmc_corrupt_dtb",
      .syntax   = "",
-     .summary  = "Wipe primary DTB block (3) with 0x55 to force DTB mirror "
-                    "fall-back on next fmc_bload",          .defaults = NULL,
+     .summary  = "Wipe primary DTB block (5) with 0x55 to force DTB mirror "
+                    "fall-back on next fmc_bload",                                             .defaults = NULL,
      .num_defaults = 0,
      .handler      = fmc_corrupt_dtb,
      },
@@ -526,7 +526,8 @@ void cmd_autoboot(void)
 {
 #if (AUTOBOOT_SECONDS >= 0)
 #if (AUTOBOOT_SECONDS > 0)
-   static char waiting[64] = "Press any key or touch the panel to stop autoload ";
+   static char waiting[64] =
+       "Press any key or touch the panel to stop autoload ";
    unsigned waiting_len = 0U;
 
    while (waiting[waiting_len] != '\0')
@@ -660,11 +661,11 @@ static uint32_t parse_uint(char *s, char **end)
    }
 
    const char *const first = p;
-   uint32_t v        = 0U;
-   int over          = 0;
+   uint32_t v              = 0U;
+   int over                = 0;
 
    for (;; p++) {
-      uint32_t d;
+      uint32_t d = 0U;
       if (*p >= '0' && *p <= '9')
          d = (uint32_t)(*p - '0');
       else if (*p >= 'a' && *p <= 'f')

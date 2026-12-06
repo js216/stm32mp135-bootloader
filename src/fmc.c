@@ -38,10 +38,10 @@
 /* Sectors per page = PAGE/SECTOR = 4096/512 = 8; BCH-8 needs 5 words each. */
 #define ECC_BUF_WORDS ((FMC_PAGE_SIZE_BYTES / FMC_SECTOR_SIZE) * 5U)
 
-#define BLOCK_BYTES             (FMC_BLOCK_SIZE_PAGES * FMC_PAGE_SIZE_BYTES)
-#define BUF_A_ADDR              (FMC_SCRATCH_ADDR)
-#define BUF_B_ADDR              (FMC_SCRATCH_ADDR + BLOCK_BYTES)
-#define TEST_SEED               UINT64_C(0xCAFEBABEDEADBEEF)
+#define BLOCK_BYTES (FMC_BLOCK_SIZE_PAGES * FMC_PAGE_SIZE_BYTES)
+#define BUF_A_ADDR  (FMC_SCRATCH_ADDR)
+#define BUF_B_ADDR  (FMC_SCRATCH_ADDR + BLOCK_BYTES)
+#define TEST_SEED   0xCAFEBABEDEADBEEFULL
 
 static NAND_HandleTypeDef hnand;
 static int nand_ready        = 0;
@@ -61,7 +61,7 @@ static int fmc_kernel_loaded = 0;
  * the first 8 primes) are taken verbatim from FIPS 180-4 sec. 4.2.2 /
  * sec. 5.3.3.
  */
-static const uint32_t bload_sha256_K[64] = {
+static const uint32_t bload_sha256_k[64] = {
     0x428a2f98U, 0x71374491U, 0xb5c0fbcfU, 0xe9b5dba5U, 0x3956c25bU,
     0x59f111f1U, 0x923f82a4U, 0xab1c5ed5U, 0xd807aa98U, 0x12835b01U,
     0x243185beU, 0x550c7dc3U, 0x72be5d74U, 0x80deb1feU, 0x9bdc06a7U,
@@ -77,7 +77,7 @@ static const uint32_t bload_sha256_K[64] = {
     0x90befffaU, 0xa4506cebU, 0xbef9a3f7U, 0xc67178f2U,
 };
 
-static const uint32_t bload_sha256_H0[8] = {
+static const uint32_t bload_sha256_h0[8] = {
     0x6a09e667U, 0xbb67ae85U, 0x3c6ef372U, 0xa54ff53aU,
     0x510e527fU, 0x9b05688cU, 0x1f83d9abU, 0x5be0cd19U,
 };
@@ -86,30 +86,37 @@ static const uint32_t bload_sha256_H0[8] = {
 
 static void bload_sha256_compress(uint32_t state[8], const uint8_t blk[64])
 {
-   uint32_t W[64];
+   uint32_t w[64];
    for (uint32_t i = 0; i < 16U; i++) {
-      W[i] = ((uint32_t)blk[i * 4U + 0U] << 24) |
-             ((uint32_t)blk[i * 4U + 1U] << 16) |
-             ((uint32_t)blk[i * 4U + 2U] << 8) | ((uint32_t)blk[i * 4U + 3U]);
+      w[i] = ((uint32_t)blk[(i * 4U) + 0U] << 24U) |
+             ((uint32_t)blk[(i * 4U) + 1U] << 16U) |
+             ((uint32_t)blk[(i * 4U) + 2U] << 8U) |
+             ((uint32_t)blk[(i * 4U) + 3U]);
    }
    for (uint32_t i = 16; i < 64U; i++) {
-      const uint32_t s0 = BLOAD_SHA256_ROR(W[i - 15], 7) ^
-                          BLOAD_SHA256_ROR(W[i - 15], 18) ^ (W[i - 15] >> 3);
-      const uint32_t s1 = BLOAD_SHA256_ROR(W[i - 2], 17) ^
-                          BLOAD_SHA256_ROR(W[i - 2], 19) ^ (W[i - 2] >> 10);
-      W[i] = W[i - 16] + s0 + W[i - 7] + s1;
+      const uint32_t s0 = BLOAD_SHA256_ROR(w[i - 15], 7U) ^
+                          BLOAD_SHA256_ROR(w[i - 15], 18U) ^ (w[i - 15] >> 3U);
+      const uint32_t s1 = BLOAD_SHA256_ROR(w[i - 2], 17U) ^
+                          BLOAD_SHA256_ROR(w[i - 2], 19U) ^ (w[i - 2] >> 10U);
+      w[i] = w[i - 16] + s0 + w[i - 7] + s1;
    }
-   uint32_t a = state[0], b = state[1], c = state[2], d = state[3];
-   uint32_t e = state[4], f = state[5], g = state[6], h = state[7];
+   uint32_t a = state[0];
+   uint32_t b = state[1];
+   uint32_t c = state[2];
+   uint32_t d = state[3];
+   uint32_t e = state[4];
+   uint32_t f = state[5];
+   uint32_t g = state[6];
+   uint32_t h = state[7];
    for (uint32_t i = 0; i < 64U; i++) {
-      const uint32_t S1 = BLOAD_SHA256_ROR(e, 6) ^ BLOAD_SHA256_ROR(e, 11) ^
-                          BLOAD_SHA256_ROR(e, 25);
-      const uint32_t ch = (e & f) ^ ((~e) & g);
-      const uint32_t t1 = h + S1 + ch + bload_sha256_K[i] + W[i];
-      const uint32_t S0 = BLOAD_SHA256_ROR(a, 2) ^ BLOAD_SHA256_ROR(a, 13) ^
-                          BLOAD_SHA256_ROR(a, 22);
+      const uint32_t sum1 = BLOAD_SHA256_ROR(e, 6U) ^ BLOAD_SHA256_ROR(e, 11U) ^
+                            BLOAD_SHA256_ROR(e, 25U);
+      const uint32_t ch   = (e & f) ^ ((~e) & g);
+      const uint32_t t1   = h + sum1 + ch + bload_sha256_k[i] + w[i];
+      const uint32_t sum0 = BLOAD_SHA256_ROR(a, 2U) ^ BLOAD_SHA256_ROR(a, 13U) ^
+                            BLOAD_SHA256_ROR(a, 22U);
       const uint32_t mj = (a & b) ^ (a & c) ^ (b & c);
-      const uint32_t t2 = S0 + mj;
+      const uint32_t t2 = sum0 + mj;
       h                 = g;
       g                 = f;
       f                 = e;
@@ -138,7 +145,7 @@ static void bload_kernel_sha256_compute(const uint8_t *data, uint32_t len,
    uint64_t total_bits = (uint64_t)len * 8U;
 
    for (uint32_t i = 0; i < 8U; i++)
-      state[i] = bload_sha256_H0[i];
+      state[i] = bload_sha256_h0[i];
 
    uint32_t off = 0;
    while ((len - off) >= 64U) {
@@ -157,15 +164,15 @@ static void bload_kernel_sha256_compute(const uint8_t *data, uint32_t len,
    }
    while (buf_len < 56U)
       buf[buf_len++] = 0x00U;
-   for (int s = 7; s >= 0; s--)
-      buf[buf_len++] = (uint8_t)((total_bits >> (s * 8)) & 0xFFU);
+   for (uint32_t s = 0U; s < 8U; s++)
+      buf[buf_len++] = (uint8_t)((total_bits >> ((7U - s) * 8U)) & 0xFFU);
    bload_sha256_compress(state, buf);
 
    for (uint32_t i = 0; i < 8U; i++) {
-      out[i * 4U + 0U] = (uint8_t)((state[i] >> 24) & 0xFFU);
-      out[i * 4U + 1U] = (uint8_t)((state[i] >> 16) & 0xFFU);
-      out[i * 4U + 2U] = (uint8_t)((state[i] >> 8) & 0xFFU);
-      out[i * 4U + 3U] = (uint8_t)(state[i] & 0xFFU);
+      out[(i * 4U) + 0U] = (uint8_t)((state[i] >> 24U) & 0xFFU);
+      out[(i * 4U) + 1U] = (uint8_t)((state[i] >> 16U) & 0xFFU);
+      out[(i * 4U) + 2U] = (uint8_t)((state[i] >> 8U) & 0xFFU);
+      out[(i * 4U) + 3U] = (uint8_t)(state[i] & 0xFFU);
    }
 }
 
@@ -176,15 +183,15 @@ static int bload_sha256_hw(const uint8_t *data, uint32_t len, uint8_t out[32])
 {
    const uint32_t words = len / 4U;
    const uint32_t tail  = len % 4U;
-   const uint32_t *w    = (const uint32_t *)(const void *)data;
+   const uint32_t *w    = (const uint32_t *)(uintptr_t)data;
    uint32_t spin        = 0U;
 
    __HAL_RCC_HASH1_CLK_ENABLE();
    (void)RCC->MP_AHB5ENSETR;
 
    /* SHA-256, 8-bit data so the block swaps bytes, and start a new digest. */
-   HASH->CR = HASH_CR_ALGO_0 | HASH_CR_ALGO_1 | HASH_CR_DATATYPE_1 |
-              HASH_CR_INIT;
+   HASH->CR =
+       HASH_CR_ALGO_0 | HASH_CR_ALGO_1 | HASH_CR_DATATYPE_1 | HASH_CR_INIT;
 
    for (uint32_t i = 0U; i < words; i++)
       HASH->DIN = w[i];
@@ -207,11 +214,11 @@ static int bload_sha256_hw(const uint8_t *data, uint32_t len, uint8_t out[32])
    /* The eight words are HASH_HR0..4 here and HASH_HR5..7 in the digest
     * block at 0x310, which is indexed by the absolute word number. */
    for (uint32_t i = 0U; i < 8U; i++) {
-      const uint32_t h = (i < 5U) ? HASH->HR[i] : HASH_DIGEST->HR[i];
-      out[i * 4U + 0U] = (uint8_t)(h >> 24U);
-      out[i * 4U + 1U] = (uint8_t)(h >> 16U);
-      out[i * 4U + 2U] = (uint8_t)(h >> 8U);
-      out[i * 4U + 3U] = (uint8_t)h;
+      const uint32_t h   = (i < 5U) ? HASH->HR[i] : HASH_DIGEST->HR[i];
+      out[(i * 4U) + 0U] = (uint8_t)(h >> 24U);
+      out[(i * 4U) + 1U] = (uint8_t)(h >> 16U);
+      out[(i * 4U) + 2U] = (uint8_t)(h >> 8U);
+      out[(i * 4U) + 3U] = (uint8_t)h;
    }
    return 0;
 }
@@ -405,7 +412,7 @@ static uint32_t scanned;
 
 static uint32_t nand_total_blocks(void)
 {
-   return (uint32_t)hnand.Config.PlaneNbr * (uint32_t)hnand.Config.PlaneSize;
+   return hnand.Config.PlaneNbr * hnand.Config.PlaneSize;
 }
 
 static void scan_upto(uint32_t end)
@@ -623,10 +630,11 @@ static void erase_range(uint32_t first, uint32_t end)
       }
       const uint32_t now = HAL_GetTick();
       if ((now - t_print) >= 2000U) {
+         const uint32_t done = blk - first + 1U;
          my_printf("\rblk %lu/%lu  (%lu pre-bad, %lu new-bad)  ",
-                   (unsigned long)(blk - first + 1U), (unsigned long)n,
-                   (unsigned long)pre, (unsigned long)new_bad);
-         print_mbs((blk - first + 1U) * BLOCK_BYTES, now - t0);
+                   (unsigned long)done, (unsigned long)n, (unsigned long)pre,
+                   (unsigned long)new_bad);
+         print_mbs(done * BLOCK_BYTES, now - t0);
          t_print = now;
          if (console_interrupted()) {
             my_printf("\r\ninterrupted\r\n");
@@ -743,6 +751,16 @@ static void check_boot_block(uint32_t blk)
                 (unsigned long)computed, (unsigned long)checksum);
 }
 
+/* Byte sum of a partition table up to its checksum field. */
+static uint32_t pt_sum(const struct nand_pt *pt)
+{
+   uint32_t sum     = 0;
+   const uint8_t *b = (const uint8_t *)pt;
+   for (uint32_t i = 0; i < (uint32_t)offsetof(struct nand_pt, checksum); i++)
+      sum += b[i];
+   return sum;
+}
+
 static void check_partition_table(void)
 {
    my_printf("partition table: block %u\r\n", NAND_BLOCK_PT);
@@ -759,10 +777,7 @@ static void check_partition_table(void)
       my_printf("  unknown version: %lu\r\n", (unsigned long)pt->version);
       return;
    }
-   uint32_t sum     = 0;
-   const uint8_t *b = (const uint8_t *)pt;
-   for (uint32_t i = 0; i < (uint32_t)offsetof(struct nand_pt, checksum); i++)
-      sum += b[i];
+   const uint32_t sum = pt_sum(pt);
    if (sum != pt->checksum) {
       my_printf("  checksum MISMATCH computed 0x%08lx stored 0x%08lx\r\n",
                 (unsigned long)sum, (unsigned long)pt->checksum);
@@ -905,7 +920,7 @@ void fmc_inject_pgm_fail(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
  * Programming a single non-erased pattern over a freshly-erased block is
  * a small, contained primitive that the bench can call from the
  * bootloader prompt (no Linux trip required) to wipe the primary PT or
- * DTB copies while leaving the mirror slots (blocks 202/203) untouched.
+ * DTB copies while leaving the mirror slots (blocks 44/45) untouched.
  * Returns 0 on success, -1 on any HAL error.
  *
  * Note: we deliberately *do not* mark the block bad in OOB. The
@@ -923,16 +938,10 @@ static int corrupt_block_pattern(uint32_t blk, uint8_t pattern)
 }
 
 /* `fmc_corrupt_pt` -- overwrite the primary partition-table block
- * (NAND_BLOCK_PT, fixed at 2) with a deterministic 0x55 fill so the
- * struct magic no longer matches `NAND_PT_MAGIC`. The mirror copy at
- * NAND_BLOCK_PT_MIRROR (block 202) is left untouched, so the next
- * `fmc_bload` must take the `pt: primary checksum mismatch` path
- * followed by `pt: using mirror`. Prints
- *   corrupt: pt block 2 wiped
- * on success so the bench plan can sync on it.
- *
- * Argument-less; intended to be issued from the bootloader prompt by
- * the section-26 redundancy mission. */
+ * (NAND_BLOCK_PT) with a 0x55 fill so its magic no longer matches
+ * `NAND_PT_MAGIC`; the mirror (NAND_BLOCK_PT_MIRROR) is left, so the next
+ * `fmc_bload` takes `pt: primary checksum mismatch` and then
+ * `pt: using mirror`. */
 void fmc_corrupt_pt(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
    (void)argc;
@@ -951,14 +960,10 @@ void fmc_corrupt_pt(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    my_printf("corrupt: pt block %lu wiped\r\n", (unsigned long)NAND_BLOCK_PT);
 }
 
-/* `fmc_corrupt_dtb` -- overwrite the primary DTB block (NAND_BLOCK_DTB,
- * fixed at 3) with a deterministic 0x55 fill so the FDT magic
- * (0xD00DFEED) no longer matches. The mirror copy at
- * NAND_BLOCK_DTB_MIRROR (block 203) is left untouched, so the next
- * `fmc_bload` must take the `dtb: bad magic` path followed by `dtb:
- * using mirror`. Prints
- *   corrupt: dtb block 3 wiped
- * on success so the bench plan can sync on it. */
+/* `fmc_corrupt_dtb` -- overwrite the primary DTB block (NAND_BLOCK_DTB)
+ * with a 0x55 fill so the FDT magic no longer matches; the mirror
+ * (NAND_BLOCK_DTB_MIRROR) is left, so the next `fmc_bload` takes
+ * `dtb: bad magic` and then `dtb: using mirror`. */
 void fmc_corrupt_dtb(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
    (void)argc;
@@ -1077,13 +1082,13 @@ static const struct nand_pt *image_pt(void)
       uint32_t start;
       uint32_t max;
    } want[] = {
-       {"bootloader", NAND_BLOCK_BOOT, NAND_BLOCK_SPLASH - NAND_BLOCK_BOOT},
-       {"ptable", NAND_BLOCK_PT, 1U},
-       {"dtb", NAND_BLOCK_DTB, 1U},
-       {"kernel", NAND_BLOCK_KERNEL, NAND_BLOCK_PT_MIRROR - NAND_BLOCK_KERNEL},
-       {"rootfs", NAND_BLOCK_ROOTFS, NAND_ROOTFS_BLOCKS},
-       {"cal", NAND_BLOCK_CAL, 0U},
-       {"nvdata", NAND_BLOCK_NVDATA, 0U},
+       {"bootloader", NAND_BLOCK_BOOT,   NAND_BLOCK_SPLASH - NAND_BLOCK_BOOT     },
+       {"ptable",     NAND_BLOCK_PT,     1U                                      },
+       {"dtb",        NAND_BLOCK_DTB,    1U                                      },
+       {"kernel",     NAND_BLOCK_KERNEL, NAND_BLOCK_PT_MIRROR - NAND_BLOCK_KERNEL},
+       {"rootfs",     NAND_BLOCK_ROOTFS, NAND_ROOTFS_BLOCKS                      },
+       {"cal",        NAND_BLOCK_CAL,    NAND_CAL_BLOCKS                         },
+       {"nvdata",     NAND_BLOCK_NVDATA, NAND_BLOCK_END - NAND_BLOCK_NVDATA      },
    };
    const struct nand_pt *const pt =
        (const struct nand_pt *)(FMC_DDR_BUF_ADDR +
@@ -1092,11 +1097,7 @@ static const struct nand_pt *image_pt(void)
       my_printf("image: no partition table\r\n");
       return NULL;
    }
-   uint32_t sum     = 0;
-   const uint8_t *b = (const uint8_t *)pt;
-   for (uint32_t i = 0; i < (uint32_t)offsetof(struct nand_pt, checksum); i++)
-      sum += b[i];
-   if (sum != pt->checksum) {
+   if (pt_sum(pt) != pt->checksum) {
       my_printf("image: partition table checksum mismatch\r\n");
       return NULL;
    }
@@ -1181,6 +1182,39 @@ static int img_has_data(const struct nand_pt *pt, uint32_t img)
    return 1;
 }
 
+/* Writes image block `img` from `src`, retiring blocks that fail to
+ * program.  Returns 0 once written, 1 when its fixed block is bad and it is
+ * skipped, -1 when the flush has to stop. */
+static int flush_image_block(uint32_t img, const uint8_t *src, uint32_t ppb,
+                             uint32_t *bad_new)
+{
+   for (;;) {
+      const uint32_t phys = nand_map(img, block_is_bad);
+      if (phys == NAND_NONE) {
+         const struct nand_extent *e = nand_extent_of(img);
+         if (e != NULL && e->kind == NAND_FIXED) {
+            my_printf("\rblock %lu is bad: not written\r\n",
+                      (unsigned long)img);
+            return 1;
+         }
+         fmc_flush_active = 0;
+         my_printf("\r\nfmc_flush: no good block left for image block "
+                   "%lu; stopped\r\n",
+                   (unsigned long)img);
+         return -1;
+      }
+      if (!nand_writable(phys)) {
+         fmc_flush_active = 0;
+         my_printf("\r\nfmc_flush: BUG: block %lu is kept; stopped\r\n",
+                   (unsigned long)phys);
+         return -1;
+      }
+      if (flush_one_block(phys, src, ppb) == 0)
+         return 0;
+      (*bad_new)++;
+   }
+}
+
 void fmc_flush(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
    (void)arg2;
@@ -1192,7 +1226,7 @@ void fmc_flush(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 
    /* A whole image goes by its partition table; `fmc_flush n` writes the
     * first n image blocks the same way, as for a bootloader alone. */
-   const uint32_t ppb = hnand.Config.BlockSize;
+   const uint32_t ppb       = hnand.Config.BlockSize;
    const struct nand_pt *pt = NULL;
    uint32_t n               = 0U;
    if (argc >= 1 && arg1 > 0) {
@@ -1226,34 +1260,14 @@ void fmc_flush(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    for (uint32_t img = 0; img < n; img++) {
       if (pt != NULL && !img_has_data(pt, img))
          continue;
-      for (;;) {
-         const uint32_t phys = nand_map(img, block_is_bad);
-         if (phys == NAND_NONE) {
-            const struct nand_extent *e = nand_extent_of(img);
-            if (e != NULL && e->kind == NAND_FIXED) {
-               my_printf("\rblock %lu is bad: not written\r\n",
-                         (unsigned long)img);
-               skipped++;
-               break;
-            }
-            fmc_flush_active = 0;
-            my_printf("\r\nfmc_flush: no good block left for image block "
-                      "%lu; stopped\r\n",
-                      (unsigned long)img);
-            return;
-         }
-         if (!nand_writable(phys)) {
-            fmc_flush_active = 0;
-            my_printf("\r\nfmc_flush: BUG: block %lu is kept; stopped\r\n",
-                      (unsigned long)phys);
-            return;
-         }
-         if (flush_one_block(phys, ddr + (img * BLOCK_BYTES), ppb) == 0) {
-            written++;
-            break;
-         }
-         bad_new++;
-      }
+      const int r =
+          flush_image_block(img, ddr + (img * BLOCK_BYTES), ppb, &bad_new);
+      if (r < 0)
+         return;
+      if (r == 0)
+         written++;
+      else
+         skipped++;
 
       const uint32_t now = HAL_GetTick();
       if ((now - t_print) >= 2000U) {
@@ -1360,6 +1374,65 @@ static int load_dtb(const struct nand_part *dtb_p, int have_initrd,
    return 0;
 }
 
+/* Moves a gzip initrd from the USB DDR buffer to DEF_INITRD_ADDR and
+ * returns 1, or returns 0 when there is none.  `*initrd_end` is set when
+ * the written size is known. */
+static int bload_initrd(uint32_t *initrd_end)
+{
+   const uint8_t *h = (const uint8_t *)FMC_DDR_BUF_ADDR;
+   if (h[0] != 0x1fU || h[1] != 0x8bU)
+      return 0;
+   const uint32_t written = fmc_usb_written_bytes();
+   const uint32_t max     = DEF_INITRD_END - DEF_INITRD_ADDR;
+   if (written > 0U && written <= max)
+      *initrd_end = DEF_INITRD_ADDR + written;
+   my_printf("bload: initrd at 0x%08lx -> 0x%08lx (%lu B)\r\n",
+             (unsigned long)FMC_DDR_BUF_ADDR, (unsigned long)DEF_INITRD_ADDR,
+             (unsigned long)(*initrd_end - DEF_INITRD_ADDR));
+   memcpy((void *)DEF_INITRD_ADDR, (const void *)FMC_DDR_BUF_ADDR,
+          *initrd_end - DEF_INITRD_ADDR);
+   return 1;
+}
+
+/* Read partition table: direct physical reads on the fixed PT block and
+ * its mirror slot. On any failure of the primary copy (read error, bad
+ * magic, bad version, checksum mismatch) the bootloader prints
+ * `pt: primary checksum mismatch` and falls through to the mirror copy; on
+ * mirror success it prints `pt: using mirror`.  NULL when neither is
+ * usable. */
+static const struct nand_pt *bload_pt(void)
+{
+   if (read_block(NAND_BLOCK_PT, buf_a) == HAL_OK) {
+      const struct nand_pt *cand = (const struct nand_pt *)buf_a;
+      if (cand->magic == NAND_PT_MAGIC && cand->version == NAND_PT_VERSION &&
+          pt_sum(cand) == cand->checksum)
+         return cand;
+   }
+
+   my_printf("pt: primary checksum mismatch\r\n");
+   if (read_block(NAND_BLOCK_PT_MIRROR, buf_a) != HAL_OK) {
+      my_printf("bload: PT mirror read error\r\n");
+      return NULL;
+   }
+   const struct nand_pt *cand = (const struct nand_pt *)buf_a;
+   if (cand->magic != NAND_PT_MAGIC) {
+      my_printf("bload: bad PT mirror magic 0x%08lx\r\n",
+                (unsigned long)cand->magic);
+      return NULL;
+   }
+   if (cand->version != NAND_PT_VERSION) {
+      my_printf("bload: bad PT mirror version %lu\r\n",
+                (unsigned long)cand->version);
+      return NULL;
+   }
+   if (pt_sum(cand) != cand->checksum) {
+      my_printf("bload: PT mirror checksum mismatch\r\n");
+      return NULL;
+   }
+   my_printf("pt: using mirror\r\n");
+   return cand;
+}
+
 void fmc_bload(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
    (void)argc;
@@ -1373,77 +1446,12 @@ void fmc_bload(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    }
 
    /* Relocate initrd from USB DDR buffer if present (gzip magic). */
-   int have_initrd     = 0;
-   uint32_t initrd_end = DEF_INITRD_END; /* updated below if size is known */
-   {
-      const uint8_t *h = (const uint8_t *)FMC_DDR_BUF_ADDR;
-      if (h[0] == 0x1fU && h[1] == 0x8bU) {
-         const uint32_t written = fmc_usb_written_bytes();
-         const uint32_t max     = DEF_INITRD_END - DEF_INITRD_ADDR;
-         if (written > 0U && written <= max)
-            initrd_end = DEF_INITRD_ADDR + written;
-         my_printf("bload: initrd at 0x%08lx -> 0x%08lx (%lu B)\r\n",
-                   (unsigned long)FMC_DDR_BUF_ADDR,
-                   (unsigned long)DEF_INITRD_ADDR,
-                   (unsigned long)(initrd_end - DEF_INITRD_ADDR));
-         memcpy((void *)DEF_INITRD_ADDR, (const void *)FMC_DDR_BUF_ADDR,
-                initrd_end - DEF_INITRD_ADDR);
-         have_initrd = 1;
-      }
-   }
+   uint32_t initrd_end   = DEF_INITRD_END; /* updated if size is known */
+   const int have_initrd = bload_initrd(&initrd_end);
 
-   /* Read partition table: direct physical reads on the fixed PT
-    * block and its mirror slot. On any failure of the primary copy (read
-    * error, bad magic, bad version, checksum mismatch) the bootloader
-    * prints `pt: primary checksum mismatch` and falls through to the
-    * mirror copy; on mirror success it prints `pt: using mirror`. */
-   const struct nand_pt *pt = NULL;
-   int pt_primary_ok        = 0;
-
-   if (read_block(NAND_BLOCK_PT, buf_a) == HAL_OK) {
-      const struct nand_pt *cand = (const struct nand_pt *)buf_a;
-      if (cand->magic == NAND_PT_MAGIC && cand->version == NAND_PT_VERSION) {
-         uint32_t sum      = 0;
-         const uint8_t *pb = (const uint8_t *)cand;
-         for (uint32_t i = 0; i < (uint32_t)offsetof(struct nand_pt, checksum);
-              i++)
-            sum += pb[i];
-         if (sum == cand->checksum) {
-            pt            = cand;
-            pt_primary_ok = 1;
-         }
-      }
-   }
-
-   if (!pt_primary_ok) {
-      my_printf("pt: primary checksum mismatch\r\n");
-      if (read_block(NAND_BLOCK_PT_MIRROR, buf_a) != HAL_OK) {
-         my_printf("bload: PT mirror read error\r\n");
-         return;
-      }
-      const struct nand_pt *cand = (const struct nand_pt *)buf_a;
-      if (cand->magic != NAND_PT_MAGIC) {
-         my_printf("bload: bad PT mirror magic 0x%08lx\r\n",
-                   (unsigned long)cand->magic);
-         return;
-      }
-      if (cand->version != NAND_PT_VERSION) {
-         my_printf("bload: bad PT mirror version %lu\r\n",
-                   (unsigned long)cand->version);
-         return;
-      }
-      uint32_t sum      = 0;
-      const uint8_t *pb = (const uint8_t *)cand;
-      for (uint32_t i = 0; i < (uint32_t)offsetof(struct nand_pt, checksum);
-           i++)
-         sum += pb[i];
-      if (sum != cand->checksum) {
-         my_printf("bload: PT mirror checksum mismatch\r\n");
-         return;
-      }
-      pt = cand;
-      my_printf("pt: using mirror\r\n");
-   }
+   const struct nand_pt *pt = bload_pt();
+   if (pt == NULL)
+      return;
 
    /* Find kernel and dtb partitions. */
    const struct nand_part *kern_p = NULL;
@@ -1473,15 +1481,15 @@ void fmc_bload(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    /* Kernel hash contract: when BLOAD_KERNEL_HASH_CHECK is 1 the digest
     * over the block-padded kernel image at DEF_LINUX_ADDR must match
     * pt->kernel_sha256, otherwise emit `kernel: hash mismatch` and
-    * `bload: refused` and skip marking the kernel loaded. The gate is 0
-    * by default so the preprocessor drops the compute+compare path. */
+    * `bload: refused` and skip marking the kernel loaded. */
 #if BLOAD_KERNEL_HASH_CHECK
    {
       uint8_t digest[32];
       const uint32_t hash_len = kern_p->num_blocks * BLOCK_BYTES;
       if (bload_sha256_hw((const uint8_t *)DEF_LINUX_ADDR, hash_len, digest) !=
           0) {
-         my_printf("kernel: HASH block did not answer, hashing in software\r\n");
+         my_printf(
+             "kernel: HASH block did not answer, hashing in software\r\n");
          bload_kernel_sha256_compute((const uint8_t *)DEF_LINUX_ADDR, hash_len,
                                      digest);
       }

@@ -25,7 +25,6 @@
 #include "stm32mp13xx_hal_rcc.h"
 #include "stm32mp13xx_hal_rcc_ex.h"
 #include "stm32mp13xx_ll_usb.h"
-#include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -379,7 +378,7 @@ static void data_in_next_block(void)
    if (blocks > MSC_BURST_BLOCKS)
       blocks = MSC_BURST_BLOCKS;
    uint32_t len = blocks * MSC_BLOCK_SIZE;
-   uint8_t *buf = (uint8_t *)(FMC_DDR_BUF_ADDR + data_lba * MSC_BLOCK_SIZE);
+   uint8_t *buf = (uint8_t *)(FMC_DDR_BUF_ADDR + (data_lba * MSC_BLOCK_SIZE));
    data_lba += blocks;
    data_blocks -= blocks;
    csw.residue = (csw.residue >= len) ? csw.residue - len : 0U;
@@ -402,7 +401,7 @@ static void data_out_next_block(void)
    if (blocks > MSC_BURST_BLOCKS)
       blocks = MSC_BURST_BLOCKS;
    data_len = blocks * MSC_BLOCK_SIZE;
-   data_ptr = (uint8_t *)(FMC_DDR_BUF_ADDR + data_lba * MSC_BLOCK_SIZE);
+   data_ptr = (uint8_t *)(FMC_DDR_BUF_ADDR + (data_lba * MSC_BLOCK_SIZE));
    L1C_CleanInvalidateDCacheAll();
    (void)HAL_PCD_EP_Receive(&pcd, MSC_OUT_EP, data_ptr, data_len);
 #endif

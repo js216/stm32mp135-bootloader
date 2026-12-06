@@ -12,8 +12,12 @@
 
 /* The compiler turns a copying or filling loop into a call to memcpy or
  * memset, which here would be the function calling itself. */
+#ifdef __clang__
+#define NO_LIBCALLS __attribute__((no_builtin))
+#else
 #define NO_LIBCALLS                                                            \
    __attribute__((optimize("no-tree-loop-distribute-patterns")))
+#endif
 
 NO_LIBCALLS void *memcpy(void *restrict dst, const void *restrict src, size_t n)
 {
@@ -27,8 +31,8 @@ NO_LIBCALLS void *memcpy(void *restrict dst, const void *restrict src, size_t n)
          *d++ = *s++;
          n--;
       }
-      uint32_t *dw       = (uint32_t *)(void *)d;
-      const uint32_t *sw = (const uint32_t *)(const void *)s;
+      uint32_t *dw       = (uint32_t *)(uintptr_t)d;
+      const uint32_t *sw = (const uint32_t *)(uintptr_t)s;
       for (; n >= 4U; n -= 4U)
          *dw++ = *sw++;
       d = (uint8_t *)dw;
@@ -49,7 +53,7 @@ NO_LIBCALLS void *memset(void *dst, int c, size_t n)
       *d++ = b;
       n--;
    }
-   uint32_t *dw = (uint32_t *)(void *)d;
+   uint32_t *dw = (uint32_t *)(uintptr_t)d;
    for (; n >= 4U; n -= 4U)
       *dw++ = w;
    d = (uint8_t *)dw;

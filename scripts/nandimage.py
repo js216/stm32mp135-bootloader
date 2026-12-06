@@ -44,6 +44,13 @@ BLOCK_ROOTFS     = BLOCK_KERNEL + KERNEL_MAX_BLOCKS  # 46
 # steps (which target the ptable / dtb MTD partitions).
 BLOCK_PT_MIRROR  = BLOCK_ROOTFS - 2  # 44
 BLOCK_DTB_MIRROR = BLOCK_ROOTFS - 1  # 45
+# Calibration and settings follow the rootfs; the image carries none of
+# their data, only where they are (must match nand_pt.h).
+ROOTFS_BLOCKS    = 96
+BLOCK_CAL        = BLOCK_ROOTFS + ROOTFS_BLOCKS  # 142
+CAL_BLOCKS       = 16
+BLOCK_NVDATA     = BLOCK_CAL + CAL_BLOCKS        # 158
+BLOCK_END        = 256
 
 # struct nand_part_t:  char name[16], uint32 start_block, uint32 num_blocks
 PART_FMT  = '<16sII'
@@ -108,11 +115,9 @@ def make_partition_table(total_blocks, parts, kernel_payload=None):
 
     body = header + parts_data
 
-    # Optional gated SHA-256 of the block-padded kernel payload, mirrors
-    # the gated `uint8_t kernel_sha256[32]` field in nand_pt_t. At
-    # macro=0 (default) this branch is dead and the PT block stays at
-    # its iter-43 212-byte layout. At macro=1 the digest is packed
-    # between `parts` and the trailing checksum.
+    # The SHA-256 of the block-padded kernel payload, the table's
+    # `kernel_sha256[32]`, packed between `parts` and the checksum while
+    # BLOAD_KERNEL_HASH_CHECK is 1 (it is); at 0 the table is 212 bytes.
     if (_read_macro_value(_NAND_PT_H, 'BLOAD_KERNEL_HASH_CHECK') or 0) != 0:
         if kernel_payload is not None:
             padded = kernel_payload + b'\xff' * ((-len(kernel_payload)) % BLOCK)
@@ -200,8 +205,12 @@ def main():
         rootfs_blks  = 0
         if args.rootfs:
             rootfs_data = Path(args.rootfs).read_bytes()
-            write_block(img, BLOCK_ROOTFS, rootfs_data)
             rootfs_blks = nblocks(len(rootfs_data))
+            if rootfs_blks > ROOTFS_BLOCKS:
+                print(f'ERROR: rootfs is {rootfs_blks} blocks, '
+                      f'ROOTFS_BLOCKS={ROOTFS_BLOCKS}', file=sys.stderr)
+                sys.exit(1)
+            write_block(img, BLOCK_ROOTFS, rootfs_data)
             parts.append(('rootfs', BLOCK_ROOTFS, rootfs_blks))
             placements.append((Path(args.rootfs).name, BLOCK_ROOTFS, len(rootfs_data)))
             total_blocks = BLOCK_ROOTFS + rootfs_blks
@@ -210,6 +219,8 @@ def main():
         # known). Also written at BLOCK_PT_MIRROR for the redundant-copy
         # boot path.
         parts.append(('ptable', BLOCK_PT, 1))
+        parts.append(('cal', BLOCK_CAL, CAL_BLOCKS))
+        parts.append(('nvdata', BLOCK_NVDATA, BLOCK_END - BLOCK_NVDATA))
         pt_bytes = make_partition_table(total_blocks, parts,
                                         kernel_payload=kernel_data)
         write_block(img, BLOCK_PT, pt_bytes)

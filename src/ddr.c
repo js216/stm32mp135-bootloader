@@ -27,6 +27,7 @@
 #include "stm32mp13xx_hal_def.h"
 #include "stm32mp13xx_hal_rcc.h"
 #include <inttypes.h>
+#include <stdbool.h>
 #include <stdint.h>
 
 void ddr_init(void)

@@ -125,14 +125,18 @@ instead of the SD card for storage. The NAND is partitioned as follows:
 | Block(s) | Label      | Size   | Description                              |
 |----------|------------|--------|------------------------------------------|
 | 0-1      | bootloader | 512 KB | Primary and redundant copies             |
-| 2        | ptable     | 256 KB | Partition table (`nand_pt_t` struct)     |
-| 3        | dtb        | 256 KB | Device tree blob                         |
-| 4-67     | kernel     | 16 MB  | Kernel image (64 blocks reserved)        |
-| 68+      | rootfs     | ~495 MB| UBI/UBIFS root filesystem                |
+| 2-3      | splash     | 512 KB | Boot logo and status-bar font            |
+| 4        | ptable     | 256 KB | Partition table (`struct nand_pt`)       |
+| 5        | dtb        | 256 KB | Device tree blob                         |
+| 6-43     | kernel     | 9.5 MB | Kernel image, skipping bad blocks        |
+| 44, 45   | mirrors    | 512 KB | Partition table and DTB copies           |
+| 46-141   | rootfs     | 24 MB  | UBI/UBIFS root filesystem                |
+| 142-157  | cal        | 4 MB   | Calibration; never written here          |
+| 158-255  | nvdata     | 24.5 MB| Settings; never written here             |
 
-This layout is fixed: rootfs always starts at block 68 regardless of actual
-kernel size, so MTD partition definitions in the DTB never need updating when
-the kernel changes.
+`nand_pt.h` holds this layout. It is fixed: the rootfs always starts at
+block 46 whatever the kernel's size, so the MTD partitions in the DTB never
+change with the kernel. Nothing at or above block 256 (64 MiB) is used.
 
 **Building a NAND image** -- use `scripts/nandimage.py`:
 
@@ -142,7 +146,7 @@ the kernel changes.
         --kernel linux/arch/arm/boot/zImage \
         --rootfs buildroot/output/images/rootfs.ubi
 
-The script prints a layout table and embeds a partition table (block 2) that
+The script prints a layout table and embeds a partition table (block 4) that
 `fmc_flush` reads to know how many blocks to write.
 
 **Flashing** -- copy `nand.img` to the USB MSC flash drive exposed by the
@@ -176,7 +180,7 @@ In Buildroot:
     BR2_TARGET_ROOTFS_UBIFS_LEBSIZE=0x3e000
     BR2_TARGET_ROOTFS_UBIFS_MINIOSIZE=0x1000
     BR2_TARGET_ROOTFS_UBI_SUBSIZE=4096
-    BR2_TARGET_ROOTFS_UBI_MAXLEBCNT=1978
+    BR2_TARGET_ROOTFS_UBIFS_MAXLEBCNT=180
 
 ### Configuration Flags
 

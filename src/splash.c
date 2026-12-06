@@ -40,7 +40,7 @@ struct splash_hdr {
    uint32_t bg_rgb;
    uint32_t fg_rgb;
    uint32_t total_len;
-   uint32_t reserved;
+   /* and a word mksplash.py leaves zero, unread */
 };
 
 struct splash_glyph {
@@ -49,9 +49,16 @@ struct splash_glyph {
    int16_t bx;
    int16_t by;
    uint16_t adv16; /* sixteenths of a pixel, so the spacing is the panel's */
-   uint16_t pad;
-   uint32_t off;
+   uint32_t off;   /* after the two bytes mksplash.py pads to it with */
 };
+
+/* The layouts mksplash.py writes: HDR_FMT and GLYPH_FMT. */
+typedef char
+    splash_hdr_layout[(offsetof(struct splash_hdr, total_len) == 56U) ? 1 : -1];
+typedef char splash_glyph_layout[((offsetof(struct splash_glyph, off) == 12U) &&
+                                  (sizeof(struct splash_glyph) == 16U))
+                                     ? 1
+                                     : -1];
 
 #define SPLASH_VERSION 2U
 
@@ -102,9 +109,11 @@ static void fill(uint32_t y0, uint32_t y1, uint32_t rgb)
 
 void splash_init(void)
 {
-   const struct splash_hdr *const h = (const struct splash_hdr *)SPLASH_BLOB_ADDR;
+   const struct splash_hdr *const h =
+       (const struct splash_hdr *)SPLASH_BLOB_ADDR;
 
-   if (fmc_read_pages(NAND_BLOCK_SPLASH, 0U, 1U, (uint8_t *)SPLASH_BLOB_ADDR) != 0) {
+   if (fmc_read_pages(NAND_BLOCK_SPLASH, 0U, 1U, (uint8_t *)SPLASH_BLOB_ADDR) !=
+       0) {
       my_printf("splash: NAND block %u unreadable\r\n", NAND_BLOCK_SPLASH);
       return;
    }
@@ -121,7 +130,7 @@ void splash_init(void)
    }
 
    const uint32_t pages =
-      (h->total_len + (FMC_PAGE_SIZE_BYTES - 1U)) / FMC_PAGE_SIZE_BYTES;
+       (h->total_len + (FMC_PAGE_SIZE_BYTES - 1U)) / FMC_PAGE_SIZE_BYTES;
 
    if (pages > 1U) {
       uint8_t *const rest = (uint8_t *)SPLASH_BLOB_ADDR + FMC_PAGE_SIZE_BYTES;
@@ -130,6 +139,14 @@ void splash_init(void)
          my_printf("splash: short read\r\n");
          return;
       }
+   }
+
+   if ((h->font_ascent > h->font_height) ||
+       (TEXT_TOP + h->font_height > LCD_HEIGHT)) {
+      my_printf("splash: font of ascent %lu and line %lu does not fit the "
+                "status bar\r\n",
+                (unsigned long)h->font_ascent, (unsigned long)h->font_height);
+      return;
    }
 
    if ((h->logo_w > LCD_WIDTH) || (h->logo_h > LOGO_AREA_H)) {
@@ -148,7 +165,7 @@ void splash_init(void)
 
    for (uint32_t y = 0U; y < h->logo_h; y++) {
       volatile uint16_t *const dst = &fb()[((y + y0) * LCD_WIDTH) + x0];
-      const uint16_t *const src    = (const uint16_t *)&logo[y * h->logo_w * 2U];
+      const uint16_t *const src = (const uint16_t *)&logo[y * h->logo_w * 2U];
 
       for (uint32_t i = 0U; i < h->logo_w; i++)
          dst[i] = src[i];
@@ -164,7 +181,8 @@ static const struct splash_glyph *glyph(const struct splash_hdr *h, char c)
    if (i >= h->font_count)
       return NULL;
 
-   return &((const struct splash_glyph *)((const uint8_t *)h + h->glyph_off))[i];
+   return &(
+       (const struct splash_glyph *)((const uint8_t *)h + h->glyph_off))[i];
 }
 
 static uint16_t blend(uint32_t fg, uint32_t bg, uint32_t a)
@@ -200,7 +218,7 @@ void splash_status(const char *s)
       return;
 
    const uint8_t *const cov = (const uint8_t *)hdr + hdr->alpha_off;
-   uint32_t pen              = TEXT_X << 4U;
+   uint32_t pen             = TEXT_X << 4U;
 
    for (unsigned i = 0U; s[i] != '\0'; i++) {
       const struct splash_glyph *const g = glyph(hdr, s[i]);
