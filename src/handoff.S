@@ -97,3 +97,6 @@ handoff_jump:
 
    // Call the Secure Monitor handler
    smc #0
+
+// No executable stack: the linker otherwise assumes one for this file.
+.section .note.GNU-stack,"",%progbits

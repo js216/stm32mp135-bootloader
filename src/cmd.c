@@ -29,7 +29,6 @@
 #include <inttypes.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdlib.h>
 #include <string.h>
 
 #if !NAND_FLASH
@@ -634,6 +633,52 @@ static inline int my_isspace(int c)
           c == '\v';
 }
 
+/* An unsigned integer as strtoul reads one with base 0 (0x hex, a leading 0
+ * octal, else decimal), saturating at UINT32_MAX; *end is where it stopped,
+ * s itself if there were no digits.  The C library's own reports overflow
+ * through errno, which musl reaches through the thread pointer, and there is
+ * none here. */
+static uint32_t parse_uint(char *s, char **end)
+{
+   char *p       = s;
+   uint32_t base = 10U;
+
+   if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) {
+      base = 16U;
+      p += 2;
+   } else if (p[0] == '0') {
+      base = 8U;
+   }
+
+   const char *const first = p;
+   uint32_t v        = 0U;
+   int over          = 0;
+
+   for (;; p++) {
+      uint32_t d;
+      if (*p >= '0' && *p <= '9')
+         d = (uint32_t)(*p - '0');
+      else if (*p >= 'a' && *p <= 'f')
+         d = (uint32_t)(*p - 'a') + 10U;
+      else if (*p >= 'A' && *p <= 'F')
+         d = (uint32_t)(*p - 'A') + 10U;
+      else
+         break;
+      if (d >= base)
+         break;
+      if (v > (UINT32_MAX - d) / base)
+         over = 1;
+      else
+         v = (v * base) + d;
+   }
+
+   /* "0x" with no hex digit after it is the number 0 and then an 'x'. */
+   if (p == first)
+      p = (base == 16U) ? (s + 1) : s;
+   *end = p;
+   return over ? UINT32_MAX : v;
+}
+
 static int parse_args_uint32(uint32_t *arg1, uint32_t *arg2, uint32_t *arg3)
 {
    uint32_t *args[3] = {arg1, arg2, arg3};
@@ -654,7 +699,7 @@ static int parse_args_uint32(uint32_t *arg1, uint32_t *arg2, uint32_t *arg3)
       /* Accept a "name=" prefix and parse only the integer that follows,
        * so callers can write e.g. "fmc_test_write blk=1500".  The prefix
        * must be a non-empty run of [A-Za-z_] followed by '='; otherwise
-       * we treat the token as a bare integer and let strtoul handle it
+       * we treat the token as a bare integer and let parse_uint handle it
        * (preserving compatibility with existing numeric-only callers). */
       char *q = p;
       while ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z') || *q == '_')
@@ -662,7 +707,7 @@ static int parse_args_uint32(uint32_t *arg1, uint32_t *arg2, uint32_t *arg3)
       if (q != p && *q == '=')
          p = q + 1;
 
-      *args[i] = strtoul(p, &end, 0);
+      *args[i] = parse_uint(p, &end);
       if (end == p)
          break;
 

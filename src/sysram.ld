@@ -106,7 +106,7 @@ SECTIONS
     . = ALIGN(4);
     } >RAM
 
-    /* .init_array is used by libc_nano */
+    /* .init_array is run by __libc_init_array in libc/init.c */
 
     .preinit_array     :
     {

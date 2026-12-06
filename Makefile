@@ -1,13 +1,18 @@
 # SPDX-License-Identifier: BSD-3-Clause
 # Copyright (c) 2026 Jakob Kastelic
-DIRS := src drivers utils
-HDR := $(wildcard $(addsuffix /*.h,$(DIRS)))
-SRC := $(wildcard $(addsuffix /*.c,$(DIRS)))
-OBJ := $(patsubst %.c,build/%.o,$(SRC))
+DIRS := src drivers utils libc
+HDR := $(wildcard $(addsuffix /*.h,$(DIRS))) $(wildcard libc/sys/*.h)
+SRC := $(filter-out drivers/syscalls.c,$(wildcard $(addsuffix /*.c,$(DIRS))))
+OBJ := $(patsubst %.c,build/%.o,$(SRC)) \
+	$(patsubst %.S,build/%.o,$(wildcard libc/*.S))
+
+CROSS   ?= arm-buildroot-linux-musleabihf-
+GCC_INC := $(shell $(CROSS)gcc -print-file-name=include)
+U32_FMT := $(if $(shell $(CROSS)gcc -dM -E -x c /dev/null | grep '__UINT32_TYPE__ long'),-DUINT32_IS_LONG)
 
 CFLAGS = \
+	 -nostdinc -isystem $(GCC_INC) -Ilibc \
 	 -Idrivers -Isrc -Iutils \
-	 -D__int64_t_defined=1 \
 	 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Wundef \
 	 -Wmissing-prototypes -Wpointer-arith -Wfloat-equal \
 	 -g3 -Os -MMD -MP \
@@ -15,14 +20,15 @@ CFLAGS = \
 	 -mfpu=neon-vfpv4 -mfloat-abi=hard -mlittle-endian \
 	 -fdata-sections -ffunction-sections \
 	 -ffreestanding -fno-common -nostartfiles \
+	 -fno-stack-protector -fno-pie \
+	 $(U32_FMT) \
 
 LFLAGS = \
 	 -Wl,--gc-sections \
 	 -Wl,-Map,build/main.map,--cref \
 	 -mcpu=cortex-a7 -march=armv7ve -mfpu=neon-vfpv4 \
 	 -mlittle-endian -mfloat-abi=hard \
-	 -specs=nano.specs -specs=nosys.specs \
-	 -nostartfiles \
+	 -nostdlib -static -no-pie \
 	 -ffreestanding \
 	 -Wl,--print-memory-usage \
 
@@ -32,21 +38,22 @@ build/sdcard.img: build/main.stm32 build/blink.bin
 	python3 scripts/sdimage.py $@ $< --partition build/blink.bin
 
 build/main.elf: $(OBJ) build/src/handoff.o
-	arm-none-eabi-gcc $(LFLAGS) -T src/sysram.ld -o $@ $^
+	$(CROSS)gcc $(LFLAGS) -T src/sysram.ld -o $@ $^ -lgcc
 
-build/blink.elf: build/utils/printf.o build/test/startup.o build/test/blink.o
-	arm-none-eabi-gcc $(LFLAGS) -T test/blink.ld -o $@ $^
+build/blink.elf: build/utils/printf.o build/test/startup.o build/test/blink.o \
+		build/libc/string.o
+	$(CROSS)gcc $(LFLAGS) -T test/blink.ld -o $@ $^ -lgcc
 
 build/%.o: %.c
 	mkdir -p $(dir $@)
-	arm-none-eabi-gcc -c $(CPPFLAGS) $(CFLAGS) $(CFLAGS_EXTRA) $< -o $@
+	$(CROSS)gcc -c $(CPPFLAGS) $(CFLAGS) $(CFLAGS_EXTRA) $< -o $@
 
 build/%.o: %.S
 	mkdir -p $(dir $@)
-	arm-none-eabi-gcc -c $(CPPFLAGS) $(CFLAGS) $(CFLAGS_EXTRA) $< -o $@
+	$(CROSS)gcc -c $(CPPFLAGS) $(CFLAGS) $(CFLAGS_EXTRA) $< -o $@
 
 %.bin: %.elf
-	arm-none-eabi-objcopy -O binary $< $@
+	$(CROSS)objcopy -O binary $< $@
 
 %.stm32: %.bin
 	python3 scripts/stm32_header.py -e $*.elf -b $< -o $@ -t .RESET
@@ -69,14 +76,13 @@ tidy:
 	mkdir -p build
 	bear --output build/compile_commands.json -- make \
 		 -j$(shell nproc) $(TARGET)
-	run-clang-tidy -j$(shell nproc) -p build $(wildcard src/*.c) \
-		-extra-arg=-I/usr/lib/arm-none-eabi/include
+	run-clang-tidy -j$(shell nproc) -p build $(wildcard src/*.c libc/*.c)
 
 cppcheck:
 	cppcheck --enable=all --inconclusive --std=c99 --force --quiet \
-	--error-exitcode=1 --check-level=exhaustive \
+	--error-exitcode=1 --check-level=exhaustive -Ilibc \
 	--suppress=missingInclude --suppress=missingIncludeSystem \
-	'--suppress=*:drivers/*' '--suppress=*:utils/printf.c' src utils drivers
+	'--suppress=*:drivers/*' '--suppress=*:utils/printf.c' src utils drivers libc
 
 inclusions: $(INC_SRCS) scripts/inclusions.py
 	python3 scripts/inclusions.py $(wildcard src/*.[ch]) > build/incl.dot; \
