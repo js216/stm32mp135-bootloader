@@ -64,13 +64,11 @@ sm_smc_entry:
    mov r1, #0
    ldr r2, =DEF_DTB_ADDR
 
-   // Will switch to SVC mode with IRQ and FIQ disabled
-   mov r4, #(CPSR_MODE_SVC | CPSR_I | CPSR_F)
-
-   // Return from the secure monitor call
-   push  {r4} // CPSR after return
-   push  {r3} // PC after return
-   rfefd sp
+   // Return to the entry address in SVC mode with IRQ and FIQ disabled,
+   // through the banked SPSR and LR: the monitor has no stack
+   msr spsr_cxsf, #(CPSR_MODE_SVC | CPSR_I | CPSR_F)
+   mov lr, r3
+   movs pc, lr
 
 
 .global handoff_jump
