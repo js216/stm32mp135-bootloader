@@ -10,9 +10,11 @@
 #include "defaults.h"
 
 #define CPSR_MODE_SVC	0x13U
+#define CPSR_MODE_MON	0x16U
 #define CPSR_I		(1U << 7)
 #define CPSR_F		(1U << 6)
 #define SCR_NS		(1U << 0)
+#define SCR_SCD		(1U << 7)
 #define ACTLR_SMP	(1U << 6)
 #define SCTLR_M		(1U << 0)
 #define SCTLR_C		(1U << 2)
@@ -23,18 +25,6 @@
 
 .syntax unified
 .text
-
-.align 5
-sm_vect_table:
-   b .            // Reset
-   b .            // Undefined instruction
-   b sm_smc_entry // Secure monitor call
-   b .            // Prefetch abort
-   b .            // Data abort
-   b .            // Reserved
-   b .            // IRQ
-   b .            // FIQ
-
 
 .align 5
 ns_debug_vectors:
@@ -48,12 +38,32 @@ ns_debug_vectors:
     b .  // FIQ
 
 
+.global handoff_jump
+.type handoff_jump, %function
 .align 2
-sm_smc_entry:
-   // Update SCR
-   mrc p15, 0, r0, c1, c1, 0 // read SCR
-   orr r0, r0, #SCR_NS
+handoff_jump:
+   // Store app entry address for later jump
+   mov     r3, r0
+
+   // Grant Non-Secure Access to VFP/NEON (CP10/CP11)
+   mrc p15, 0, r0, c1, c1, 2 // read NSACR
+   orr r0, r0, #(3 << 10)    // Set bits 10 and 11
+   mcr p15, 0, r0, c1, c1, 2 // write NSACR
+
+   // Program CNTFRQ_EL0 to match STGEN
+   ldr r0, =24000000          // STGEN frequency in Hz
+   mcr p15, 0, r0, c14, c0, 0 // write CNTFRQ_EL0
+   dsb                        // ensure write completes
+   isb                        // synchronize subsequent instructions
+
+   // Enter Monitor mode directly, which a Secure PL1 mode may do
+   cps #CPSR_MODE_MON
+
+   // Non-secure from the return on, every exception taken in Non-secure
+   // state, and SMC and HVC undefined there, so no monitor is left behind
+   ldr r0, =(SCR_NS | SCR_SCD)
    mcr p15, 0, r0, c1, c1, 0 // write SCR
+   isb
 
    // Setup Non-Secure Vector Base
    ldr r0, =ns_debug_vectors
@@ -69,32 +79,6 @@ sm_smc_entry:
    msr spsr_cxsf, #(CPSR_MODE_SVC | CPSR_I | CPSR_F)
    mov lr, r3
    movs pc, lr
-
-
-.global handoff_jump
-.type handoff_jump, %function
-.align 2
-handoff_jump:
-   // Store app entry address for later jump
-   mov     r3, r0
-
-   // Set monitor vector table
-   ldr r0, =sm_vect_table
-   mcr p15, 0, r0, c12, c0, 1 // MVBAR
-
-   // Grant Non-Secure Access to VFP/NEON (CP10/CP11)
-   mrc p15, 0, r0, c1, c1, 2 // read NSACR
-   orr r0, r0, #(3 << 10)    // Set bits 10 and 11
-   mcr p15, 0, r0, c1, c1, 2 // write NSACR
-
-   // Program CNTFRQ_EL0 to match STGEN
-   ldr r0, =24000000          // STGEN frequency in Hz
-   mcr p15, 0, r0, c14, c0, 0 // write CNTFRQ_EL0
-   dsb                        // ensure write completes
-   isb                        // synchronize subsequent instructions
-
-   // Call the Secure Monitor handler
-   smc #0
 
 // No executable stack: the linker otherwise assumes one for this file.
 .section .note.GNU-stack,"",%progbits
