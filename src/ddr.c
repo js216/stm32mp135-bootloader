@@ -45,8 +45,14 @@ void ddr_init(void)
    // enable BACKUP SRAM for security
    __HAL_RCC_BKPSRAM_CLK_ENABLE();
 
-   // unlock debugger
-   BSEC->BSEC_DENABLE = 0x47f;
+   // the BSEC clock enable resets to 0; the boot ROM may not leave it on
+   __HAL_RCC_BSEC_CLK_ENABLE();
+
+   // open every debug path; bit 0 is reserved and stays 0
+   BSEC->BSEC_DENABLE = BSEC_DENABLE_DBGEN | BSEC_DENABLE_NIDEN |
+                        BSEC_DENABLE_DEVICEEN | BSEC_DENABLE_HDPEN |
+                        BSEC_DENABLE_SPIDEN | BSEC_DENABLE_SPNIDEN |
+                        BSEC_DENABLE_DBGSWENABLE;
 
    // enable clock debug CK_DBG
    RCC->DBGCFGR |= RCC_DBGCFGR_DBGCKEN;
