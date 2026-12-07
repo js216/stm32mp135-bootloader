@@ -205,6 +205,12 @@ void sysclk_init(void)
    /* Mark all RCC registers as non-secure */
    RCC->SECCFGR = 0x00000000;
 
+   /* Only a backup domain reset clears the RTC and TAMP secure
+    * configuration, so an earlier boot may have left it set */
+   __HAL_RCC_RTCAPB_CLK_ENABLE();
+   RTC->SECCFGR  = 0x00000000;
+   TAMP->SECCFGR = 0x00000000;
+
    /* Select PLLx as MPU, AXI and MCU clock sources */
    clk_route(RCC_MPUSOURCE_PLL1, RCC_AXISSOURCE_PLL2, RCC_MLAHBSSOURCE_PLL3);
 
