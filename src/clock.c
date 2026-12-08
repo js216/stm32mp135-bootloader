@@ -305,17 +305,33 @@ void perclk_init(void)
       ERROR("USART2");
    }
 
+   /* These kernel clocks leave HSI while it still runs: sysclk_switch_hse()
+    * stops HSI later, and a glitch-free mux left on a stopped source can
+    * never move again (erratum 2.2.2). */
+   pclk.PeriphClockSelection = RCC_PERIPHCLK_USART1;
+   pclk.Usart1ClockSelection = RCC_USART1CLKSOURCE_PCLK6;
+   if (HAL_RCCEx_PeriphCLKConfig(&pclk) != HAL_OK) {
+      ERROR("USART1");
+   }
+
+   pclk.PeriphClockSelection = RCC_PERIPHCLK_UART35;
+   pclk.Uart35ClockSelection = RCC_UART35CLKSOURCE_PCLK1;
+   if (HAL_RCCEx_PeriphCLKConfig(&pclk) != HAL_OK) {
+      ERROR("UART35");
+   }
+
+   pclk.PeriphClockSelection = RCC_PERIPHCLK_USART6;
+   pclk.Usart6ClockSelection = RCC_USART6CLKSOURCE_PCLK2;
+   if (HAL_RCCEx_PeriphCLKConfig(&pclk) != HAL_OK) {
+      ERROR("USART6");
+   }
+
    pclk.PeriphClockSelection = RCC_PERIPHCLK_UART4;
    pclk.Uart4ClockSelection  = RCC_UART4CLKSOURCE_PCLK1;
    if (HAL_RCCEx_PeriphCLKConfig(&pclk) != HAL_OK) {
       ERROR("UART4");
    }
 
-   /* UART7/8 come out of the boot ROM pointed at hsi_ker_ck, and the kernel
-    * clock muxes are glitch-free, so they only hand over while both the old
-    * and the new source run (erratum 2.2.2).  Move them while HSI is still
-    * alive; sysclk_switch_hse() stops HSI later, and a mux left on it can
-    * neither deliver a clock nor be moved. */
    pclk.PeriphClockSelection = RCC_PERIPHCLK_UART78;
    pclk.Uart78ClockSelection = RCC_UART78CLKSOURCE_PCLK1;
    if (HAL_RCCEx_PeriphCLKConfig(&pclk) != HAL_OK) {
