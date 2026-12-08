@@ -20,6 +20,7 @@ void pmic_init(void);
 void etzpc_init(void);
 void gpio_init(void);
 void uart4_init(void);
+int uart4_rx_held_low(uint32_t ms);
 void gic_init(void);
 void mmu_init(void);
 void usb_init(void);

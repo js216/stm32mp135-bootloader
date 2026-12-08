@@ -275,7 +275,7 @@
 
 #else
 
-#define AUTOBOOT_SECONDS   3 // <0 stay at prompt, 0 boot at once, >0 seconds
+#define AUTOBOOT_SECONDS   0 // <0 stay at prompt, 0 boot at once, >0 seconds
 #define REG_PRINTOUT       0
 #define ETHERNET           0
 #define LCD_DISPLAY        1

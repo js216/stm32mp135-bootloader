@@ -23,6 +23,7 @@
 #include "fmc.h"
 #endif
 #include "printf.h"
+#include "setup.h"
 #include "splash.h"
 #include "stm32mp135fxx_ca7.h"
 #include "stm32mp13xx_hal.h"
@@ -525,6 +526,13 @@ static void line_erase(void)
 void cmd_autoboot(void)
 {
 #if (AUTOBOOT_SECONDS >= 0)
+   if (uart4_rx_held_low(20U)) {
+      static const char stopped[] = "Boot stopped: console RX held low";
+      my_printf("\r\n%s\r\n", stopped);
+      splash_status(stopped);
+      cmd_prompt();
+      return;
+   }
 #if (AUTOBOOT_SECONDS > 0)
    static char waiting[64] =
        "Press any key or touch the panel to stop autoload ";

@@ -37,6 +37,7 @@
 
 /* Sectors per page = PAGE/SECTOR = 4096/512 = 8; BCH-8 needs 5 words each. */
 #define ECC_BUF_WORDS ((FMC_PAGE_SIZE_BYTES / FMC_SECTOR_SIZE) * 5U)
+#define BCH_STRENGTH  8U /* bit errors BCH-8 corrects in a sector */
 
 #define BLOCK_BYTES (FMC_BLOCK_SIZE_PAGES * FMC_PAGE_SIZE_BYTES)
 #define BUF_A_ADDR  (FMC_SCRATCH_ADDR)
@@ -351,6 +352,50 @@ static inline NAND_AddressTypeDef page_addr(uint32_t blk, uint32_t pg)
    return a;
 }
 
+static inline uint32_t popcount8(uint8_t x)
+{
+   uint32_t v = (uint32_t)x;
+   v          = v - ((v >> 1U) & 0x55U);
+   v          = (v & 0x33U) + ((v >> 2U) & 0x33U);
+   return (v + (v >> 4U)) & 0x0FU;
+}
+
+/* Zero bits in the n bytes at p. */
+static uint32_t zero_bits(const uint8_t *p, uint32_t n)
+{
+   uint32_t z = 0U;
+   for (uint32_t i = 0U; i < n; i++)
+      z += 8U - popcount8(p[i]);
+   return z;
+}
+
+/* The BCH decoder cannot correct an erased sector, whose ECC bytes read
+ * 0xFF like its data, so it fails every page that was erased and never
+ * written.  A sector it fails counts as erased, as Linux counts it, when
+ * the sector and its ECC bytes hold at most BCH_STRENGTH zero bits, and
+ * then reads as 0xFF.  Returns how many failed sectors are not erased. */
+static uint32_t unerased_failures(NAND_AddressTypeDef *a, uint8_t *buf)
+{
+   uint8_t oob[FMC_OOB_SIZE_BYTES];
+   if (HAL_NAND_Read_SpareArea_8b(&hnand, a, oob, 1) != HAL_OK)
+      return 1U;
+   const uint32_t size = hnand.EccState.SectorSize;
+   const uint32_t len  = hnand.EccState.EccSize;
+   uint32_t failed     = 0U;
+   for (uint32_t s = 0U; s < hnand.EccState.SectorCount; s++) {
+      if ((ecc_buf[s * 5U] & FMC_BCHDSR0_DUE) == 0U)
+         continue;
+      uint8_t *const d       = buf + (s * size);
+      const uint8_t *const e = oob + hnand.EccConfig.Offset + (s * len);
+      if (zero_bits(d, size) + zero_bits(e, len) <= BCH_STRENGTH)
+         memset(d, 0xFF, size);
+      else
+         failed++;
+   }
+   L1C_CleanDCacheAll();
+   return failed;
+}
+
 static HAL_StatusTypeDef read_page(uint32_t blk, uint32_t pg, uint8_t *buf)
 {
    NAND_AddressTypeDef a = page_addr(blk, pg);
@@ -366,7 +411,7 @@ static HAL_StatusTypeDef read_page(uint32_t blk, uint32_t pg, uint8_t *buf)
    L1C_CleanInvalidateDCacheAll();
    NAND_EccStatisticsTypeDef stats;
    HAL_NAND_ECC_GetStatistics(&hnand, &stats);
-   if (stats.BadSectorCount > 0) {
+   if (stats.BadSectorCount > 0 && unerased_failures(&a, buf) > 0U) {
       my_printf("fmc: ECC unrecoverable\n");
       return HAL_ERROR;
    }
@@ -473,14 +518,6 @@ static inline uint32_t le32(const uint8_t *p, uint32_t o)
 {
    return (uint32_t)p[o] | ((uint32_t)p[o + 1] << 8U) |
           ((uint32_t)p[o + 2] << 16U) | ((uint32_t)p[o + 3] << 24U);
-}
-
-static inline uint32_t popcount8(uint8_t x)
-{
-   uint32_t v = (uint32_t)x;
-   v          = v - ((v >> 1U) & 0x55U);
-   v          = (v & 0x33U) + ((v >> 2U) & 0x33U);
-   return (v + (v >> 4U)) & 0x0FU;
 }
 
 static void print_mbs(uint32_t bytes, uint32_t elapsed_ms)

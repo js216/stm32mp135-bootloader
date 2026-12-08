@@ -165,6 +165,14 @@ NAND partitions into DDR, then `jump` executes the kernel:
 
 Autoboot does both steps automatically after the key-press timeout.
 
+**Stopping autoboot without a terminal** -- a jumper from the console
+header's RX pin to its GND pin holds the console RX line low. If RX stays low
+for 20 ms at power-on, the bootloader skips autoboot, prints `Boot stopped:
+console RX held low` on the console and the splash, and waits at the prompt
+with USB up. A serial adapter that holds a break during power-up does the
+same. The console cannot receive while RX is held low, so remove the jumper
+to type commands.
+
 **Rootfs geometry** -- build the UBI image with these parameters (matching the
 MX30LF4G28AD chip):
 

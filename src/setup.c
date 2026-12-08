@@ -189,6 +189,17 @@ void uart4_init(void)
    printf_set_output(uart_write_char);
 }
 
+int uart4_rx_held_low(uint32_t ms)
+{
+   /* The input data register follows the pin in alternate-function mode. */
+   const uint32_t started = HAL_GetTick();
+   while ((HAL_GetTick() - started) < ms) {
+      if (HAL_GPIO_ReadPin(GPIOD, GPIO_PIN_8) == GPIO_PIN_SET)
+         return 0;
+   }
+   return 1;
+}
+
 void usb_init(void)
 {
    if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSERDY) == 0U) {
