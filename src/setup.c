@@ -24,6 +24,7 @@
 #include "stm32mp13xx_hal_uart_ex.h"
 #include "stm32mp13xx_ll_etzpc.h"
 #include "usb_msc.h"
+#include <stddef.h>
 #include <stdint.h>
 
 #if STPMIC1_ENABLED
@@ -33,6 +34,41 @@
 
 // global variables
 UART_HandleTypeDef huart4;
+uint32_t reset_flags;
+
+/* The reset's cause, tested in the order of TF-A's print_reset_reason():
+ * by RM0475 Table 51 most resets set PADRSTF too, a power-on also VCPURSTF
+ * and VCORERSTF, and the low-power exits count only without PADRSTF. */
+const char *reset_cause(void)
+{
+   static const struct {
+      uint32_t flag;
+      const char *name;
+   } causes[] = {
+       {RCC_MP_RSTSCLRR_STDBYRSTF, "STANDBY"},
+       {RCC_MP_RSTSCLRR_STP2RSTF, "STOP2"},
+       {RCC_MP_RSTSCLRR_CSTDBYRSTF, "CSTANDBY"},
+       {RCC_MP_RSTSCLRR_PORRSTF, "POR"},
+       {RCC_MP_RSTSCLRR_BORRSTF, "BOR"},
+       {RCC_MP_RSTSCLRR_MPSYSRSTF, "MPSYS"},
+       {RCC_MP_RSTSCLRR_HCSSRSTF, "HSECSS"},
+       {RCC_MP_RSTSCLRR_IWDG1RSTF, "IWDG1"},
+       {RCC_MP_RSTSCLRR_IWDG2RSTF, "IWDG2"},
+       {RCC_MP_RSTSCLRR_MPUP0RSTF, "MPUP0"},
+       {RCC_MP_RSTSCLRR_VCORERSTF, "VCORE"},
+       {RCC_MP_RSTSCLRR_VCPURSTF, "VCPU"},
+       {RCC_MP_RSTSCLRR_PADRSTF, "PAD"},
+   };
+   uint32_t f = reset_flags;
+
+   if (f & RCC_MP_RSTSCLRR_PADRSTF)
+      f &= ~(RCC_MP_RSTSCLRR_STDBYRSTF | RCC_MP_RSTSCLRR_STP2RSTF |
+             RCC_MP_RSTSCLRR_CSTDBYRSTF);
+   for (size_t i = 0; i < sizeof(causes) / sizeof(causes[0]); i++)
+      if (f & causes[i].flag)
+         return causes[i].name;
+   return "none";
+}
 
 void UART4_IRQHandler(void)
 {

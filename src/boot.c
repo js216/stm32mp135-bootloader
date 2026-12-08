@@ -10,10 +10,12 @@
 #include "boot.h"
 #include "board.h"
 #include "defaults.h"
+#include "dtb.h"
 #if NAND_FLASH
 #include "fmc.h"
 #endif
 #include "printf.h"
+#include "setup.h"
 #include "stm32mp135fxx_ca7.h"
 #include <inttypes.h>
 #include <stddef.h>
@@ -51,6 +53,11 @@ void boot_jump(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
       return;
    }
 #endif
+
+   char cause[40];
+   snprintf(cause, sizeof(cause), "reset_cause=%s,0x%08" PRIX32,
+            reset_cause(), reset_flags);
+   dtb_append_bootarg(cause);
 
    my_printf("Jumping to address 0x%" PRIX32 "...\r\n", addr);
 

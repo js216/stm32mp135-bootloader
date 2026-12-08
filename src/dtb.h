@@ -22,6 +22,10 @@
  */
 int dtb_patch_initrd(uint32_t initrd_start, uint32_t initrd_end);
 
+/* Append " arg" to bootargs in /chosen of the DTB at DEF_DTB_ADDR, moving
+ * the rest of the DTB up.  Returns -1 if the DTB has no bootargs. */
+int dtb_append_bootarg(const char *arg);
+
 #endif /* DTB_H */
 
 // end file dtb.h

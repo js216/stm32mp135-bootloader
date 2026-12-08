@@ -16,6 +16,10 @@
 #include "stm32mp13xx_hal_sd.h"
 #include "stm32mp13xx_hal_uart.h"
 
+/* RCC_MP_RSTSCLRR as the boot ROM left it, read first thing in main(). */
+extern uint32_t reset_flags;
+const char *reset_cause(void);
+
 void pmic_init(void);
 void etzpc_init(void);
 void gpio_init(void);

@@ -39,6 +39,8 @@ static void blink(void)
 
 int main(void)
 {
+   /* Before sysclk_init(): HAL_RCC_DeInit() clears the flags. */
+   reset_flags = RCC->MP_RSTSCLRR;
    HAL_Init();
    sysclk_init();
    pmic_init();

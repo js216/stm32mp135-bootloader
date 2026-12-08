@@ -511,9 +511,11 @@ void cmd_init(void)
    uint32_t w0 = HAL_GetUIDw0();
    uint32_t w1 = HAL_GetUIDw1();
    uint32_t w2 = HAL_GetUIDw2();
-   my_printf("\r\nUID %08lX %08lX %08lX MSC-iSerial %08lX%04lX\r\n",
+   my_printf("\r\nUID %08lX %08lX %08lX MSC-iSerial %08lX%04lX"
+             " reset %s (0x%08lX)\r\n",
              (unsigned long)w0, (unsigned long)w1, (unsigned long)w2,
-             (unsigned long)w0, (unsigned long)(w1 & 0xFFFFU));
+             (unsigned long)w0, (unsigned long)(w1 & 0xFFFFU), reset_cause(),
+             (unsigned long)reset_flags);
    cmd_prompt();
 }
 
