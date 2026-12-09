@@ -249,10 +249,10 @@ require the STM32CubeProgrammer:
   beginning of the SD card, re-insert the card into the board, set `BOOT = 101`
   (SD card boot), and press the reset button.
 
-- Alternatively: Use the UART bootloader (`BOOT = 000`, "serial boot") with the
-  provided Python script to write the bootloader directly into SYSRAM:
+- Alternatively: Use the UART bootloader (`BOOT = 000`, "serial boot") to
+  write the bootloader directly into SYSRAM:
 
-      python3 scripts/uart_boot.py -c COM20 -f build/main.stm32
+      make install PORT=/dev/ttyUSB0
 
 - Or even: Use JTAG (`BOOT = 100`, "engineering boot"):
 

@@ -106,10 +106,14 @@ clean:
 	rm -rf build
 
 term:
-	python3 -m serial.tools.miniterm $(PORT) 115200
+	picocom -b 115200 $(PORT)
 
-install: build/main.stm32
-	python3 scripts/uart_boot.py -c $(PORT) -f $<
+install: build/main.stm32 build/uart_boot
+	build/uart_boot $(PORT) $<
+
+build/uart_boot: scripts/uart_boot.c
+	@mkdir -p $(@D)
+	$(HOSTCC) -std=c99 -Wall -Wextra -Wpedantic -O2 -o $@ $<
 
 destroy: build/sdcard.img
 	dd if=build/sdcard.img of=$(DRIVE)
