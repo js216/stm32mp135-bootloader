@@ -39,10 +39,13 @@ Features include:
 
 ### Getting Started
 
-1. To compile the program, just run Make:
+1. To compile the program, install the bare-metal ARM compiler (Debian's
+   `gcc-arm-none-eabi`) and run Make:
 
-       cd msc_boot
        make CFLAGS_EXTRA=-DEVB
+
+   Another compiler is chosen with `CROSS`, its prefix, e.g.
+   `CROSS=arm-linux-gnueabihf-`.
 
    If everything goes well, it should print which binaries were included in the
    generated SD card image:

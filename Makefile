@@ -6,7 +6,7 @@ SRC := $(filter-out drivers/syscalls.c,$(wildcard $(addsuffix /*.c,$(DIRS))))
 OBJ := $(patsubst %.c,build/%.o,$(SRC)) \
 	$(patsubst %.S,build/%.o,$(wildcard libc/*.S))
 
-CROSS   ?= arm-buildroot-linux-musleabihf-
+CROSS   ?= arm-none-eabi-
 GCC_INC := $(shell $(CROSS)gcc -print-file-name=include)
 U32_FMT := $(if $(shell $(CROSS)gcc -dM -E -x c /dev/null | grep '__UINT32_TYPE__ long'),-DUINT32_IS_LONG)
 
