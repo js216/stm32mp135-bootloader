@@ -7,6 +7,7 @@ OBJ := $(patsubst %.c,build/%.o,$(SRC)) \
 	$(patsubst %.S,build/%.o,$(wildcard libc/*.S))
 
 CROSS   ?= arm-none-eabi-
+HOSTCC  ?= cc
 GCC_INC := $(shell $(CROSS)gcc -print-file-name=include)
 U32_FMT := $(if $(shell $(CROSS)gcc -dM -E -x c /dev/null | grep '__UINT32_TYPE__ long'),-DUINT32_IS_LONG)
 
@@ -55,8 +56,12 @@ build/%.o: %.S
 %.bin: %.elf
 	$(CROSS)objcopy -O binary $< $@
 
-%.stm32: %.bin
-	python3 scripts/stm32_header.py -e $*.elf -b $< -o $@ -t .RESET
+%.stm32: %.bin build/stm32_header
+	build/stm32_header $*.elf .RESET $< $@
+
+build/stm32_header: scripts/stm32_header.c
+	@mkdir -p $(@D)
+	$(HOSTCC) -std=c99 -Wall -Wextra -Wpedantic -O2 -o $@ $<
 
 # Static code analysis
 
