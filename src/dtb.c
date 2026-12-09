@@ -154,7 +154,7 @@ static void strip_ubi_bootargs(char *args)
       /* check if token should be dropped */
       int drop_it = 0;
       for (int i = 0; drop[i] != NULL; i++) {
-         if (strlen(drop[i]) == tlen && memcmp(ts, drop[i], tlen) == 0) {
+         if (strlen(drop[i]) == tlen && strncmp(ts, drop[i], tlen) == 0) {
             drop_it = 1;
             break;
          }

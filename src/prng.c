@@ -11,7 +11,7 @@
 
 #include "board.h"
 
-#if NAND_FLASH
+#if NAND_FLASH && NAND_TESTS
 
 #include <stdint.h>
 
@@ -46,4 +46,4 @@ void prng_fill(uint8_t *buf, uint32_t len, uint64_t *state)
    }
 }
 
-#endif // NAND_FLASH
+#endif // NAND_FLASH && NAND_TESTS

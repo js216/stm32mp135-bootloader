@@ -26,7 +26,7 @@
 #define DEF_DTB_BLK  640 /* starting LBA on SD */
 
 /* USB MSC DDR backing store.  Host writes land here; fmc_flush commits to
- * NAND.  Only active in NAND builds -- EVB uses the SD card directly. */
+ * NAND.  Only active in NAND builds; SD builds use the card directly. */
 #define FMC_DDR_BUF_ADDR 0xC8000000U
 #define FMC_DDR_BUF_SIZE 0x10000000U /* 256 MiB */
 
@@ -35,5 +35,15 @@
 #define DEF_INITRD_ADDR 0xD8000000U
 #define DEF_INITRD_SIZE 0x02000000U /* 32 MiB */
 #define DEF_INITRD_END  (DEF_INITRD_ADDR + DEF_INITRD_SIZE)
+
+/* zImage relocates itself and decompresses over the base of DDR, and Linux
+ * reserves what it lands on, so the panel is scanned out of the top. */
+#define LCD_FB_ADDR (DEF_DDR_BASE + 0x1F000000U)
+
+/* Staged below where the kernel lands, so the blob outlives the load and
+ * the glyphs stay readable while the status line is still changing. */
+#define SPLASH_BLOB_ADDR (DEF_DDR_BASE + 0x00080000U)
+
+#define FMC_SCRATCH_ADDR DEF_DDR_BASE
 
 #endif // DEFAULTS_H

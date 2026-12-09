@@ -8,6 +8,9 @@
  */
 
 #include "nand_map.h"
+#include "board.h"
+
+#if NAND_FLASH
 #include "nand_pt.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -54,5 +57,7 @@ int nand_writable(uint32_t phys)
 {
    return phys < NAND_BLOCK_CAL;
 }
+
+#endif // NAND_FLASH
 
 // end file nand_map.c

@@ -10,12 +10,18 @@
 #include "cmd.h"
 #include "board.h"
 #include "boot.h"
-#include "clock.h"
 #include "console.h"
-#include "ctp.h"
 #include "ddr.h"
 #include "defaults.h"
+#if BRINGUP_CMDS
+#include "clock.h"
+#endif
+#if CTP_ENABLED
+#include "ctp.h"
+#endif
+#if DIAG_TESTS
 #include "diag.h"
+#endif
 #if ETHERNET
 #include "eth.h"
 #endif
@@ -36,7 +42,7 @@
 #include "sd.h"
 #endif
 
-#if LCD_DISPLAY
+#if LCD_DISPLAY && BRINGUP_CMDS
 #include "lcd.h"
 #endif
 
@@ -66,6 +72,7 @@ struct cmd {
 static void cmd_help(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 static void cmd_reset(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 
+#if MEM_ACCESS
 /**
  * @brief "peek <addr>": read one 32-bit word from anywhere in the memory map.
  */
@@ -100,6 +107,7 @@ static void cmd_poke(int argc, uint32_t addr, uint32_t val, uint32_t a3)
    my_printf("[0x%08X] <- 0x%08X, reads 0x%08X\r\n", (unsigned)addr,
              (unsigned)val, (unsigned)(*(volatile uint32_t *)addr));
 }
+#endif
 
 static const struct cmd cmd_list[] = {
     {
@@ -120,6 +128,7 @@ static const struct cmd cmd_list[] = {
      .handler      = cmd_reset,
      },
 
+#if MEM_ACCESS
     {
      .name    = "print_ddr",
      .syntax  = "[length_blocks [start_addr]]",
@@ -127,9 +136,10 @@ static const struct cmd cmd_list[] = {
      .defaults =
             (const struct cmd_defaults[]){
                 {"ddr", DEF_PRINT_LEN, 0, DEF_LINUX_ADDR},
-            },                                    .num_defaults = 1,
+            },                                          .num_defaults = 1,
      .handler      = ddr_print_cmd,
      },
+#endif
 
 #if !NAND_FLASH
     {
@@ -139,7 +149,7 @@ static const struct cmd cmd_list[] = {
      .defaults =
             (const struct cmd_defaults[]){
                 {"image", DEF_LINUX_LEN, DEF_LINUX_BLK, DEF_LINUX_ADDR},
-            }, .num_defaults = 1,
+            },       .num_defaults = 1,
      .handler      = load_sd_cmd,
      },
 #endif
@@ -151,10 +161,11 @@ static const struct cmd cmd_list[] = {
      .defaults =
             (const struct cmd_defaults[]){
                 {"target", 0, 0, DEF_LINUX_ADDR},
-            },                       .num_defaults = 1,
+            },                             .num_defaults = 1,
      .handler      = boot_jump,
      },
 
+#if DIAG_TESTS
     {
      .name         = "diag",
      .syntax       = "",
@@ -163,8 +174,9 @@ static const struct cmd cmd_list[] = {
      .num_defaults = 0,
      .handler      = diag_all,
      },
+#endif
 
-#if !NAND_FLASH
+#if !NAND_FLASH && BRINGUP_CMDS
     {
      .name    = "two",
      .syntax  = "",
@@ -173,11 +185,12 @@ static const struct cmd cmd_list[] = {
             (const struct cmd_defaults[]){
                 {"linux", DEF_LINUX_LEN, DEF_LINUX_BLK, DEF_LINUX_ADDR},
                 {"dtb", DEF_DTB_LEN, DEF_DTB_BLK, DEF_DTB_ADDR},
-            },                                    .num_defaults = 2,
+            },                                          .num_defaults = 2,
      .handler      = sd_load_mbr,
      },
 #endif
 
+#if DIAG_TESTS
     {
      .name         = "align_test",
      .syntax       = "",
@@ -186,8 +199,9 @@ static const struct cmd cmd_list[] = {
      .num_defaults = 0,
      .handler      = ddr_align_test,
      },
+#endif
 
-#if LCD_DISPLAY
+#if LCD_DISPLAY && BRINGUP_CMDS
     {
      .name         = "backlight",
      .syntax       = "",
@@ -254,6 +268,7 @@ static const struct cmd cmd_list[] = {
      },
 #endif
 
+#if MEM_ACCESS
     {
      .name         = "peek",
      .syntax       = "<addr>",
@@ -271,6 +286,7 @@ static const struct cmd cmd_list[] = {
      .num_defaults = 0,
      .handler      = cmd_poke,
      },
+#endif
 
 #if ETHERNET
     {
@@ -348,6 +364,7 @@ static const struct cmd cmd_list[] = {
      },
 #endif
 
+#if BRINGUP_CMDS
     {
      .name     = "hse_switch",
      .syntax   = "",
@@ -365,6 +382,7 @@ static const struct cmd cmd_list[] = {
      .num_defaults = 0,
      .handler      = lse_init,
      },
+#endif
 
 #if NAND_FLASH
     {
@@ -398,7 +416,7 @@ static const struct cmd cmd_list[] = {
      .name     = "fmc_flush",
      .syntax   = "[n_blocks]",
      .summary  = "Write DDR buffer to NAND (erase before write; USB blocked "
-                    "during operation)",   .defaults = NULL,
+                    "during operation)",                                                                      .defaults = NULL,
      .num_defaults = 0,
      .handler      = fmc_flush,
      },
@@ -430,6 +448,7 @@ static const struct cmd cmd_list[] = {
      .handler      = fmc_bload,
      },
 
+#if NAND_TESTS
     {
      .name         = "fmc_test_boot",
      .syntax       = "",
@@ -461,7 +480,7 @@ static const struct cmd cmd_list[] = {
      .name         = "fmc_inject_pgm_fail",
      .syntax       = "blk=N",
      .summary      = "Arm a one-shot program-fail injection at block N "
-                        "(consumed by next fmc_test_write blk=N)",                                                      .defaults     = NULL,
+                        "(consumed by next fmc_test_write blk=N)",                                      .defaults     = NULL,
      .num_defaults = 0,
      .handler      = fmc_inject_pgm_fail,
      },
@@ -470,7 +489,7 @@ static const struct cmd cmd_list[] = {
      .name     = "fmc_corrupt_pt",
      .syntax   = "",
      .summary  = "Wipe primary PT block (4) with 0x55 to force PT mirror "
-                    "fall-back on next fmc_bload", .defaults = NULL,
+                    "fall-back on next fmc_bload",                                                                      .defaults = NULL,
      .num_defaults = 0,
      .handler      = fmc_corrupt_pt,
      },
@@ -479,12 +498,15 @@ static const struct cmd cmd_list[] = {
      .name     = "fmc_corrupt_dtb",
      .syntax   = "",
      .summary  = "Wipe primary DTB block (5) with 0x55 to force DTB mirror "
-                    "fall-back on next fmc_bload",                                             .defaults = NULL,
+                    "fall-back on next fmc_bload",                                                      .defaults = NULL,
      .num_defaults = 0,
      .handler      = fmc_corrupt_dtb,
      },
+#endif
 
 #endif
+
+    BOARD_COMMANDS
 };
 
 // cmd buffer
@@ -563,7 +585,11 @@ void cmd_autoboot(void)
 
       cmd_poll();
 
-      if (console_key_pressed() || ctp_touched()) {
+      int stop = console_key_pressed();
+#if CTP_ENABLED
+      stop = stop || ctp_touched();
+#endif
+      if (stop) {
          my_printf("\n");
          line_erase();
          splash_status("Autoboot stopped");
@@ -911,7 +937,7 @@ static void cmd_help(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    (void)arg2;
    (void)arg3;
 
-   /* Print chip-unique identifiers first so a mission step can run
+   /* Print chip-unique identifiers first so a script can run
     * `help` and verify the freshly DFU-loaded bootloader is the one
     * speaking on this UART (and not a stale prior image). */
    uint32_t w0 = HAL_GetUIDw0();
@@ -921,11 +947,7 @@ static void cmd_help(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
              (unsigned long)w2);
    my_printf("MSC-iSerial %08lX%04lX\r\n", (unsigned long)w0,
              (unsigned long)(w1 & 0xFFFFU));
-#ifdef EVB
-   my_printf("Board EVB\r\n");
-#else
-   my_printf("Board custom\r\n");
-#endif
+   my_printf("Board %s\r\n", BOARD_NAME);
    my_printf("\r\n");
 
    my_printf("Available commands:\r\n\r\n");

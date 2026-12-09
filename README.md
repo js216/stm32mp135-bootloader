@@ -42,7 +42,11 @@ Features include:
 1. To compile the program, install the bare-metal ARM compiler (Debian's
    `gcc-arm-none-eabi`) and run Make:
 
-       make CFLAGS_EXTRA=-DEVB
+       make
+
+   This builds for the eval board. For another board, put its `board.h` in a
+   directory and name that directory: `make BOARD=path/to/dir`. Run `make
+   clean` when switching boards.
 
    Another compiler is chosen with `CROSS`, its prefix, e.g.
    `CROSS=arm-linux-gnueabihf-`.
@@ -88,11 +92,12 @@ the second to 0xC4000000.)
 To run other programs, generate an SD card image containing the bootloader and
 the program. For example, the blink SD image was created with:
 
-    python3 scripts/sdimage.py build/sdcard.img \
+    make build/sdimage
+    build/sdimage build/sdcard.img \
        build/main.stm32 \
        --partition build/blink.bin
 
-The script prints a table of where each program is installed on the SD card. Use
+`sdimage` prints a table of where each program is installed on the SD card. Use
 the shown block number and size with `load_sd` and `jump` to load and run any
 program.
 
@@ -141,15 +146,16 @@ instead of the SD card for storage. The NAND is partitioned as follows:
 block 46 whatever the kernel's size, so the MTD partitions in the DTB never
 change with the kernel. Nothing at or above block 256 (64 MiB) is used.
 
-**Building a NAND image** -- use `scripts/nandimage.py`:
+**Building a NAND image** -- use `nandimage` (`scripts/nandimage.c`):
 
-    python3 scripts/nandimage.py nand.img \
+    make build/nandimage
+    build/nandimage nand.img \
         --boot  build/main.stm32 \
         --dtb   linux/arch/arm/boot/dts/board.dtb \
         --kernel linux/arch/arm/boot/zImage \
         --rootfs buildroot/output/images/rootfs.ubi
 
-The script prints a layout table and embeds a partition table (block 4) that
+`nandimage` prints a layout table and embeds a partition table (block 4) that
 `fmc_flush` reads to know how many blocks to write.
 
 **Flashing** -- copy `nand.img` to the USB MSC flash drive exposed by the
@@ -195,40 +201,52 @@ In Buildroot:
 
 ### Configuration Flags
 
-To customize the behavior of the bootloader for a new board or application,
-consult [`src/board.h`](src/board.h). The whole header is essentially a giant
-if/else, defining the pin configurations of the [STM32PM135F eval
-  board](https://www.st.com/en/evaluation-tools/stm32mp135f-dk.html) and other
-suppored boards.
-
-Enable the eval board by passing `CFLAGS_EXTRA=-DEVB`, otherwise the bootloader
-will be built for the custom board. If adding support for a new board, add it to
-list above and into `board.h` as another else statement.
+Each board has its own `board.h` with its pins, DDR settings, USB IDs and
+feature flags. The [STM32MP135F eval
+board](https://www.st.com/en/evaluation-tools/stm32mp135f-dk.html)'s is
+[`boards/dk/board.h`](boards/dk/board.h); copy it as the start for a new board,
+which can live outside this repository (see `BOARD` above) together with any
+`.c` files the board needs.
 
 Application specific functionality is selected per board: every flag below is
-`#define`d to `1` or `0` in each board's section of `board.h`, which is the
+`#define`d to `1` or `0` in the board's `board.h`, which is the
 single source of truth. Flags are always defined, so guards are written `#if
 FLAG` rather than `#ifdef FLAG` -- an `#ifdef` would be true even for a disabled
 flag. Any file that tests a flag must include `board.h`. Because `board.h` is
 included after the command line is applied, passing `-DFLAG` does not enable a
-flag that `board.h` sets to `0`; edit the board section instead.
+flag that `board.h` sets to `0`; edit the board's file instead.
 
 - `AUTOBOOT_SECONDS` sets how `main()` reaches the kernel: negative goes
   straight to the interactive prompt and stays there, 0 loads from the boot
   medium and jumps to it at once, and a positive value first offers that many
   seconds in which any key stops the autoboot
-- `REG_PRINTOUT` defines a command to print out the register values for `RCC`
-  and all `TIMx`, `GPIOx` blocks
-- `ETHERNET` defines a command to send an Ethernet frame
-- `LCD_DISPLAY` enables the LCD and CTP touch controller; when 0,
-  `lcd_init()` is a no-op and the `backlight`/`color` commands are omitted
+- `ETHERNET` brings up Ethernet and defines the `eth_*` and `send_frame`
+  commands
+- `LCD_DISPLAY` enables the LCD and the splash; when 0, `lcd_init()` is a
+  no-op
+- `CTP_ENABLED` enables the CTP touch controller, which also stops autoboot
 - `NAND_FLASH` changes the USB MSC and bootloading code to use NAND flash (SD
   card is used by default when `NAND_FLASH` is 0)
 - `LMK5B12204_ENABLED` enables the SPI driver for the LMK5B12204 clock
-  generator that feeds `OSC_IN`; when 0, HSE runs off a crystal and
+  generator that feeds `OSC_IN`; the board then provides `lmk_board_load()`
+  (see `lmk.h`) with its register set. When 0, HSE runs off a crystal and
   the `lmk_*` commands are omitted
 - `USE_MCP23x17` is 1 on boards that reach the Ethernet PHY reset through
   an MCP23x17 I/O expander, and 0 where the PHY is wired directly
+- `USB_VBUS_SENSING` is 1 where VBUS reaches the USB OTG VBUS pin
+- `DIAG_TESTS` defines the `diag` and `align_test` commands
+- `NAND_TESTS` defines the `fmc_test_*`, `fmc_inject_pgm_fail` and
+  `fmc_corrupt_*` commands
+- `MEM_ACCESS` defines the `peek`, `poke` and `print_ddr` commands
+- `BRINGUP_CMDS` defines the `hse_switch`, `lse_init`, `backlight`, `color`
+  and `two` commands
+
+`BOARD_NAME` is printed by `help`, and `BOARD_COMMANDS` lists the board's own
+entries for the command table (empty for most boards); any `.c` files in the
+board's directory are compiled in. `BOARD_USB_VID`, `BOARD_USB_PID`,
+`BOARD_USB_MANUFACTURER` and `BOARD_USB_PRODUCT` fill the USB device
+descriptor, and `BOARD_SCSI_VENDOR` (8 characters) and `BOARD_SCSI_PRODUCT`
+(16 characters) the SCSI inquiry data.
 
 `main()` calls every module's init in sequence, unconditionally. A module that
 is switched off compiles its init to a no-op stub, so disabling a feature is

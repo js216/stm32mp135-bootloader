@@ -436,6 +436,8 @@ int sysclk_switch_hse(void)
    return 0;
 }
 
+#if BRINGUP_CMDS
+
 void hse_switch(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
    (void)argc;
@@ -595,5 +597,7 @@ void lse_init(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
       my_printf("lse_init: ERROR - something is still wrong, check above\r\n");
    }
 }
+
+#endif // BRINGUP_CMDS
 
 // end file clock.c

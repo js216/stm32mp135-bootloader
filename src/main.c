@@ -10,12 +10,12 @@
 #include "board.h"
 #include "clock.h"
 #include "cmd.h"
-#include "ctp.h"
 #include "ddr.h"
 #include "eth.h"
 #include "fmc.h"
 #include "lcd.h"
 #include "lmk.h"
+#include "sd.h"
 #include "setup.h"
 #include "splash.h"
 #include "stm32mp135fxx_ca7.h"
@@ -23,8 +23,8 @@
 #include "stm32mp13xx_hal_gpio.h"
 #include <stdint.h>
 
-#if !NAND_FLASH
-#include "sd.h"
+#if CTP_ENABLED
+#include "ctp.h"
 #endif
 
 static void blink(void)
@@ -57,14 +57,12 @@ int main(void)
     * powered on holding. */
    lcd_color(0, 0, 0, 0);
    lcd_init();
-#if LCD_DISPLAY
+#if CTP_ENABLED
    ctp_init();
 #endif
    fmc_init();
    splash_init();
-#if !NAND_FLASH
    sd_init();
-#endif
    blink();
    cmd_init();
    cmd_autoboot();

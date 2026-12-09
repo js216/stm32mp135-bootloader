@@ -8,6 +8,10 @@
  */
 
 #include "diag.h"
+#include "board.h"
+
+#if DIAG_TESTS
+
 #include "printf.h"
 #include "stm32mp135fxx_ca7.h"
 #include <inttypes.h>
@@ -882,3 +886,5 @@ void diag_all(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    dump_gicc();
    check_system();
 }
+
+#endif // DIAG_TESTS

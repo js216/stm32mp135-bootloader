@@ -62,17 +62,6 @@ NO_LIBCALLS void *memset(void *dst, int c, size_t n)
    return dst;
 }
 
-int memcmp(const void *a, const void *b, size_t n)
-{
-   const uint8_t *p = a;
-   const uint8_t *q = b;
-
-   for (; n; n--, p++, q++)
-      if (*p != *q)
-         return (*p < *q) ? -1 : 1;
-   return 0;
-}
-
 size_t strlen(const char *s)
 {
    const char *p = s;

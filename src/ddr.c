@@ -26,7 +26,6 @@
 #include "stm32mp13xx_hal_ddr.h"
 #include "stm32mp13xx_hal_def.h"
 #include "stm32mp13xx_hal_rcc.h"
-#include <inttypes.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -67,6 +66,10 @@ void ddr_init(void)
    if (HAL_DDR_Init(&hddr) != HAL_OK)
       ERROR("DDR Init");
 }
+
+#if MEM_ACCESS
+
+#include <inttypes.h>
 
 static void ddr_print(uint32_t addr, uint32_t num_words)
 {
@@ -118,6 +121,8 @@ void ddr_print_cmd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    ddr_print(addr, n);
 }
 
+#endif // MEM_ACCESS
+
 #if NAND_FLASH
 
 #include <string.h>
@@ -136,6 +141,8 @@ void ddr_relocate_initrd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 }
 
 #endif // NAND_FLASH
+
+#if DIAG_TESTS
 
 void ddr_align_test(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
@@ -172,3 +179,5 @@ void ddr_align_test(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    __asm__ volatile("mcr p15, 0, %0, c1, c0, 0" : : "r"(sctlr));
    __asm__ volatile("isb sy");
 }
+
+#endif // DIAG_TESTS

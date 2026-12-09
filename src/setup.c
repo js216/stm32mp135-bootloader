@@ -45,20 +45,21 @@ const char *reset_cause(void)
       uint32_t flag;
       const char *name;
    } causes[] = {
-       {RCC_MP_RSTSCLRR_STDBYRSTF, "STANDBY"},
-       {RCC_MP_RSTSCLRR_STP2RSTF, "STOP2"},
+       {RCC_MP_RSTSCLRR_STDBYRSTF,  "STANDBY" },
+       {RCC_MP_RSTSCLRR_STP2RSTF,   "STOP2"   },
        {RCC_MP_RSTSCLRR_CSTDBYRSTF, "CSTANDBY"},
-       {RCC_MP_RSTSCLRR_PORRSTF, "POR"},
-       {RCC_MP_RSTSCLRR_BORRSTF, "BOR"},
-       {RCC_MP_RSTSCLRR_MPSYSRSTF, "MPSYS"},
-       {RCC_MP_RSTSCLRR_HCSSRSTF, "HSECSS"},
-       {RCC_MP_RSTSCLRR_IWDG1RSTF, "IWDG1"},
-       {RCC_MP_RSTSCLRR_IWDG2RSTF, "IWDG2"},
-       {RCC_MP_RSTSCLRR_MPUP0RSTF, "MPUP0"},
-       {RCC_MP_RSTSCLRR_VCORERSTF, "VCORE"},
-       {RCC_MP_RSTSCLRR_VCPURSTF, "VCPU"},
-       {RCC_MP_RSTSCLRR_PADRSTF, "PAD"},
+       {RCC_MP_RSTSCLRR_PORRSTF,    "POR"     },
+       {RCC_MP_RSTSCLRR_BORRSTF,    "BOR"     },
+       {RCC_MP_RSTSCLRR_MPSYSRSTF,  "MPSYS"   },
+       {RCC_MP_RSTSCLRR_HCSSRSTF,   "HSECSS"  },
+       {RCC_MP_RSTSCLRR_IWDG1RSTF,  "IWDG1"   },
+       {RCC_MP_RSTSCLRR_IWDG2RSTF,  "IWDG2"   },
+       {RCC_MP_RSTSCLRR_MPUP0RSTF,  "MPUP0"   },
+       {RCC_MP_RSTSCLRR_VCORERSTF,  "VCORE"   },
+       {RCC_MP_RSTSCLRR_VCPURSTF,   "VCPU"    },
+       {RCC_MP_RSTSCLRR_PADRSTF,    "PAD"     },
    };
+
    uint32_t f = reset_flags;
 
    if (f & RCC_MP_RSTSCLRR_PADRSTF)

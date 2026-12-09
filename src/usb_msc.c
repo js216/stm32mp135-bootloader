@@ -133,9 +133,29 @@ static uint8_t *const block_buf = (uint8_t *)FMC_DDR_BUF_ADDR;
 static uint8_t ctrl_buf[64] __attribute__((aligned(32)));
 
 static const uint8_t dev_desc[] = {
-    18,   1,    0x00, 0x02, 0,    0, 0, EP0_SIZE, 0x83,
-    0x04, 0x20, 0x57, 0x00, 0x01, 1, 2, 3,        1,
+    18,
+    1,
+    0x00,
+    0x02,
+    0,
+    0,
+    0,
+    EP0_SIZE,
+    (uint8_t)(BOARD_USB_VID & 0xFFU),
+    (uint8_t)(BOARD_USB_VID >> 8U),
+    (uint8_t)(BOARD_USB_PID & 0xFFU),
+    (uint8_t)(BOARD_USB_PID >> 8U),
+    0x00,
+    0x01,
+    1,
+    2,
+    3,
+    1,
 };
+
+typedef char scsi_vendor_is_8_chars[(sizeof(BOARD_SCSI_VENDOR) == 9U) ? 1 : -1];
+typedef char
+    scsi_product_is_16_chars[(sizeof(BOARD_SCSI_PRODUCT) == 17U) ? 1 : -1];
 
 static const uint8_t cfg_desc[] = {
     9,
@@ -263,8 +283,8 @@ static const char *unique_serial(void)
 {
    /* 12-char hex serial derived from the chip's factory UID (96-bit
     * across HAL_GetUIDw0..w2). Same chip always gives the same string;
-    * different chips never collide. Bench config matches on this so a
-    * dual-board setup (EVB + custom PCB) can target each by iSerial. */
+    * different chips never collide, so a host with several boards attached
+    * can tell them apart by iSerial. */
    static char buf[13];
    if (buf[0] == '\0') {
       static const char hex[] = "0123456789ABCDEF";
@@ -284,9 +304,9 @@ static const char *unique_serial(void)
 static const char *string_for_idx(uint8_t idx)
 {
    if (idx == 1U)
-      return "STMicroelectronics";
+      return BOARD_USB_MANUFACTURER;
    if (idx == 2U)
-      return "STM32MP135 MSC";
+      return BOARD_USB_PRODUCT;
    if (idx == 3U)
       return unique_serial();
    return NULL;
@@ -456,8 +476,8 @@ static void handle_cbw(void)
          ctrl_buf[2] = 0x05U;
          ctrl_buf[3] = 0x02U;
          ctrl_buf[4] = 31U;
-         memcpy(&ctrl_buf[8], "STM32MP1", 8);
-         memcpy(&ctrl_buf[16], "STM32MP135 MSC   ", 16);
+         memcpy(&ctrl_buf[8], BOARD_SCSI_VENDOR, 8);
+         memcpy(&ctrl_buf[16], BOARD_SCSI_PRODUCT, 16);
          memcpy(&ctrl_buf[32], "0001", 4);
          csw.residue = (cbw.data_len > 36U) ? cbw.data_len - 36U : 0U;
          data_in_start(ctrl_buf, 36U);
@@ -787,13 +807,9 @@ void usb_msc_init(void)
    pcd.Init.low_power_enable        = 0U;
    pcd.Init.lpm_enable              = 0U;
    pcd.Init.battery_charging_enable = 0U;
-#ifdef EVB
-   pcd.Init.vbus_sensing_enable = 1U;
-#else
-   pcd.Init.vbus_sensing_enable = 0U;
-#endif
-   pcd.Init.use_dedicated_ep1 = 0U;
-   pcd.Init.use_external_vbus = 0U;
+   pcd.Init.vbus_sensing_enable     = USB_VBUS_SENSING;
+   pcd.Init.use_dedicated_ep1       = 0U;
+   pcd.Init.use_external_vbus       = 0U;
 
    if (HAL_PCD_Init(&pcd) != HAL_OK)
       ERROR("USB PCD init");

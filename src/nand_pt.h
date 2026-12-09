@@ -3,7 +3,7 @@
 /**
  * @file nand_pt.h
  * @brief NAND partition table layout (shared between firmware and
- * nandimage.py).
+ * scripts/nandimage.c).
  * @author Jakob Kastelic
  * @copyright 2026 Jakob Kastelic
  *

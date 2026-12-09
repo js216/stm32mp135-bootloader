@@ -10,6 +10,7 @@
 #include "lcd.h"
 
 #include "board.h"
+#include "defaults.h"
 
 #if LCD_DISPLAY
 
@@ -45,14 +46,6 @@ struct lcd_pin_cfg {
  * setting to apply: every state Linux passes through while it takes the
  * timer over is full too, so none of them shows. */
 #define BL_CCR3_FULL 0U
-
-static void lcd_backlight_set(uint32_t pct)
-{
-   if (pct > 100U)
-      pct = 100U;
-
-   TIM1->CCR3 = ((BL_ARR + 1U) / 100U) * (100U - pct);
-}
 
 static void lcd_backlight_init(void)
 {
@@ -192,14 +185,17 @@ void lcd_init(void)
    lcd_panel_init();
 }
 
+#if BRINGUP_CMDS
 void lcd_backlight(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
    (void)arg2;
    (void)arg3;
 
    if (argc > 0)
-      lcd_backlight_set(arg1);
+      TIM1->CCR3 =
+          ((BL_ARR + 1U) / 100U) * (100U - ((arg1 > 100U) ? 100U : arg1));
 }
+#endif
 
 void lcd_color(int argc, uint32_t r, uint32_t g, uint32_t b)
 {

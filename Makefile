@@ -1,18 +1,18 @@
 # SPDX-License-Identifier: BSD-3-Clause
 # Copyright (c) 2026 Jakob Kastelic
-DIRS := src drivers utils libc
-HDR := $(wildcard $(addsuffix /*.h,$(DIRS))) $(wildcard libc/sys/*.h)
-SRC := $(filter-out drivers/syscalls.c,$(wildcard $(addsuffix /*.c,$(DIRS))))
-OBJ := $(patsubst %.c,build/%.o,$(SRC)) \
-	$(patsubst %.S,build/%.o,$(wildcard libc/*.S))
-
-CROSS   ?= arm-none-eabi-
-HOSTCC  ?= cc
+CROSS  ?= arm-none-eabi-
+HOSTCC ?= cc
+BOARD  ?= boards/dk
+DIRS   := src drivers utils libc
 GCC_INC := $(shell $(CROSS)gcc -print-file-name=include)
-U32_FMT := $(if $(shell $(CROSS)gcc -dM -E -x c /dev/null | grep '__UINT32_TYPE__ long'),-DUINT32_IS_LONG)
+HDR     := $(wildcard $(addsuffix /*.h,$(DIRS))) $(wildcard libc/sys/*.h)
+SRC     := $(filter-out drivers/syscalls.c,$(wildcard $(addsuffix /*.c,$(DIRS))))
+OBJ     := $(patsubst %.c,build/%.o,$(SRC)) \
+	$(patsubst %.S,build/%.o,$(wildcard libc/*.S)) \
+	$(patsubst $(BOARD)/%.c,build/board/%.o,$(wildcard $(BOARD)/*.c))
 
 CFLAGS = \
-	 -nostdinc -isystem $(GCC_INC) -Ilibc \
+	 -I$(BOARD) -nostdinc -isystem $(GCC_INC) -Ilibc \
 	 -Idrivers -Isrc -Iutils \
 	 -std=c99 -Wall -Wextra -Wpedantic -Wshadow -Wundef \
 	 -Wmissing-prototypes -Wpointer-arith -Wfloat-equal \
@@ -22,7 +22,6 @@ CFLAGS = \
 	 -fdata-sections -ffunction-sections \
 	 -ffreestanding -fno-common -nostartfiles \
 	 -fno-stack-protector -fno-pie \
-	 $(U32_FMT) \
 
 LFLAGS = \
 	 -Wl,--gc-sections \
@@ -35,8 +34,8 @@ LFLAGS = \
 
 # Build recipes
 
-build/sdcard.img: build/main.stm32 build/blink.bin
-	python3 scripts/sdimage.py $@ $< --partition build/blink.bin
+build/sdcard.img: build/main.stm32 build/blink.bin build/sdimage
+	build/sdimage $@ $< --partition build/blink.bin
 
 build/main.elf: $(OBJ) build/src/handoff.o
 	$(CROSS)gcc $(LFLAGS) -T src/sysram.ld -o $@ $^ -lgcc
@@ -46,6 +45,10 @@ build/blink.elf: build/utils/printf.o build/test/startup.o build/test/blink.o \
 	$(CROSS)gcc $(LFLAGS) -T test/blink.ld -o $@ $^ -lgcc
 
 build/%.o: %.c
+	mkdir -p $(dir $@)
+	$(CROSS)gcc -c $(CPPFLAGS) $(CFLAGS) $(CFLAGS_EXTRA) $< -o $@
+
+build/board/%.o: $(BOARD)/%.c
 	mkdir -p $(dir $@)
 	$(CROSS)gcc -c $(CPPFLAGS) $(CFLAGS) $(CFLAGS_EXTRA) $< -o $@
 
@@ -59,13 +62,15 @@ build/%.o: %.S
 %.stm32: %.bin build/stm32_header
 	build/stm32_header $*.elf .RESET $< $@
 
-build/stm32_header: scripts/stm32_header.c
+build/%: scripts/%.c
 	@mkdir -p $(@D)
-	$(HOSTCC) -std=c99 -Wall -Wextra -Wpedantic -O2 -o $@ $<
+	$(HOSTCC) -std=c99 -Wall -Wextra -Wpedantic -O2 -Isrc -o $@ $<
+
+build/nandimage: src/sha256.h src/nand_pt.h
 
 # Static code analysis
 
-check: format cppcheck tidy inclusions done
+check: done
 
 format:
 	grep -rlP '\r' --include='*.[chSs]' --include='*.py' --include='*.md' \
@@ -74,28 +79,30 @@ format:
 	git ls-files \
 		| xargs grep -P -n '[^\x00-\x7F]' 2>/dev/null \
 		&& { echo "Non-ASCII characters found (see above)"; exit 1; } || true
-	clang-format --dry-run -Werror $(wildcard */*.[ch])
+	clang-format --dry-run -Werror $(wildcard */*.[ch] boards/*/*.h)
 
 tidy:
-	make clean
 	mkdir -p build
-	bear --output build/compile_commands.json -- make \
-		 -j$(shell nproc) $(TARGET)
+	bear --output build/compile_commands.json -- $(MAKE) -B $(TARGET)
 	run-clang-tidy -j$(shell nproc) -p build $(wildcard src/*.c libc/*.c)
 
 cppcheck:
-	cppcheck --enable=all --inconclusive --std=c99 --force --quiet \
-	--error-exitcode=1 --check-level=exhaustive -Ilibc \
+	mkdir -p build/cppcheck
+	cppcheck -j$(shell nproc) --cppcheck-build-dir=build/cppcheck \
+	--enable=all --inconclusive --std=c99 --force --quiet \
+	--error-exitcode=1 --check-level=exhaustive -Ilibc -I$(BOARD) \
 	--suppress=missingInclude --suppress=missingIncludeSystem \
-	'--suppress=*:drivers/*' '--suppress=*:utils/printf.c' src utils drivers libc
+	'--suppress=*:drivers/*' '--suppress=*:utils/printf.c' src utils drivers libc \
+	$(BOARD)
 
 inclusions: $(INC_SRCS) scripts/inclusions.py
+	mkdir -p build
 	python3 scripts/inclusions.py $(wildcard src/*.[ch]) > build/incl.dot; \
 	PYTHON_EXIT=$$? ; \
 	dot -Tpdf build/incl.dot -o build/incl.pdf ; \
 	exit $$PYTHON_EXIT
 
-done:
+done: format cppcheck tidy inclusions
 	@echo "\033[1;32mSUCCESS\033[0m: All checks passed."
 
 # General
@@ -110,10 +117,6 @@ term:
 
 install: build/main.stm32 build/uart_boot
 	build/uart_boot $(PORT) $<
-
-build/uart_boot: scripts/uart_boot.c
-	@mkdir -p $(@D)
-	$(HOSTCC) -std=c99 -Wall -Wextra -Wpedantic -O2 -o $@ $<
 
 destroy: build/sdcard.img
 	dd if=build/sdcard.img of=$(DRIVE)

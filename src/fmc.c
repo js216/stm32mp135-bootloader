@@ -22,7 +22,9 @@
 #include "nand_map.h"
 #include "nand_pt.h"
 #include "printf.h"
-#include "prng.h"
+#if BLOAD_KERNEL_HASH_CHECK
+#include "sha256.h"
+#endif
 #include "stm32mp135fxx_ca7.h"
 #include "stm32mp13xx_hal.h"
 #include "stm32mp13xx_hal_def.h"
@@ -34,6 +36,10 @@
 #include "stm32mp13xx_ll_fmc.h"
 #include <stddef.h>
 #include <string.h>
+
+#if NAND_TESTS
+#include "prng.h"
+#endif
 
 /* Sectors per page = PAGE/SECTOR = 4096/512 = 8; BCH-8 needs 5 words each. */
 #define ECC_BUF_WORDS ((FMC_PAGE_SIZE_BYTES / FMC_SECTOR_SIZE) * 5U)
@@ -49,134 +55,6 @@ static int nand_ready        = 0;
 static int fmc_kernel_loaded = 0;
 
 #if BLOAD_KERNEL_HASH_CHECK
-/* SHA-256 (FIPS 180-4) implementation, used by fmc_bload to verify the
- * kernel partition against the on-flash `kernel_sha256[32]` digest. On a
- * digest miss fmc_bload logs `kernel: hash mismatch` and refuses to mark
- * the kernel loaded. The whole block is stripped by the preprocessor
- * while BLOAD_KERNEL_HASH_CHECK stays at 0, so the production binary
- * md5 is unchanged.
- *
- * Round-constant table K[] (first 32 bits of the fractional parts of
- * the cube roots of the first 64 primes) and the H(0) initial hash
- * values (first 32 bits of the fractional parts of the square roots of
- * the first 8 primes) are taken verbatim from FIPS 180-4 sec. 4.2.2 /
- * sec. 5.3.3.
- */
-static const uint32_t bload_sha256_k[64] = {
-    0x428a2f98U, 0x71374491U, 0xb5c0fbcfU, 0xe9b5dba5U, 0x3956c25bU,
-    0x59f111f1U, 0x923f82a4U, 0xab1c5ed5U, 0xd807aa98U, 0x12835b01U,
-    0x243185beU, 0x550c7dc3U, 0x72be5d74U, 0x80deb1feU, 0x9bdc06a7U,
-    0xc19bf174U, 0xe49b69c1U, 0xefbe4786U, 0x0fc19dc6U, 0x240ca1ccU,
-    0x2de92c6fU, 0x4a7484aaU, 0x5cb0a9dcU, 0x76f988daU, 0x983e5152U,
-    0xa831c66dU, 0xb00327c8U, 0xbf597fc7U, 0xc6e00bf3U, 0xd5a79147U,
-    0x06ca6351U, 0x14292967U, 0x27b70a85U, 0x2e1b2138U, 0x4d2c6dfcU,
-    0x53380d13U, 0x650a7354U, 0x766a0abbU, 0x81c2c92eU, 0x92722c85U,
-    0xa2bfe8a1U, 0xa81a664bU, 0xc24b8b70U, 0xc76c51a3U, 0xd192e819U,
-    0xd6990624U, 0xf40e3585U, 0x106aa070U, 0x19a4c116U, 0x1e376c08U,
-    0x2748774cU, 0x34b0bcb5U, 0x391c0cb3U, 0x4ed8aa4aU, 0x5b9cca4fU,
-    0x682e6ff3U, 0x748f82eeU, 0x78a5636fU, 0x84c87814U, 0x8cc70208U,
-    0x90befffaU, 0xa4506cebU, 0xbef9a3f7U, 0xc67178f2U,
-};
-
-static const uint32_t bload_sha256_h0[8] = {
-    0x6a09e667U, 0xbb67ae85U, 0x3c6ef372U, 0xa54ff53aU,
-    0x510e527fU, 0x9b05688cU, 0x1f83d9abU, 0x5be0cd19U,
-};
-
-#define BLOAD_SHA256_ROR(x, n) (((x) >> (n)) | ((x) << (32U - (n))))
-
-static void bload_sha256_compress(uint32_t state[8], const uint8_t blk[64])
-{
-   uint32_t w[64];
-   for (uint32_t i = 0; i < 16U; i++) {
-      w[i] = ((uint32_t)blk[(i * 4U) + 0U] << 24U) |
-             ((uint32_t)blk[(i * 4U) + 1U] << 16U) |
-             ((uint32_t)blk[(i * 4U) + 2U] << 8U) |
-             ((uint32_t)blk[(i * 4U) + 3U]);
-   }
-   for (uint32_t i = 16; i < 64U; i++) {
-      const uint32_t s0 = BLOAD_SHA256_ROR(w[i - 15], 7U) ^
-                          BLOAD_SHA256_ROR(w[i - 15], 18U) ^ (w[i - 15] >> 3U);
-      const uint32_t s1 = BLOAD_SHA256_ROR(w[i - 2], 17U) ^
-                          BLOAD_SHA256_ROR(w[i - 2], 19U) ^ (w[i - 2] >> 10U);
-      w[i] = w[i - 16] + s0 + w[i - 7] + s1;
-   }
-   uint32_t a = state[0];
-   uint32_t b = state[1];
-   uint32_t c = state[2];
-   uint32_t d = state[3];
-   uint32_t e = state[4];
-   uint32_t f = state[5];
-   uint32_t g = state[6];
-   uint32_t h = state[7];
-   for (uint32_t i = 0; i < 64U; i++) {
-      const uint32_t sum1 = BLOAD_SHA256_ROR(e, 6U) ^ BLOAD_SHA256_ROR(e, 11U) ^
-                            BLOAD_SHA256_ROR(e, 25U);
-      const uint32_t ch   = (e & f) ^ ((~e) & g);
-      const uint32_t t1   = h + sum1 + ch + bload_sha256_k[i] + w[i];
-      const uint32_t sum0 = BLOAD_SHA256_ROR(a, 2U) ^ BLOAD_SHA256_ROR(a, 13U) ^
-                            BLOAD_SHA256_ROR(a, 22U);
-      const uint32_t mj = (a & b) ^ (a & c) ^ (b & c);
-      const uint32_t t2 = sum0 + mj;
-      h                 = g;
-      g                 = f;
-      f                 = e;
-      e                 = d + t1;
-      d                 = c;
-      c                 = b;
-      b                 = a;
-      a                 = t1 + t2;
-   }
-   state[0] += a;
-   state[1] += b;
-   state[2] += c;
-   state[3] += d;
-   state[4] += e;
-   state[5] += f;
-   state[6] += g;
-   state[7] += h;
-}
-
-static void bload_kernel_sha256_compute(const uint8_t *data, uint32_t len,
-                                        uint8_t out[32])
-{
-   uint32_t state[8];
-   uint8_t buf[64];
-   uint32_t buf_len    = 0;
-   uint64_t total_bits = (uint64_t)len * 8U;
-
-   for (uint32_t i = 0; i < 8U; i++)
-      state[i] = bload_sha256_h0[i];
-
-   uint32_t off = 0;
-   while ((len - off) >= 64U) {
-      bload_sha256_compress(state, &data[off]);
-      off += 64U;
-   }
-   while (off < len) {
-      buf[buf_len++] = data[off++];
-   }
-   buf[buf_len++] = 0x80U;
-   if (buf_len > 56U) {
-      while (buf_len < 64U)
-         buf[buf_len++] = 0x00U;
-      bload_sha256_compress(state, buf);
-      buf_len = 0;
-   }
-   while (buf_len < 56U)
-      buf[buf_len++] = 0x00U;
-   for (uint32_t s = 0U; s < 8U; s++)
-      buf[buf_len++] = (uint8_t)((total_bits >> ((7U - s) * 8U)) & 0xFFU);
-   bload_sha256_compress(state, buf);
-
-   for (uint32_t i = 0; i < 8U; i++) {
-      out[(i * 4U) + 0U] = (uint8_t)((state[i] >> 24U) & 0xFFU);
-      out[(i * 4U) + 1U] = (uint8_t)((state[i] >> 16U) & 0xFFU);
-      out[(i * 4U) + 2U] = (uint8_t)((state[i] >> 8U) & 0xFFU);
-      out[(i * 4U) + 3U] = (uint8_t)(state[i] & 0xFFU);
-   }
-}
-
 /* SHA-256 on the HASH block.  Returns 0 on success. */
 #define BLOAD_HASH_SPIN 100000000U
 
@@ -239,17 +117,21 @@ static uint32_t ecc_buf[ECC_BUF_WORDS];
 
 /* Two DDR scratch buffers, each one full NAND block (256 KB). */
 static uint8_t *const buf_a = (uint8_t *)BUF_A_ADDR;
+#if NAND_TESTS
 static uint8_t *const buf_b = (uint8_t *)BUF_B_ADDR;
+#endif
 
 /* Bad block table: 1 = bad, 0 = good.  Populated by fmc_init OOB scan. */
 static uint8_t bad[FMC_PLANE_NBR * FMC_PLANE_SIZE_BLOCKS];
 
+#if NAND_TESTS
 /* One-shot program-fail injection state, used by fmc_test_write to simulate
  * a NAND_CMD_STATUS FAIL on a specific block without needing real flash
  * wear-out.  Armed by fmc_inject_pgm_fail blk=N; consumed (cleared) when the
  * next matching write is attempted. */
 static int inject_pgm_fail_armed    = 0;
 static uint32_t inject_pgm_fail_blk = 0;
+#endif
 
 volatile int fmc_flush_active = 0;
 
@@ -506,6 +388,7 @@ static HAL_StatusTypeDef read_block(uint32_t blk, uint8_t *buf)
    return HAL_OK;
 }
 
+#if NAND_TESTS
 static HAL_StatusTypeDef write_block(uint32_t blk, const uint8_t *buf)
 {
    for (uint32_t pg = 0; pg < hnand.Config.BlockSize; pg++)
@@ -513,12 +396,7 @@ static HAL_StatusTypeDef write_block(uint32_t blk, const uint8_t *buf)
          return HAL_ERROR;
    return HAL_OK;
 }
-
-static inline uint32_t le32(const uint8_t *p, uint32_t o)
-{
-   return (uint32_t)p[o] | ((uint32_t)p[o + 1] << 8U) |
-          ((uint32_t)p[o + 2] << 16U) | ((uint32_t)p[o + 3] << 24U);
-}
+#endif
 
 static void print_mbs(uint32_t bytes, uint32_t elapsed_ms)
 {
@@ -719,6 +597,24 @@ void fmc_erase_range(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    erase_range(arg1, arg2);
 }
 
+/* Byte sum of a partition table up to its checksum field. */
+static uint32_t pt_sum(const struct nand_pt *pt)
+{
+   uint32_t sum     = 0;
+   const uint8_t *b = (const uint8_t *)pt;
+   for (uint32_t i = 0; i < (uint32_t)offsetof(struct nand_pt, checksum); i++)
+      sum += b[i];
+   return sum;
+}
+
+#if NAND_TESTS
+
+static inline uint32_t le32(const uint8_t *p, uint32_t o)
+{
+   return (uint32_t)p[o] | ((uint32_t)p[o + 1] << 8U) |
+          ((uint32_t)p[o + 2] << 16U) | ((uint32_t)p[o + 3] << 24U);
+}
+
 static void check_boot_block(uint32_t blk)
 {
    my_printf("boot check: block %lu\r\n", (unsigned long)blk);
@@ -786,16 +682,6 @@ static void check_boot_block(uint32_t blk)
    else
       my_printf("  checksum MISMATCH computed 0x%08lx stored 0x%08lx\r\n",
                 (unsigned long)computed, (unsigned long)checksum);
-}
-
-/* Byte sum of a partition table up to its checksum field. */
-static uint32_t pt_sum(const struct nand_pt *pt)
-{
-   uint32_t sum     = 0;
-   const uint8_t *b = (const uint8_t *)pt;
-   for (uint32_t i = 0; i < (uint32_t)offsetof(struct nand_pt, checksum); i++)
-      sum += b[i];
-   return sum;
 }
 
 static void check_partition_table(void)
@@ -879,8 +765,7 @@ void fmc_test_write(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 
    /* If called with "blk=N" restrict the run to a single block.  This both
     * supports the targeted program-fail injection path and keeps the
-    * runtime under the bench step's 10 s sentinel timeout.  Calibration
-    * and settings lie past the range either way. */
+    * run short.  Calibration and settings lie past the range either way. */
    if (argc >= 1 && !nand_writable(arg1)) {
       my_printf("fmc_test_write: block %lu is kept\r\n", (unsigned long)arg1);
       return;
@@ -955,7 +840,7 @@ void fmc_inject_pgm_fail(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 /* Helper for fmc_corrupt_pt / fmc_corrupt_dtb: erase one physical block,
  * then program a deterministic non-0xFF pattern (0x55) into every page.
  * Programming a single non-erased pattern over a freshly-erased block is
- * a small, contained primitive that the bench can call from the
+ * a small, contained primitive that a test can call from the
  * bootloader prompt (no Linux trip required) to wipe the primary PT or
  * DTB copies while leaving the mirror slots (blocks 44/45) untouched.
  * Returns 0 on success, -1 on any HAL error.
@@ -1069,6 +954,8 @@ void fmc_test_read(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    print_mbs(n * BLOCK_BYTES, elapsed);
    my_printf("\r\n");
 }
+
+#endif // NAND_TESTS
 
 void fmc_scan(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
@@ -1372,14 +1259,13 @@ static int dtb_magic_ok(uint32_t addr)
 /* Load DTB partition and patch initrd addresses if present.  DTB is optional;
  * returns 0 if dtb_p is NULL (bare kernel boot).
  *
- * The DTB block can be corrupted independently of the PT (the mission's
- * dtb-corruption step uses `flash_erase` + random `nandwrite` on the dtb
- * MTD partition). If the primary copy does not have the FDT magic at
- * DEF_DTB_ADDR after loading, fall back to the DTB mirror at fixed
- * physical block NAND_BLOCK_DTB_MIRROR. We log `dtb: bad magic` on the
- * primary miss and `dtb: using mirror` once the mirror read produces a
- * valid header. The mirror is read directly by physical block (one
- * block; the on-flash DTB has always fit in one block). */
+ * The DTB block can be corrupted independently of the PT (for instance by
+ * `flash_erase` + random `nandwrite` on the dtb MTD partition). If the
+ * primary copy does not have the FDT magic at DEF_DTB_ADDR after loading,
+ * fall back to the DTB mirror at fixed physical block NAND_BLOCK_DTB_MIRROR.
+ * We log `dtb: bad magic` on the primary miss and `dtb: using mirror` once
+ * the mirror read produces a valid header. The mirror is read directly by
+ * physical block (one block; the on-flash DTB has always fit in one block). */
 static int load_dtb(const struct nand_part *dtb_p, int have_initrd,
                     uint32_t initrd_end)
 {
@@ -1527,10 +1413,12 @@ void fmc_bload(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
           0) {
          my_printf(
              "kernel: HASH block did not answer, hashing in software\r\n");
-         bload_kernel_sha256_compute((const uint8_t *)DEF_LINUX_ADDR, hash_len,
-                                     digest);
+         sha256((const uint8_t *)DEF_LINUX_ADDR, hash_len, digest);
       }
-      if (memcmp(digest, pt->kernel_sha256, 32) != 0) {
+      uint8_t diff = 0;
+      for (int i = 0; i < 32; i++)
+         diff |= (uint8_t)(digest[i] ^ pt->kernel_sha256[i]);
+      if (diff != 0) {
          my_printf("kernel: hash mismatch\r\n");
          my_printf("bload: refused\r\n");
          return;

@@ -24,7 +24,7 @@
 
 /* Built by scripts/mksplash.py; the pixels are already in the panel's
  * format and at their final size, so drawing is a row copy.  The font is
- * the system's own status-bar face, kept as 8-bit coverage. */
+ * the status bar's face, kept as 8-bit coverage. */
 struct splash_hdr {
    char magic[8];
    uint32_t version;

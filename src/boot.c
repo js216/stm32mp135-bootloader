@@ -55,8 +55,13 @@ void boot_jump(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 #endif
 
    char cause[40];
-   snprintf(cause, sizeof(cause), "reset_cause=%s,0x%08" PRIX32,
-            reset_cause(), reset_flags);
+   const int n = snprintf_(cause, sizeof(cause), "reset_cause=%s,0x%08" PRIX32,
+                           reset_cause(), reset_flags);
+   if (n < 0 || (size_t)n >= sizeof(cause)) {
+      my_printf(
+          "jump: the reset cause does not fit the kernel command line\r\n");
+      return;
+   }
    dtb_append_bootarg(cause);
 
    my_printf("Jumping to address 0x%" PRIX32 "...\r\n", addr);
