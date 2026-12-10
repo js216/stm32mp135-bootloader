@@ -357,7 +357,7 @@ static const struct cmd cmd_list[] = {
     {
      .name         = "mbr_load",
      .syntax       = "",
-     .summary      = "Load MBR partitions",
+     .summary      = "Print the SD card's MBR partition table",
      .defaults     = NULL,
      .num_defaults = 0,
      .handler      = sd_print_mbr,

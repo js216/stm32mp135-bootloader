@@ -41,6 +41,7 @@ SD_HandleTypeDef sd_handle;
 
 /* The MMU tables, which sysram.ld places after the DTB. */
 extern uint32_t mmu_tables[];
+extern uint32_t mmu_tables_end[];
 
 static int sd_kernel_loaded = 0;
 
@@ -282,8 +283,6 @@ void load_sd_cmd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    uint32_t lba  = DEF_LINUX_BLK;
    uint32_t dest = DEF_LINUX_ADDR;
 
-   my_printf("load_sd_cmd() called.\r\n");
-
    if (argc >= 1)
       n = arg1;
 
@@ -293,8 +292,21 @@ void load_sd_cmd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    if (argc >= 3)
       dest = arg3;
 
-   sd_kernel_loaded =
-       (sd_read(lba, n, dest, DRAM_MEM_BASE + DDR_MEM_SIZE) == 0);
+   /* The MMU tables are in DDR, and the panel is scanned out of its top. */
+#if LCD_DISPLAY
+   const uint32_t top = LCD_FB_ADDR;
+#else
+   const uint32_t top = DRAM_MEM_BASE + DDR_MEM_SIZE;
+#endif
+   const uint64_t end = (uint64_t)dest + ((uint64_t)n * BLOCK_SIZE);
+   if (dest < (uint32_t)mmu_tables_end && end > (uint32_t)mmu_tables) {
+      my_printf("load_sd: 0x%08" PRIX32 "..0x%08" PRIX32
+                " would overwrite the MMU tables\r\n",
+                dest, (uint32_t)end);
+      sd_kernel_loaded = 0;
+      return;
+   }
+   sd_kernel_loaded = (sd_read(lba, n, dest, top) == 0);
 }
 
 #else // NAND_FLASH
