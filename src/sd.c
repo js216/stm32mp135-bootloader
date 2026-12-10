@@ -35,11 +35,14 @@ SD_HandleTypeDef sd_handle;
 #include "stm32mp13xx_hal_sd.h"
 #include "stm32mp13xx_ll_sdmmc.h"
 #include <inttypes.h>
-#include <stdbool.h>
 #include <stdint.h>
 
 #define BLOCK_SIZE 512U
-#define DDR_SIZE   0x20000000U // 512 MB
+
+/* The MMU tables, which sysram.ld places after the DTB. */
+extern uint32_t mmu_tables[];
+
+static int sd_kernel_loaded = 0;
 
 struct mbr_partition {
    uint8_t boot_flag;
@@ -100,24 +103,34 @@ void sd_init(void)
       ;
 }
 
-static void sd_read(uint32_t lba, uint32_t num_blocks, uint32_t dest_addr)
+/* Reads num_blocks from lba to dest_addr, refusing a read that would pass
+ * end or the end of the card.  Returns 0 on success. */
+static int sd_read(uint32_t lba, uint32_t num_blocks, uint32_t dest_addr,
+                   uint32_t end)
 {
-   if (num_blocks == 0)
-      num_blocks = 1;
+   const uint64_t last = (uint64_t)lba + num_blocks;
+   const uint64_t stop =
+       (uint64_t)dest_addr + ((uint64_t)num_blocks * BLOCK_SIZE);
 
+   if (num_blocks == 0U) {
+      my_printf("ERROR: nothing to read\r\n");
+      return -1;
+   }
    if (dest_addr < DRAM_MEM_BASE) {
       my_printf("ERROR: 0x%" PRIX32 " is below DDR\r\n", dest_addr);
-      return;
+      return -1;
    }
-
-   // check for overflow / underflow
-   const uint64_t end_addr =
-       (uint64_t)dest_addr + ((uint64_t)num_blocks * BLOCK_SIZE);
-   const bool overfl  = end_addr > (uint64_t)DRAM_MEM_BASE + DDR_SIZE;
-   const bool underfl = end_addr < DRAM_MEM_BASE;
-   if (overfl || underfl) {
-      my_printf("ERROR: SD read would overflow DDR!\r\n");
-      return;
+   if (stop > end) {
+      my_printf("ERROR: %" PRIu32 " blocks at 0x%" PRIX32 " pass 0x%" PRIX32
+                "\r\n",
+                num_blocks, dest_addr, end);
+      return -1;
+   }
+   if (last > sd_block_count()) {
+      my_printf("ERROR: LBA %" PRIu32 "+%" PRIu32
+                " passes the end of the card\r\n",
+                lba, num_blocks);
+      return -1;
    }
 
    my_printf("Copying %" PRIu32 " blocks from LBA %" PRIu32
@@ -140,6 +153,7 @@ static void sd_read(uint32_t lba, uint32_t num_blocks, uint32_t dest_addr)
 
    __enable_irq();
    L1C_CleanInvalidateDCacheAll();
+   return 0;
 }
 
 int sd_read_blocks(uint32_t lba, uint8_t *buf, uint32_t num_blocks)
@@ -195,7 +209,8 @@ static void parse_mbr_entry(uint8_t *buffer, struct mbr_partition *p)
 static int get_mbr_table(struct mbr_partition *table)
 {
    uint8_t *sector = (uint8_t *)DRAM_MEM_BASE;
-   sd_read(0, 1, DRAM_MEM_BASE);
+   if (sd_read(0, 1, DRAM_MEM_BASE, DRAM_MEM_BASE + BLOCK_SIZE) != 0)
+      return 0;
 
    if (sector[510] != 0x55 || sector[511] != 0xAA) {
       my_printf("No valid MBR signature!\r\n");
@@ -227,6 +242,11 @@ void sd_print_mbr(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    }
 }
 
+int sd_is_kernel_loaded(void)
+{
+   return sd_kernel_loaded;
+}
+
 void sd_load_mbr(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
    (void)argc;
@@ -236,16 +256,24 @@ void sd_load_mbr(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 
    struct mbr_partition table[4];
 
-   if (!get_mbr_table(table)) {
-      my_printf("No MBR found: nothing to copy.");
+   sd_kernel_loaded = 0;
+   if (!get_mbr_table(table))
+      return;
+
+   if (table[0].type == 0) {
+      my_printf("No kernel partition\r\n");
       return;
    }
+   if (sd_read(table[0].lba_start, table[0].num_sectors, DEF_LINUX_ADDR,
+               DEF_DTB_ADDR) != 0)
+      return;
 
-   if (table[0].type != 0)
-      sd_read(table[0].lba_start, table[0].num_sectors, DEF_LINUX_ADDR);
+   if ((table[1].type != 0) &&
+       (sd_read(table[1].lba_start, table[1].num_sectors, DEF_DTB_ADDR,
+                (uint32_t)mmu_tables) != 0))
+      return;
 
-   if (table[1].type != 0)
-      sd_read(table[1].lba_start, table[1].num_sectors, DEF_DTB_ADDR);
+   sd_kernel_loaded = 1;
 }
 
 void load_sd_cmd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
@@ -265,7 +293,8 @@ void load_sd_cmd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    if (argc >= 3)
       dest = arg3;
 
-   sd_read(lba, n, dest);
+   sd_kernel_loaded =
+       (sd_read(lba, n, dest, DRAM_MEM_BASE + DDR_MEM_SIZE) == 0);
 }
 
 #else // NAND_FLASH

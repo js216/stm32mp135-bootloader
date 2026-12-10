@@ -24,6 +24,7 @@ int sd_write_blocks(uint32_t lba, const uint8_t *buf, uint32_t num_blocks);
 uint32_t sd_block_count(void);
 void sd_print_mbr(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
 void sd_load_mbr(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3);
+int sd_is_kernel_loaded(void);
 #endif
 
 #endif // SD_H

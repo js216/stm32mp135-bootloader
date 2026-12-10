@@ -164,6 +164,7 @@ SECTIONS
        . = . + TTB_L1_SIZE;
        . = . + TTB_L2_SIZE * 4;
     } > DDR_HIGH
+    mmu_tables = TTB;
 
 
     /* User_heap_stack section, used to check that there is enough RAM left */

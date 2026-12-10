@@ -13,6 +13,8 @@
 #include "dtb.h"
 #if NAND_FLASH
 #include "fmc.h"
+#else
+#include "sd.h"
 #endif
 #include "printf.h"
 #include "setup.h"
@@ -48,11 +50,14 @@ void boot_jump(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
       addr = arg1;
 
 #if NAND_FLASH
-   if (!fmc_is_kernel_loaded()) {
+   const int loaded = fmc_is_kernel_loaded();
+#else
+   const int loaded = sd_is_kernel_loaded();
+#endif
+   if (!loaded) {
       my_printf("jump: no kernel loaded\r\n");
       return;
    }
-#endif
 
    char cause[40];
    const int n = snprintf_(cause, sizeof(cause), "reset_cause=%s,0x%08" PRIX32,
