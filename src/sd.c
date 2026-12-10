@@ -105,12 +105,9 @@ static void sd_read(uint32_t lba, uint32_t num_blocks, uint32_t dest_addr)
    if (num_blocks == 0)
       num_blocks = 1;
 
-   // starting address sanity check
    if (dest_addr < DRAM_MEM_BASE) {
-      my_printf("Note: Adjusting DDR addr from 0x%" PRIX32 " to 0x%" PRIX32
-                "\r\n",
-                dest_addr, (uint32_t)DRAM_MEM_BASE);
-      dest_addr = DRAM_MEM_BASE;
+      my_printf("ERROR: 0x%" PRIX32 " is below DDR\r\n", dest_addr);
+      return;
    }
 
    // check for overflow / underflow
@@ -253,8 +250,9 @@ void sd_load_mbr(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 
 void load_sd_cmd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
-   uint32_t n   = DEF_LINUX_LEN;
-   uint32_t lba = DEF_LINUX_BLK;
+   uint32_t n    = DEF_LINUX_LEN;
+   uint32_t lba  = DEF_LINUX_BLK;
+   uint32_t dest = DEF_LINUX_ADDR;
 
    my_printf("load_sd_cmd() called.\r\n");
 
@@ -264,7 +262,10 @@ void load_sd_cmd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
    if (argc >= 2)
       lba = arg2;
 
-   sd_read(lba, n, arg3);
+   if (argc >= 3)
+      dest = arg3;
+
+   sd_read(lba, n, dest);
 }
 
 #else // NAND_FLASH
