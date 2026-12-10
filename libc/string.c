@@ -15,102 +15,102 @@
 #ifdef __clang__
 #define NO_LIBCALLS __attribute__((no_builtin))
 #else
-#define NO_LIBCALLS                                                            \
-   __attribute__((optimize("no-tree-loop-distribute-patterns")))
+#define NO_LIBCALLS \
+	__attribute__((optimize("no-tree-loop-distribute-patterns")))
 #endif
 
 NO_LIBCALLS void *memcpy(void *restrict dst, const void *restrict src, size_t n)
 {
-   uint8_t *d       = dst;
-   const uint8_t *s = src;
+	uint8_t *d = dst;
+	const uint8_t *s = src;
 
-   /* Words where both ends are aligned alike: the DDR and MSC buffers are
+	/* Words where both ends are aligned alike: the DDR and MSC buffers are
     * megabytes. */
-   if ((((uintptr_t)d ^ (uintptr_t)s) & 3U) == 0U) {
-      while (n && ((uintptr_t)d & 3U)) {
-         *d++ = *s++;
-         n--;
-      }
-      uint32_t *dw       = (uint32_t *)(uintptr_t)d;
-      const uint32_t *sw = (const uint32_t *)(uintptr_t)s;
-      for (; n >= 4U; n -= 4U)
-         *dw++ = *sw++;
-      d = (uint8_t *)dw;
-      s = (const uint8_t *)sw;
-   }
-   while (n--)
-      *d++ = *s++;
-   return dst;
+	if ((((uintptr_t)d ^ (uintptr_t)s) & 3U) == 0U) {
+		while (n && ((uintptr_t)d & 3U)) {
+			*d++ = *s++;
+			n--;
+		}
+		uint32_t *dw = (uint32_t *)(uintptr_t)d;
+		const uint32_t *sw = (const uint32_t *)(uintptr_t)s;
+		for (; n >= 4U; n -= 4U)
+			*dw++ = *sw++;
+		d = (uint8_t *)dw;
+		s = (const uint8_t *)sw;
+	}
+	while (n--)
+		*d++ = *s++;
+	return dst;
 }
 
 NO_LIBCALLS void *memset(void *dst, int c, size_t n)
 {
-   uint8_t *d       = dst;
-   const uint8_t b  = (uint8_t)c;
-   const uint32_t w = 0x01010101U * b;
+	uint8_t *d = dst;
+	const uint8_t b = (uint8_t)c;
+	const uint32_t w = 0x01010101U * b;
 
-   while (n && ((uintptr_t)d & 3U)) {
-      *d++ = b;
-      n--;
-   }
-   uint32_t *dw = (uint32_t *)(uintptr_t)d;
-   for (; n >= 4U; n -= 4U)
-      *dw++ = w;
-   d = (uint8_t *)dw;
-   while (n--)
-      *d++ = b;
-   return dst;
+	while (n && ((uintptr_t)d & 3U)) {
+		*d++ = b;
+		n--;
+	}
+	uint32_t *dw = (uint32_t *)(uintptr_t)d;
+	for (; n >= 4U; n -= 4U)
+		*dw++ = w;
+	d = (uint8_t *)dw;
+	while (n--)
+		*d++ = b;
+	return dst;
 }
 
 size_t strlen(const char *s)
 {
-   const char *p = s;
+	const char *p = s;
 
-   while (*p)
-      p++;
-   return (size_t)(p - s);
+	while (*p)
+		p++;
+	return (size_t)(p - s);
 }
 
 int strcmp(const char *a, const char *b)
 {
-   while (*a && (*a == *b)) {
-      a++;
-      b++;
-   }
-   return (int)(unsigned char)*a - (int)(unsigned char)*b;
+	while (*a && (*a == *b)) {
+		a++;
+		b++;
+	}
+	return (int)(unsigned char)*a - (int)(unsigned char)*b;
 }
 
 int strncmp(const char *a, const char *b, size_t n)
 {
-   for (; n; n--, a++, b++) {
-      if (*a != *b)
-         return (int)(unsigned char)*a - (int)(unsigned char)*b;
-      if (!*a)
-         return 0;
-   }
-   return 0;
+	for (; n; n--, a++, b++) {
+		if (*a != *b)
+			return (int)(unsigned char)*a - (int)(unsigned char)*b;
+		if (!*a)
+			return 0;
+	}
+	return 0;
 }
 
 NO_LIBCALLS char *strncpy(char *restrict dst, const char *restrict src,
-                          size_t n)
+			  size_t n)
 {
-   size_t i = 0;
+	size_t i = 0;
 
-   for (; i < n && src[i]; i++)
-      dst[i] = src[i];
-   for (; i < n; i++)
-      dst[i] = '\0';
-   return dst;
+	for (; i < n && src[i]; i++)
+		dst[i] = src[i];
+	for (; i < n; i++)
+		dst[i] = '\0';
+	return dst;
 }
 
 char *strchr(const char *s, int c)
 {
-   const char ch = (char)c;
+	const char ch = (char)c;
 
-   for (;; s++) {
-      if (*s == ch)
-         return (char *)s;
-      if (!*s)
-         return NULL;
-   }
+	for (;; s++) {
+		if (*s == ch)
+			return (char *)s;
+		if (!*s)
+			return NULL;
+	}
 }

@@ -46,19 +46,19 @@ extern "C" {
  */
 
 typedef struct {
-   uint32_t IC1Polarity; /*!< Specifies the active edge of the input signal.
+	uint32_t IC1Polarity; /*!< Specifies the active edge of the input signal.
                               This parameter can be a value of @ref
                             TIM_Input_Capture_Polarity */
 
-   uint32_t IC1Prescaler; /*!< Specifies the Input Capture Prescaler.
+	uint32_t IC1Prescaler; /*!< Specifies the Input Capture Prescaler.
                                This parameter can be a value of @ref
                              TIM_Input_Capture_Prescaler */
 
-   uint32_t IC1Filter; /*!< Specifies the input capture filter.
+	uint32_t IC1Filter; /*!< Specifies the input capture filter.
                             This parameter can be a number between Min_Data =
                           0x0 and Max_Data = 0xF */
 
-   uint32_t Commutation_Delay; /*!< Specifies the pulse value to be loaded into
+	uint32_t Commutation_Delay; /*!< Specifies the pulse value to be loaded into
                                   the Capture Compare Register. This parameter
                                   can be a number between Min_Data = 0x0000 and
                                   Max_Data = 0xFFFF */
@@ -68,14 +68,13 @@ typedef struct {
  * @brief  TIM Break/Break2 input configuration
  */
 typedef struct {
-   uint32_t Source; /*!< Specifies the source of the timer break input.
+	uint32_t Source; /*!< Specifies the source of the timer break input.
                          This parameter can be a value of @ref
                        TIMEx_Break_Input_Source */
-   uint32_t Enable; /*!< Specifies whether or not the break input source is
+	uint32_t Enable; /*!< Specifies whether or not the break input source is
                        enabled. This parameter can be a value of @ref
                        TIMEx_Break_Input_Source_Enable */
-   uint32_t
-       Polarity; /*!< Specifies the break input source polarity.
+	uint32_t Polarity; /*!< Specifies the break input source polarity.
                       This parameter can be a value of @ref
                     TIMEx_Break_Input_Source_Polarity Not relevant when analog
                     watchdog output of the DFSDM1 used as break input source */
@@ -94,98 +93,109 @@ typedef struct {
 /** @defgroup TIMEx_Remap TIM Extended Remapping
  * @{
  */
-#define TIM_TIM1_ETR_GPIO                                                      \
-   0x00000000U /* !< TIM1_ETR is                                               \
+#define TIM_TIM1_ETR_GPIO \
+	0x00000000U /* !< TIM1_ETR is                                               \
                 connected to GPIO */
-#define TIM_TIM1_ETR_ADC1_AWD1                                                 \
-   (TIM1_AF1_ETRSEL_1 | TIM1_AF1_ETRSEL_0) /* !< TIM1_ETR is                   \
+#define TIM_TIM1_ETR_ADC1_AWD1 \
+	(TIM1_AF1_ETRSEL_1 |   \
+	 TIM1_AF1_ETRSEL_0) /* !< TIM1_ETR is                   \
                                             connected to ADC1 AWD1 */
-#define TIM_TIM1_ETR_ADC1_AWD2                                                 \
-   (TIM1_AF1_ETRSEL_2) /* !< TIM1_ETR is                                       \
+#define TIM_TIM1_ETR_ADC1_AWD2 \
+	(TIM1_AF1_ETRSEL_2) /* !< TIM1_ETR is                                       \
                         connected to ADC1 AWD2 */
-#define TIM_TIM1_ETR_ADC1_AWD3                                                 \
-   (TIM1_AF1_ETRSEL_2 | TIM1_AF1_ETRSEL_0) /* !< TIM1_ETR is                   \
+#define TIM_TIM1_ETR_ADC1_AWD3 \
+	(TIM1_AF1_ETRSEL_2 |   \
+	 TIM1_AF1_ETRSEL_0) /* !< TIM1_ETR is                   \
                                             connected to ADC1 AWD3 */
-#define TIM_TIM1_ETR_ADC2_AWD1                                                 \
-   (TIM1_AF1_ETRSEL_2 | TIM1_AF1_ETRSEL_1) /* !< TIM1_ETR is                   \
+#define TIM_TIM1_ETR_ADC2_AWD1 \
+	(TIM1_AF1_ETRSEL_2 |   \
+	 TIM1_AF1_ETRSEL_1) /* !< TIM1_ETR is                   \
                                             connected to ADC3 AWD1 */
-#define TIM_TIM1_ETR_ADC2_AWD2                                                 \
-   (TIM1_AF1_ETRSEL_2 | TIM1_AF1_ETRSEL_1 |                                    \
-    TIM1_AF1_ETRSEL_0) /* !< TIM1_ETR is                                       \
+#define TIM_TIM1_ETR_ADC2_AWD2                   \
+	(TIM1_AF1_ETRSEL_2 | TIM1_AF1_ETRSEL_1 | \
+	 TIM1_AF1_ETRSEL_0) /* !< TIM1_ETR is                                       \
                         connected to ADC3 AWD2 */
-#define TIM_TIM1_ETR_ADC2_AWD3                                                 \
-   TIM1_AF1_ETRSEL_3 /* !< TIM1_ETR is                                         \
+#define TIM_TIM1_ETR_ADC2_AWD3 \
+	TIM1_AF1_ETRSEL_3 /* !< TIM1_ETR is                                         \
                       connected to ADC3 AWD3 */
 
-#define TIM_TIM8_ETR_GPIO                                                      \
-   0x00000000U /* !< TIM8_ETR is                                               \
+#define TIM_TIM8_ETR_GPIO \
+	0x00000000U /* !< TIM8_ETR is                                               \
                 connected to GPIO */
-#define TIM_TIM8_ETR_ADC1_AWD1                                                 \
-   (TIM8_AF1_ETRSEL_1 | TIM8_AF1_ETRSEL_0) /* !< TIM8_ETR is                   \
+#define TIM_TIM8_ETR_ADC1_AWD1 \
+	(TIM8_AF1_ETRSEL_1 |   \
+	 TIM8_AF1_ETRSEL_0) /* !< TIM8_ETR is                   \
                                             connected to ADC1 AWD1 */
-#define TIM_TIM8_ETR_ADC1_AWD2                                                 \
-   (TIM8_AF1_ETRSEL_2) /* !< TIM8_ETR is                                       \
+#define TIM_TIM8_ETR_ADC1_AWD2 \
+	(TIM8_AF1_ETRSEL_2) /* !< TIM8_ETR is                                       \
                         connected to ADC1 AWD2 */
-#define TIM_TIM8_ETR_ADC1_AWD3                                                 \
-   (TIM8_AF1_ETRSEL_2 | TIM8_AF1_ETRSEL_0) /* !< TIM8_ETR is                   \
+#define TIM_TIM8_ETR_ADC1_AWD3 \
+	(TIM8_AF1_ETRSEL_2 |   \
+	 TIM8_AF1_ETRSEL_0) /* !< TIM8_ETR is                   \
                                             connected to ADC1 AWD3 */
-#define TIM_TIM8_ETR_ADC2_AWD1                                                 \
-   (TIM8_AF1_ETRSEL_2 | TIM8_AF1_ETRSEL_1) /* !< TIM8_ETR is                   \
+#define TIM_TIM8_ETR_ADC2_AWD1 \
+	(TIM8_AF1_ETRSEL_2 |   \
+	 TIM8_AF1_ETRSEL_1) /* !< TIM8_ETR is                   \
                                             connected to ADC3 AWD1 */
-#define TIM_TIM8_ETR_ADC2_AWD2                                                 \
-   (TIM8_AF1_ETRSEL_2 | TIM8_AF1_ETRSEL_1 |                                    \
-    TIM8_AF1_ETRSEL_0) /* !< TIM8_ETR is                                       \
+#define TIM_TIM8_ETR_ADC2_AWD2                   \
+	(TIM8_AF1_ETRSEL_2 | TIM8_AF1_ETRSEL_1 | \
+	 TIM8_AF1_ETRSEL_0) /* !< TIM8_ETR is                                       \
                         connected to ADC3 AWD2 */
-#define TIM_TIM8_ETR_ADC2_AWD3                                                 \
-   TIM8_AF1_ETRSEL_3 /* !< TIM8_ETR is                                         \
+#define TIM_TIM8_ETR_ADC2_AWD3 \
+	TIM8_AF1_ETRSEL_3 /* !< TIM8_ETR is                                         \
                       connected to ADC3 AWD3 */
 
-#define TIM_TIM2_ETR_GPIO                                                      \
-   0x00000000U /* !< TIM2_ETR is                                               \
+#define TIM_TIM2_ETR_GPIO \
+	0x00000000U /* !< TIM2_ETR is                                               \
                 connected to GPIO */
-#define TIM_TIM2_ETR_RCC_LSE                                                   \
-   (TIM2_AF1_ETRSEL_1 | TIM2_AF1_ETRSEL_0) /* !< TIM2_ETR is                   \
+#define TIM_TIM2_ETR_RCC_LSE \
+	(TIM2_AF1_ETRSEL_1 | \
+	 TIM2_AF1_ETRSEL_0) /* !< TIM2_ETR is                   \
                                             connected to RCC LSE */
-#define TIM_TIM2_ETR_SAI1_FSA                                                  \
-   (TIM2_AF1_ETRSEL_2) /* !< TIM2_ETR is                                       \
+#define TIM_TIM2_ETR_SAI1_FSA \
+	(TIM2_AF1_ETRSEL_2) /* !< TIM2_ETR is                                       \
                         connected to SAI1 FS_A */
-#define TIM_TIM2_ETR_SAI1_FSB                                                  \
-   (TIM2_AF1_ETRSEL_2 | TIM2_AF1_ETRSEL_0) /* !< TIM2_ETR is                   \
+#define TIM_TIM2_ETR_SAI1_FSB \
+	(TIM2_AF1_ETRSEL_2 |  \
+	 TIM2_AF1_ETRSEL_0) /* !< TIM2_ETR is                   \
                                             connected to SAI1 FS_B */
-#define TIM_TIM2_ETR_ETH1_PPS                                                  \
-   (TIM2_AF1_ETRSEL_2 | TIM2_AF1_ETRSEL_1) /* !< TIM2_ETR is                   \
+#define TIM_TIM2_ETR_ETH1_PPS \
+	(TIM2_AF1_ETRSEL_2 |  \
+	 TIM2_AF1_ETRSEL_1) /* !< TIM2_ETR is                   \
                                             connected to ETH1 PPS */
-#define TIM_TIM2_ETR_ETH2_PPS                                                  \
-   (TIM2_AF1_ETRSEL_2 | TIM2_AF1_ETRSEL_1 |                                    \
-    TIM2_AF1_ETRSEL_0) /* !< TIM2_ETR is                                       \
+#define TIM_TIM2_ETR_ETH2_PPS                    \
+	(TIM2_AF1_ETRSEL_2 | TIM2_AF1_ETRSEL_1 | \
+	 TIM2_AF1_ETRSEL_0) /* !< TIM2_ETR is                                       \
                         connected to ETH2 PPS */
 
-#define TIM_TIM3_ETR_GPIO                                                      \
-   0x00000000U /* !< TIM3_ETR is                                               \
+#define TIM_TIM3_ETR_GPIO \
+	0x00000000U /* !< TIM3_ETR is                                               \
                 connected to GPIO */
-#define TIM_TIM3_ETR_ETH1_PPS                                                  \
-   (TIM3_AF1_ETRSEL_2 | TIM3_AF1_ETRSEL_1) /* !< TIM3_ETR is                   \
+#define TIM_TIM3_ETR_ETH1_PPS \
+	(TIM3_AF1_ETRSEL_2 |  \
+	 TIM3_AF1_ETRSEL_1) /* !< TIM3_ETR is                   \
                                             connected to ETH1 PPS */
-#define TIM_TIM3_ETR_ETH2_PPS                                                  \
-   (TIM3_AF1_ETRSEL_2 | TIM3_AF1_ETRSEL_1 |                                    \
-    TIM3_AF1_ETRSEL_0) /* !< TIM3_ETR is                                       \
+#define TIM_TIM3_ETR_ETH2_PPS                    \
+	(TIM3_AF1_ETRSEL_2 | TIM3_AF1_ETRSEL_1 | \
+	 TIM3_AF1_ETRSEL_0) /* !< TIM3_ETR is                                       \
                         connected to ETH2 PPS */
 
-#define TIM_TIM4_ETR_GPIO                                                      \
-   0x00000000U /* !< TIM4_ETR is                                               \
+#define TIM_TIM4_ETR_GPIO \
+	0x00000000U /* !< TIM4_ETR is                                               \
                 connected to GPIO */
 
-#define TIM_TIM5_ETR_GPIO                                                      \
-   0x00000000U /* !< TIM5_ETR is                                               \
+#define TIM_TIM5_ETR_GPIO \
+	0x00000000U /* !< TIM5_ETR is                                               \
                 connected to GPIO */
-#define TIM_TIM5_ETR_SAI2_FSA                                                  \
-   TIM5_AF1_ETRSEL_0 /* !< TIM5_ETR is                                         \
+#define TIM_TIM5_ETR_SAI2_FSA \
+	TIM5_AF1_ETRSEL_0 /* !< TIM5_ETR is                                         \
                       connected to SAI2 FS_A */
-#define TIM_TIM5_ETR_SAI2_FSB                                                  \
-   TIM5_AF1_ETRSEL_1 /* !< TIM5_ETR is                                         \
+#define TIM_TIM5_ETR_SAI2_FSB \
+	TIM5_AF1_ETRSEL_1 /* !< TIM5_ETR is                                         \
                       connected to SAI2 FS_B */
-#define TIM_TIM5_ETR_OTG_SOF                                                   \
-   (TIM5_AF1_ETRSEL_1 | TIM5_AF1_ETRSEL_0) /* !< TIM5_ETR is                   \
+#define TIM_TIM5_ETR_OTG_SOF \
+	(TIM5_AF1_ETRSEL_1 | \
+	 TIM5_AF1_ETRSEL_0) /* !< TIM5_ETR is                   \
                                             connected to OTG SOF */
 /**
  * @}
@@ -194,7 +204,7 @@ typedef struct {
 /** @defgroup TIMEx_Break_Input TIM Extended Break input
  * @{
  */
-#define TIM_BREAKINPUT_BRK  0x00000001U /*!< Timer break input  */
+#define TIM_BREAKINPUT_BRK 0x00000001U /*!< Timer break input  */
 #define TIM_BREAKINPUT_BRK2 0x00000002U /*!< Timer break2 input */
 /**
  * @}
@@ -203,10 +213,10 @@ typedef struct {
 /** @defgroup TIMEx_Break_Input_Source TIM Extended Break input source
  * @{
  */
-#define TIM_BREAKINPUTSOURCE_BKIN                                              \
-   0x00000001U /*!< An external source (GPIO) is connected to the BKIN pin  */
-#define TIM_BREAKINPUTSOURCE_DFSDM1                                            \
-   0x00000008U /*!< The analog watchdog output of the DFSDM1 peripheral is     \
+#define TIM_BREAKINPUTSOURCE_BKIN \
+	0x00000001U /*!< An external source (GPIO) is connected to the BKIN pin  */
+#define TIM_BREAKINPUTSOURCE_DFSDM1 \
+	0x00000008U /*!< The analog watchdog output of the DFSDM1 peripheral is     \
                   connected to the break input */
 /**
  * @}
@@ -216,10 +226,10 @@ typedef struct {
  * enabling
  * @{
  */
-#define TIM_BREAKINPUTSOURCE_DISABLE                                           \
-   0x00000000U /*!< Break input source is disabled */
-#define TIM_BREAKINPUTSOURCE_ENABLE                                            \
-   0x00000001U /*!< Break input source is enabled */
+#define TIM_BREAKINPUTSOURCE_DISABLE \
+	0x00000000U /*!< Break input source is disabled */
+#define TIM_BREAKINPUTSOURCE_ENABLE \
+	0x00000001U /*!< Break input source is enabled */
 /**
  * @}
  */
@@ -228,10 +238,10 @@ typedef struct {
  * polarity
  * @{
  */
-#define TIM_BREAKINPUTSOURCE_POLARITY_LOW                                      \
-   0x00000001U /*!< Break input source is active low */
-#define TIM_BREAKINPUTSOURCE_POLARITY_HIGH                                     \
-   0x00000000U /*!< Break input source is active_high */
+#define TIM_BREAKINPUTSOURCE_POLARITY_LOW \
+	0x00000001U /*!< Break input source is active low */
+#define TIM_BREAKINPUTSOURCE_POLARITY_HIGH \
+	0x00000000U /*!< Break input source is active_high */
 /**
  * @}
  */
@@ -266,10 +276,10 @@ typedef struct {
 #define TIM_TIM4_TI4_GPIO 0x00000000UL /*!< TIM4_TI4 is connected to GPIO */
 
 #define TIM_TIM5_TI1_GPIO 0x00000000U /*!< TIM5_TI1 is connected to GPIO */
-#define TIM_TIM5_TI1_FDCAN_TMP                                                 \
-   TIM_TISEL_TI1SEL_0 /*!< TIM5_TI1 is connected to FDCAN TMP */
-#define TIM_TIM5_TI1_FDCAN_RTP                                                 \
-   TIM_TISEL_TI1SEL_1 /*!< TIM5_TI1 is connected to FDCAN RTP */
+#define TIM_TIM5_TI1_FDCAN_TMP \
+	TIM_TISEL_TI1SEL_0 /*!< TIM5_TI1 is connected to FDCAN TMP */
+#define TIM_TIM5_TI1_FDCAN_RTP \
+	TIM_TISEL_TI1SEL_1 /*!< TIM5_TI1 is connected to FDCAN RTP */
 #define TIM_TIM5_TI2_GPIO 0x00000000UL /*!< TIM5_TI2 is connected to GPIO */
 #define TIM_TIM5_TI3_GPIO 0x00000000UL /*!< TIM5_TI3 is connected to GPIO */
 #define TIM_TIM5_TI4_GPIO 0x00000000UL /*!< TIM5_TI4 is connected to GPIO */
@@ -282,48 +292,48 @@ typedef struct {
 #define TIM_TIM14_TI1_GPIO 0x00000000UL /*!< TIM14_TI1 is connected to GPIO */
 
 #define TIM_TIM15_TI1_GPIO 0x00000000U /*!< TIM15_TI1 is connected to GPIO */
-#define TIM_TIM15_TI1_TIM2_CH1                                                 \
-   TIM_TISEL_TI1SEL_0 /*!< TIM15_TI1 is connected to TIM2 CH1 */
-#define TIM_TIM15_TI1_TIM3_CH1                                                 \
-   TIM_TISEL_TI1SEL_1 /*!< TIM15_TI1 is connected to TIM3 CH1 */
-#define TIM_TIM15_TI1_TIM4_CH1                                                 \
-   (TIM_TISEL_TI1SEL_0 |                                                       \
-    TIM_TISEL_TI1SEL_1) /*!< TIM15_TI1 is connected to TIM4 CH1 */
-#define TIM_TIM15_TI1_RCC_LSE                                                  \
-   (TIM_TISEL_TI1SEL_2) /*!< TIM15_TI1 is connected to RCC LSE  */
-#define TIM_TIM15_TI1_RCC_CSI                                                  \
-   (TIM_TISEL_TI1SEL_2 |                                                       \
-    TIM_TISEL_TI1SEL_0) /*!< TIM15_TI1 is connected to RCC CSI  */
-#define TIM_TIM15_TI1_RCC_MCO2                                                 \
-   (TIM_TISEL_TI1SEL_2 |                                                       \
-    TIM_TISEL_TI1SEL_1) /*!< TIM15_TI1 is connected to RCC MCO2 */
+#define TIM_TIM15_TI1_TIM2_CH1 \
+	TIM_TISEL_TI1SEL_0 /*!< TIM15_TI1 is connected to TIM2 CH1 */
+#define TIM_TIM15_TI1_TIM3_CH1 \
+	TIM_TISEL_TI1SEL_1 /*!< TIM15_TI1 is connected to TIM3 CH1 */
+#define TIM_TIM15_TI1_TIM4_CH1 \
+	(TIM_TISEL_TI1SEL_0 |  \
+	 TIM_TISEL_TI1SEL_1) /*!< TIM15_TI1 is connected to TIM4 CH1 */
+#define TIM_TIM15_TI1_RCC_LSE \
+	(TIM_TISEL_TI1SEL_2) /*!< TIM15_TI1 is connected to RCC LSE  */
+#define TIM_TIM15_TI1_RCC_CSI \
+	(TIM_TISEL_TI1SEL_2 | \
+	 TIM_TISEL_TI1SEL_0) /*!< TIM15_TI1 is connected to RCC CSI  */
+#define TIM_TIM15_TI1_RCC_MCO2 \
+	(TIM_TISEL_TI1SEL_2 |  \
+	 TIM_TISEL_TI1SEL_1) /*!< TIM15_TI1 is connected to RCC MCO2 */
 
 #define TIM_TIM15_TI2_GPIO 0x00000000U /*!< TIM15_TI2 is connected to GPIO */
-#define TIM_TIM15_TI2_TIM2_CH2                                                 \
-   (TIM_TISEL_TI2SEL_0) /*!< TIM15_TI2 is connected to TIM2 CH2 */
-#define TIM_TIM15_TI2_TIM3_CH2                                                 \
-   (TIM_TISEL_TI2SEL_1) /*!< TIM15_TI2 is connected to TIM3 CH2 */
-#define TIM_TIM15_TI2_TIM4_CH2                                                 \
-   (TIM_TISEL_TI2SEL_0 |                                                       \
-    TIM_TISEL_TI2SEL_1) /*!< TIM15_TI2 is connected to TIM4 CH2 */
+#define TIM_TIM15_TI2_TIM2_CH2 \
+	(TIM_TISEL_TI2SEL_0) /*!< TIM15_TI2 is connected to TIM2 CH2 */
+#define TIM_TIM15_TI2_TIM3_CH2 \
+	(TIM_TISEL_TI2SEL_1) /*!< TIM15_TI2 is connected to TIM3 CH2 */
+#define TIM_TIM15_TI2_TIM4_CH2 \
+	(TIM_TISEL_TI2SEL_0 |  \
+	 TIM_TISEL_TI2SEL_1) /*!< TIM15_TI2 is connected to TIM4 CH2 */
 
 #define TIM_TIM16_TI1_GPIO 0x00000000U /*!< TIM16 TI1 is connected to GPIO */
-#define TIM_TIM16_TI1_RCC_LSI                                                  \
-   TIM_TISEL_TI1SEL_0 /*!< TIM16 TI1 is connected to RCC LSI */
-#define TIM_TIM16_TI1_RCC_LSE                                                  \
-   TIM_TISEL_TI1SEL_1 /*!< TIM16 TI1 is connected to RCC LSE */
-#define TIM_TIM16_TI1_WKUP_IT                                                  \
-   (TIM_TISEL_TI1SEL_0 |                                                       \
-    TIM_TISEL_TI1SEL_1) /*!< TIM16 TI1 is connected to WKUP_IT */
+#define TIM_TIM16_TI1_RCC_LSI \
+	TIM_TISEL_TI1SEL_0 /*!< TIM16 TI1 is connected to RCC LSI */
+#define TIM_TIM16_TI1_RCC_LSE \
+	TIM_TISEL_TI1SEL_1 /*!< TIM16 TI1 is connected to RCC LSE */
+#define TIM_TIM16_TI1_WKUP_IT \
+	(TIM_TISEL_TI1SEL_0 | \
+	 TIM_TISEL_TI1SEL_1) /*!< TIM16 TI1 is connected to WKUP_IT */
 
 #define TIM_TIM17_TI1_GPIO 0x00000000U /*!< TIM17 TI1 is connected to GPIO */
-#define TIM_TIM17_TI1_SPDIF_FS                                                 \
-   TIM_TISEL_TI1SEL_0 /*!< TIM17 TI1 is connected to SPDIF FS */
-#define TIM_TIM17_TI1_RCC_HSE_RTC                                              \
-   TIM_TISEL_TI1SEL_1 /*!< TIM17 TI1 is connected to RCC HSE RTC */
-#define TIM_TIM17_TI1_RCC_MCO1                                                 \
-   (TIM_TISEL_TI1SEL_0 |                                                       \
-    TIM_TISEL_TI1SEL_1) /*!< TIM17 TI1 is connected to RCC MCO1 */
+#define TIM_TIM17_TI1_SPDIF_FS \
+	TIM_TISEL_TI1SEL_0 /*!< TIM17 TI1 is connected to SPDIF FS */
+#define TIM_TIM17_TI1_RCC_HSE_RTC \
+	TIM_TISEL_TI1SEL_1 /*!< TIM17 TI1 is connected to RCC HSE RTC */
+#define TIM_TIM17_TI1_RCC_MCO1 \
+	(TIM_TISEL_TI1SEL_0 |  \
+	 TIM_TISEL_TI1SEL_1) /*!< TIM17 TI1 is connected to RCC MCO1 */
 /**
  * @}
  */
@@ -349,27 +359,27 @@ typedef struct {
  */
 #define IS_TIM_REMAP(__REMAP__) ((((__REMAP__) & 0xFFFC3FFFU) == 0x00000000U))
 
-#define IS_TIM_BREAKINPUT(__BREAKINPUT__)                                      \
-   (((__BREAKINPUT__) == TIM_BREAKINPUT_BRK) ||                                \
-    ((__BREAKINPUT__) == TIM_BREAKINPUT_BRK2))
+#define IS_TIM_BREAKINPUT(__BREAKINPUT__)            \
+	(((__BREAKINPUT__) == TIM_BREAKINPUT_BRK) || \
+	 ((__BREAKINPUT__) == TIM_BREAKINPUT_BRK2))
 
 #if defined(COMP1) && defined(COMP2)
-#define IS_TIM_BREAKINPUTSOURCE(__SOURCE__)                                    \
-   (((__SOURCE__) == TIM_BREAKINPUTSOURCE_BKIN) ||                             \
-    ((__SOURCE__) == TIM_BREAKINPUTSOURCE_COMP1) ||                            \
-    ((__SOURCE__) == TIM_BREAKINPUTSOURCE_COMP2))
+#define IS_TIM_BREAKINPUTSOURCE(__SOURCE__)              \
+	(((__SOURCE__) == TIM_BREAKINPUTSOURCE_BKIN) ||  \
+	 ((__SOURCE__) == TIM_BREAKINPUTSOURCE_COMP1) || \
+	 ((__SOURCE__) == TIM_BREAKINPUTSOURCE_COMP2))
 #else
-#define IS_TIM_BREAKINPUTSOURCE(__SOURCE__)                                    \
-   ((__SOURCE__) == TIM_BREAKINPUTSOURCE_BKIN)
+#define IS_TIM_BREAKINPUTSOURCE(__SOURCE__) \
+	((__SOURCE__) == TIM_BREAKINPUTSOURCE_BKIN)
 #endif /* COMP1 && COMP2 */
 
-#define IS_TIM_BREAKINPUTSOURCE_STATE(__STATE__)                               \
-   (((__STATE__) == TIM_BREAKINPUTSOURCE_DISABLE) ||                           \
-    ((__STATE__) == TIM_BREAKINPUTSOURCE_ENABLE))
+#define IS_TIM_BREAKINPUTSOURCE_STATE(__STATE__)          \
+	(((__STATE__) == TIM_BREAKINPUTSOURCE_DISABLE) || \
+	 ((__STATE__) == TIM_BREAKINPUTSOURCE_ENABLE))
 
-#define IS_TIM_BREAKINPUTSOURCE_POLARITY(__POLARITY__)                         \
-   (((__POLARITY__) == TIM_BREAKINPUTSOURCE_POLARITY_LOW) ||                   \
-    ((__POLARITY__) == TIM_BREAKINPUTSOURCE_POLARITY_HIGH))
+#define IS_TIM_BREAKINPUTSOURCE_POLARITY(__POLARITY__)            \
+	(((__POLARITY__) == TIM_BREAKINPUTSOURCE_POLARITY_LOW) || \
+	 ((__POLARITY__) == TIM_BREAKINPUTSOURCE_POLARITY_HIGH))
 
 #define IS_TIM_TISEL(__TISEL__) ((((__TISEL__) & 0xF0F0F0F0U) == 0x00000000U))
 
@@ -391,7 +401,7 @@ typedef struct {
 /*  Timer Hall Sensor functions  **********************************************/
 HAL_StatusTypeDef
 HAL_TIMEx_HallSensor_Init(TIM_HandleTypeDef *htim,
-                          const TIM_HallSensor_InitTypeDef *sConfig);
+			  const TIM_HallSensor_InitTypeDef *sConfig);
 HAL_StatusTypeDef HAL_TIMEx_HallSensor_DeInit(TIM_HandleTypeDef *htim);
 
 void HAL_TIMEx_HallSensor_MspInit(TIM_HandleTypeDef *htim);
@@ -405,8 +415,8 @@ HAL_StatusTypeDef HAL_TIMEx_HallSensor_Start_IT(TIM_HandleTypeDef *htim);
 HAL_StatusTypeDef HAL_TIMEx_HallSensor_Stop_IT(TIM_HandleTypeDef *htim);
 /* Non-Blocking mode: DMA */
 HAL_StatusTypeDef HAL_TIMEx_HallSensor_Start_DMA(TIM_HandleTypeDef *htim,
-                                                 uint32_t *pData,
-                                                 uint16_t Length);
+						 uint32_t *pData,
+						 uint16_t Length);
 HAL_StatusTypeDef HAL_TIMEx_HallSensor_Stop_DMA(TIM_HandleTypeDef *htim);
 /**
  * @}
@@ -420,22 +430,22 @@ HAL_StatusTypeDef HAL_TIMEx_HallSensor_Stop_DMA(TIM_HandleTypeDef *htim);
 /*  Timer Complementary Output Compare functions  *****************************/
 /* Blocking mode: Polling */
 HAL_StatusTypeDef HAL_TIMEx_OCN_Start(TIM_HandleTypeDef *htim,
-                                      uint32_t Channel);
+				      uint32_t Channel);
 HAL_StatusTypeDef HAL_TIMEx_OCN_Stop(TIM_HandleTypeDef *htim, uint32_t Channel);
 
 /* Non-Blocking mode: Interrupt */
 HAL_StatusTypeDef HAL_TIMEx_OCN_Start_IT(TIM_HandleTypeDef *htim,
-                                         uint32_t Channel);
+					 uint32_t Channel);
 HAL_StatusTypeDef HAL_TIMEx_OCN_Stop_IT(TIM_HandleTypeDef *htim,
-                                        uint32_t Channel);
+					uint32_t Channel);
 
 /* Non-Blocking mode: DMA */
 HAL_StatusTypeDef HAL_TIMEx_OCN_Start_DMA(TIM_HandleTypeDef *htim,
-                                          uint32_t Channel,
-                                          const uint32_t *pData,
-                                          uint16_t Length);
+					  uint32_t Channel,
+					  const uint32_t *pData,
+					  uint16_t Length);
 HAL_StatusTypeDef HAL_TIMEx_OCN_Stop_DMA(TIM_HandleTypeDef *htim,
-                                         uint32_t Channel);
+					 uint32_t Channel);
 /**
  * @}
  */
@@ -448,22 +458,22 @@ HAL_StatusTypeDef HAL_TIMEx_OCN_Stop_DMA(TIM_HandleTypeDef *htim,
 /*  Timer Complementary PWM functions  ****************************************/
 /* Blocking mode: Polling */
 HAL_StatusTypeDef HAL_TIMEx_PWMN_Start(TIM_HandleTypeDef *htim,
-                                       uint32_t Channel);
+				       uint32_t Channel);
 HAL_StatusTypeDef HAL_TIMEx_PWMN_Stop(TIM_HandleTypeDef *htim,
-                                      uint32_t Channel);
+				      uint32_t Channel);
 
 /* Non-Blocking mode: Interrupt */
 HAL_StatusTypeDef HAL_TIMEx_PWMN_Start_IT(TIM_HandleTypeDef *htim,
-                                          uint32_t Channel);
+					  uint32_t Channel);
 HAL_StatusTypeDef HAL_TIMEx_PWMN_Stop_IT(TIM_HandleTypeDef *htim,
-                                         uint32_t Channel);
+					 uint32_t Channel);
 /* Non-Blocking mode: DMA */
 HAL_StatusTypeDef HAL_TIMEx_PWMN_Start_DMA(TIM_HandleTypeDef *htim,
-                                           uint32_t Channel,
-                                           const uint32_t *pData,
-                                           uint16_t Length);
+					   uint32_t Channel,
+					   const uint32_t *pData,
+					   uint16_t Length);
 HAL_StatusTypeDef HAL_TIMEx_PWMN_Stop_DMA(TIM_HandleTypeDef *htim,
-                                          uint32_t Channel);
+					  uint32_t Channel);
 /**
  * @}
  */
@@ -476,15 +486,15 @@ HAL_StatusTypeDef HAL_TIMEx_PWMN_Stop_DMA(TIM_HandleTypeDef *htim,
 /*  Timer Complementary One Pulse functions  **********************************/
 /* Blocking mode: Polling */
 HAL_StatusTypeDef HAL_TIMEx_OnePulseN_Start(TIM_HandleTypeDef *htim,
-                                            uint32_t OutputChannel);
+					    uint32_t OutputChannel);
 HAL_StatusTypeDef HAL_TIMEx_OnePulseN_Stop(TIM_HandleTypeDef *htim,
-                                           uint32_t OutputChannel);
+					   uint32_t OutputChannel);
 
 /* Non-Blocking mode: Interrupt */
 HAL_StatusTypeDef HAL_TIMEx_OnePulseN_Start_IT(TIM_HandleTypeDef *htim,
-                                               uint32_t OutputChannel);
+					       uint32_t OutputChannel);
 HAL_StatusTypeDef HAL_TIMEx_OnePulseN_Stop_IT(TIM_HandleTypeDef *htim,
-                                              uint32_t OutputChannel);
+					      uint32_t OutputChannel);
 /**
  * @}
  */
@@ -496,33 +506,33 @@ HAL_StatusTypeDef HAL_TIMEx_OnePulseN_Stop_IT(TIM_HandleTypeDef *htim,
  */
 /* Extended Control functions  ************************************************/
 HAL_StatusTypeDef HAL_TIMEx_ConfigCommutEvent(TIM_HandleTypeDef *htim,
-                                              uint32_t InputTrigger,
-                                              uint32_t CommutationSource);
+					      uint32_t InputTrigger,
+					      uint32_t CommutationSource);
 HAL_StatusTypeDef HAL_TIMEx_ConfigCommutEvent_IT(TIM_HandleTypeDef *htim,
-                                                 uint32_t InputTrigger,
-                                                 uint32_t CommutationSource);
+						 uint32_t InputTrigger,
+						 uint32_t CommutationSource);
 HAL_StatusTypeDef HAL_TIMEx_ConfigCommutEvent_DMA(TIM_HandleTypeDef *htim,
-                                                  uint32_t InputTrigger,
-                                                  uint32_t CommutationSource);
+						  uint32_t InputTrigger,
+						  uint32_t CommutationSource);
 HAL_StatusTypeDef HAL_TIMEx_MasterConfigSynchronization(
-    TIM_HandleTypeDef *htim, const TIM_MasterConfigTypeDef *sMasterConfig);
+	TIM_HandleTypeDef *htim, const TIM_MasterConfigTypeDef *sMasterConfig);
 HAL_StatusTypeDef HAL_TIMEx_ConfigBreakDeadTime(
-    TIM_HandleTypeDef *htim,
-    const TIM_BreakDeadTimeConfigTypeDef *sBreakDeadTimeConfig);
+	TIM_HandleTypeDef *htim,
+	const TIM_BreakDeadTimeConfigTypeDef *sBreakDeadTimeConfig);
 HAL_StatusTypeDef HAL_TIMEx_ConfigBreakInput(
-    TIM_HandleTypeDef *htim, uint32_t BreakInput,
-    const TIMEx_BreakInputConfigTypeDef *sBreakInputConfig);
+	TIM_HandleTypeDef *htim, uint32_t BreakInput,
+	const TIMEx_BreakInputConfigTypeDef *sBreakInputConfig);
 HAL_StatusTypeDef HAL_TIMEx_GroupChannel5(TIM_HandleTypeDef *htim,
-                                          uint32_t Channels);
+					  uint32_t Channels);
 HAL_StatusTypeDef HAL_TIMEx_RemapConfig(TIM_HandleTypeDef *htim,
-                                        uint32_t Remap);
+					uint32_t Remap);
 HAL_StatusTypeDef HAL_TIMEx_TISelection(TIM_HandleTypeDef *htim,
-                                        uint32_t TISelection, uint32_t Channel);
+					uint32_t TISelection, uint32_t Channel);
 
 HAL_StatusTypeDef HAL_TIMEx_DisarmBreakInput(TIM_HandleTypeDef *htim,
-                                             uint32_t BreakInput);
+					     uint32_t BreakInput);
 HAL_StatusTypeDef HAL_TIMEx_ReArmBreakInput(const TIM_HandleTypeDef *htim,
-                                            uint32_t BreakInput);
+					    uint32_t BreakInput);
 /**
  * @}
  */

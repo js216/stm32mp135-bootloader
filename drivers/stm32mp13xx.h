@@ -76,13 +76,14 @@ extern "C" {
 #define __STM32MP13xx_CMSIS_VERSION_MAIN (0x01U) /*!< [31:24] main version */
 #define __STM32MP13xx_CMSIS_VERSION_SUB1 (0x02U) /*!< [23:16] sub1 version */
 #define __STM32MP13xx_CMSIS_VERSION_SUB2 (0x00U) /*!< [15:8]  sub2 version */
-#define __STM32MP13xx_CMSIS_VERSION_RC                                         \
-   (0x00U) /*!< [7:0]  release candidate                                       \
+#define __STM32MP13xx_CMSIS_VERSION_RC \
+	(0x00U) /*!< [7:0]  release candidate                                       \
             */
-#define __STM32MP13xx_CMSIS_VERSION                                            \
-   ((__CMSIS_DEVICE_VERSION_MAIN << 24) |                                      \
-    (__CMSIS_DEVICE_HAL_VERSION_SUB1 << 16) |                                  \
-    (__CMSIS_DEVICE_HAL_VERSION_SUB2 << 8) | (__CMSIS_DEVICE_HAL_VERSION_RC))
+#define __STM32MP13xx_CMSIS_VERSION                \
+	((__CMSIS_DEVICE_VERSION_MAIN << 24) |     \
+	 (__CMSIS_DEVICE_HAL_VERSION_SUB1 << 16) | \
+	 (__CMSIS_DEVICE_HAL_VERSION_SUB2 << 8) |  \
+	 (__CMSIS_DEVICE_HAL_VERSION_RC))
 
 /**
  * @}
@@ -120,8 +121,7 @@ extern "C" {
 #elif defined(STM32MP131Fxx)
 #include "stm32mp131fxx_ca7.h"
 #else
-#error                                                                         \
-    "Please select first the target STM32MP13xx device used in your application (in stm32mp1xx.h file)"
+#error "Please select first the target STM32MP13xx device used in your application (in stm32mp1xx.h file)"
 #endif
 #endif
 
@@ -159,8 +159,8 @@ typedef enum { ERROR = 0, SUCCESS = !ERROR } ErrorStatus;
 
 #define READ_REG(REG) ((REG))
 
-#define MODIFY_REG(REG, CLEARMASK, SETMASK)                                    \
-   WRITE_REG((REG), (((READ_REG(REG)) & (~(CLEARMASK))) | (SETMASK)))
+#define MODIFY_REG(REG, CLEARMASK, SETMASK) \
+	WRITE_REG((REG), (((READ_REG(REG)) & (~(CLEARMASK))) | (SETMASK)))
 
 #define POSITION_VAL(VAL) (__CLZ(__RBIT(VAL)))
 
@@ -177,7 +177,7 @@ typedef enum { ERROR = 0, SUCCESS = !ERROR } ErrorStatus;
 #endif /* __cplusplus */
 
 #endif /* __STM32MP13xx_H */
-       /**
+/**
         * @}
         */
 

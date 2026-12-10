@@ -62,38 +62,38 @@
 
 void undef_handler(void)
 {
-   while (1)
-      ;
+	while (1)
+		;
 }
 
 void svc_handler(void)
 {
-   while (1)
-      ;
+	while (1)
+		;
 }
 
 void pabt_handler(void)
 {
-   while (1)
-      ;
+	while (1)
+		;
 }
 
 void dabt_handler(void)
 {
-   while (1)
-      ;
+	while (1)
+		;
 }
 
 void rsvd_handler(void)
 {
-   while (1)
-      ;
+	while (1)
+		;
 }
 
 void fiq_handler(void)
 {
-   while (1)
-      ;
+	while (1)
+		;
 }
 
 /*----------------------------------------------------------------------------
@@ -764,192 +764,192 @@ static void DMA3_Stream7_IRQHandler(void)
 }
 
 IRQHandler_t IRQ_Vector_Table[MAX_IRQ_n] = {
-    /* Software Generated Interrupts */
-    SGI0_IRQHandler, /* 0 */
-    SGI1_IRQHandler,
-    SGI2_IRQHandler,
-    SGI3_IRQHandler,
-    SGI4_IRQHandler,
-    SGI5_IRQHandler,
-    SGI6_IRQHandler,
-    SGI7_IRQHandler,
-    SGI8_IRQHandler,
-    SGI9_IRQHandler,
-    SGI10_IRQHandler, /* 10 */
-    SGI11_IRQHandler,
-    SGI12_IRQHandler,
-    SGI13_IRQHandler,
-    SGI14_IRQHandler,
-    SGI15_IRQHandler,
-    RESERVED_IRQHandler,
-    RESERVED_IRQHandler,
-    RESERVED_IRQHandler,
-    RESERVED_IRQHandler,
-    RESERVED_IRQHandler, /* 20 */
-    RESERVED_IRQHandler,
-    RESERVED_IRQHandler,
-    RESERVED_IRQHandler,
-    RESERVED_IRQHandler,
-    /* Private Peripheral Interrupts */
-    VirtualMaintenanceInterrupt_IRQHandler,
-    HypervisorTimer_IRQHandler,
-    VirtualTimer_IRQHandler,
-    Legacy_nFIQ_IRQHandler,
-    SecurePhysicalTimer_IRQHandler,
-    NonSecurePhysicalTimer_IRQHandler, /* 30 */
-    Legacy_nIRQ_IRQHandler,
-    /******  STM32 specific Interrupt Numbers
+	/* Software Generated Interrupts */
+	SGI0_IRQHandler, /* 0 */
+	SGI1_IRQHandler,
+	SGI2_IRQHandler,
+	SGI3_IRQHandler,
+	SGI4_IRQHandler,
+	SGI5_IRQHandler,
+	SGI6_IRQHandler,
+	SGI7_IRQHandler,
+	SGI8_IRQHandler,
+	SGI9_IRQHandler,
+	SGI10_IRQHandler, /* 10 */
+	SGI11_IRQHandler,
+	SGI12_IRQHandler,
+	SGI13_IRQHandler,
+	SGI14_IRQHandler,
+	SGI15_IRQHandler,
+	RESERVED_IRQHandler,
+	RESERVED_IRQHandler,
+	RESERVED_IRQHandler,
+	RESERVED_IRQHandler,
+	RESERVED_IRQHandler, /* 20 */
+	RESERVED_IRQHandler,
+	RESERVED_IRQHandler,
+	RESERVED_IRQHandler,
+	RESERVED_IRQHandler,
+	/* Private Peripheral Interrupts */
+	VirtualMaintenanceInterrupt_IRQHandler,
+	HypervisorTimer_IRQHandler,
+	VirtualTimer_IRQHandler,
+	Legacy_nFIQ_IRQHandler,
+	SecurePhysicalTimer_IRQHandler,
+	NonSecurePhysicalTimer_IRQHandler, /* 30 */
+	Legacy_nIRQ_IRQHandler,
+	/******  STM32 specific Interrupt Numbers
      **********************************************************************/
-    RESERVED_IRQHandler,
-    PVD_AVD_IRQHandler,
-    TAMP_IRQHandler,
-    RTC_WKUP_ALARM_IRQHandler,
-    TZC_IT_IRQHandler,
-    RCC_IRQHandler,
-    EXTI0_IRQHandler,
-    EXTI1_IRQHandler,
-    EXTI2_IRQHandler, /* 40 */
-    EXTI3_IRQHandler,
-    EXTI4_IRQHandler,
-    DMA1_Stream0_IRQHandler,
-    DMA1_Stream1_IRQHandler,
-    DMA1_Stream2_IRQHandler,
-    DMA1_Stream3_IRQHandler,
-    DMA1_Stream4_IRQHandler,
-    DMA1_Stream5_IRQHandler,
-    DMA1_Stream6_IRQHandler,
-    ADC1_IRQHandler, /* 50 */
-    ADC2_IRQHandler,
-    FDCAN1_IT0_IRQHandler,
-    FDCAN2_IT0_IRQHandler,
-    FDCAN1_IT1_IRQHandler,
-    FDCAN2_IT1_IRQHandler,
-    EXTI5_IRQHandler,
-    TIM1_BRK_IRQHandler,
-    TIM1_UP_IRQHandler,
-    TIM1_TRG_COM_IRQHandler,
-    TIM1_CC_IRQHandler, /* 60 */
-    TIM2_IRQHandler,
-    TIM3_IRQHandler,
-    TIM4_IRQHandler,
-    I2C1_EV_IRQHandler,
-    I2C1_ER_IRQHandler,
-    I2C2_EV_IRQHandler,
-    I2C2_ER_IRQHandler,
-    SPI1_IRQHandler,
-    SPI2_IRQHandler,
-    USART1_IRQHandler, /* 70 */
-    USART2_IRQHandler,
-    USART3_IRQHandler,
-    EXTI10_IRQHandler,
-    RTC_TIMESTAMP_IRQHandler,
-    EXTI11_IRQHandler,
-    TIM8_BRK_IRQHandler,
-    TIM8_UP_IRQHandler,
-    TIM8_TRG_COM_IRQHandler,
-    TIM8_CC_IRQHandler,
-    DMA1_Stream7_IRQHandler, /* 80 */
-    FMC_IRQHandler,
-    SDMMC1_IRQHandler,
-    TIM5_IRQHandler,
-    SPI3_IRQHandler,
-    UART4_IRQHandler,
-    UART5_IRQHandler,
-    TIM6_IRQHandler,
-    TIM7_IRQHandler,
-    DMA2_Stream0_IRQHandler,
-    DMA2_Stream1_IRQHandler, /* 90 */
-    DMA2_Stream2_IRQHandler,
-    DMA2_Stream3_IRQHandler,
-    DMA2_Stream4_IRQHandler,
-    ETH1_IRQHandler,
-    ETH1_WKUP_IRQHandler,
-    FDCAN_CAL_IRQHandler,
-    EXTI6_IRQHandler,
-    EXTI7_IRQHandler,
-    EXTI8_IRQHandler,
-    EXTI9_IRQHandler, /* 100 */
-    DMA2_Stream5_IRQHandler,
-    DMA2_Stream6_IRQHandler,
-    DMA2_Stream7_IRQHandler,
-    USART6_IRQHandler,
-    I2C3_EV_IRQHandler,
-    I2C3_ER_IRQHandler,
-    USBH_PORT1_IRQHandler,
-    USBH_PORT2_IRQHandler,
-    EXTI12_IRQHandler,
-    EXTI13_IRQHandler, /* 110 */
-    DCMIPP_IRQHandler,
-    CRYP1_IRQHandler,
-    HASH1_IRQHandler,
-    SAES_IRQHandler,
-    UART7_IRQHandler,
-    UART8_IRQHandler,
-    SPI4_IRQHandler,
-    SPI5_IRQHandler,
-    SAI1_IRQHandler,
-    LTDC_IRQHandler, /* 120 */
-    LTDC_ER_IRQHandler,
-    SAI2_IRQHandler,
-    QUADSPI_IRQHandler,
-    LPTIM1_IRQHandler,
-    I2C4_EV_IRQHandler,
-    I2C4_ER_IRQHandler,
-    SPDIF_RX_IRQHandler,
-    OTG_IRQHandler,
-    ETH2_IRQHandler,
-    ETH2_WKUP_IRQHandler, /* 130 */
-    DMAMUX1_OVR_IRQHandler,
-    DMAMUX2_OVR_IRQHandler,
-    TIM15_IRQHandler,
-    TIM16_IRQHandler,
-    TIM17_IRQHandler,
-    TIM12_IRQHandler,
-    PKA_IRQHandler,
-    EXTI14_IRQHandler,
-    MDMA_IRQHandler,
-    SDMMC2_IRQHandler, /* 140 */
-    EXTI15_IRQHandler,
-    MDMA_SEC_IT_IRQHandler,
-    TIM13_IRQHandler,
-    TIM14_IRQHandler,
-    RNG1_IRQHandler,
-    I2C5_EV_IRQHandler,
-    I2C5_ER_IRQHandler,
-    LPTIM2_IRQHandler,
-    LPTIM3_IRQHandler,
-    LPTIM4_IRQHandler, /* 150 */
-    LPTIM5_IRQHandler,
-    ETH1_LPI_IRQHandler,
-    ETH2_LPI_IRQHandler,
-    RCC_WAKEUP_IRQHandler,
-    RESERVED_IRQHandler,
-    DTS_IRQHandler,
-    MPU_WAKEUP_PIN_IRQHandler,
-    IWDG1_IRQHandler,
-    IWDG2_IRQHandler,
-    TAMP_SIRQHandler, /* 160 */
-    RTC_WKUP_ALARM_S_IRQHandler,
-    RTC_TS_S_IRQHandler,
-    LTDC_SEC_IRQHandler,
-    LTDC_SEC_ER_IRQHandler,
-    PMUIRQ0_IRQHandler,
-    COMMRX0_IRQHandler,
-    COMMTX0_IRQHandler,
-    AXIERRIRQ_IRQHandler,
-    DDRPERFM_IRQHandler,
-    nCTIIRQ0_IRQHandler, /* 170 */
-    MCE_IRQHandler,
-    DFSDM1_IRQHandler,
-    DFSDM2_IRQHandler,
-    DMA3_Stream0_IRQHandler,
-    DMA3_Stream1_IRQHandler,
-    DMA3_Stream2_IRQHandler,
-    DMA3_Stream3_IRQHandler,
-    DMA3_Stream4_IRQHandler,
-    DMA3_Stream5_IRQHandler,
-    DMA3_Stream6_IRQHandler, /* 180 */
-    DMA3_Stream7_IRQHandler,
+	RESERVED_IRQHandler,
+	PVD_AVD_IRQHandler,
+	TAMP_IRQHandler,
+	RTC_WKUP_ALARM_IRQHandler,
+	TZC_IT_IRQHandler,
+	RCC_IRQHandler,
+	EXTI0_IRQHandler,
+	EXTI1_IRQHandler,
+	EXTI2_IRQHandler, /* 40 */
+	EXTI3_IRQHandler,
+	EXTI4_IRQHandler,
+	DMA1_Stream0_IRQHandler,
+	DMA1_Stream1_IRQHandler,
+	DMA1_Stream2_IRQHandler,
+	DMA1_Stream3_IRQHandler,
+	DMA1_Stream4_IRQHandler,
+	DMA1_Stream5_IRQHandler,
+	DMA1_Stream6_IRQHandler,
+	ADC1_IRQHandler, /* 50 */
+	ADC2_IRQHandler,
+	FDCAN1_IT0_IRQHandler,
+	FDCAN2_IT0_IRQHandler,
+	FDCAN1_IT1_IRQHandler,
+	FDCAN2_IT1_IRQHandler,
+	EXTI5_IRQHandler,
+	TIM1_BRK_IRQHandler,
+	TIM1_UP_IRQHandler,
+	TIM1_TRG_COM_IRQHandler,
+	TIM1_CC_IRQHandler, /* 60 */
+	TIM2_IRQHandler,
+	TIM3_IRQHandler,
+	TIM4_IRQHandler,
+	I2C1_EV_IRQHandler,
+	I2C1_ER_IRQHandler,
+	I2C2_EV_IRQHandler,
+	I2C2_ER_IRQHandler,
+	SPI1_IRQHandler,
+	SPI2_IRQHandler,
+	USART1_IRQHandler, /* 70 */
+	USART2_IRQHandler,
+	USART3_IRQHandler,
+	EXTI10_IRQHandler,
+	RTC_TIMESTAMP_IRQHandler,
+	EXTI11_IRQHandler,
+	TIM8_BRK_IRQHandler,
+	TIM8_UP_IRQHandler,
+	TIM8_TRG_COM_IRQHandler,
+	TIM8_CC_IRQHandler,
+	DMA1_Stream7_IRQHandler, /* 80 */
+	FMC_IRQHandler,
+	SDMMC1_IRQHandler,
+	TIM5_IRQHandler,
+	SPI3_IRQHandler,
+	UART4_IRQHandler,
+	UART5_IRQHandler,
+	TIM6_IRQHandler,
+	TIM7_IRQHandler,
+	DMA2_Stream0_IRQHandler,
+	DMA2_Stream1_IRQHandler, /* 90 */
+	DMA2_Stream2_IRQHandler,
+	DMA2_Stream3_IRQHandler,
+	DMA2_Stream4_IRQHandler,
+	ETH1_IRQHandler,
+	ETH1_WKUP_IRQHandler,
+	FDCAN_CAL_IRQHandler,
+	EXTI6_IRQHandler,
+	EXTI7_IRQHandler,
+	EXTI8_IRQHandler,
+	EXTI9_IRQHandler, /* 100 */
+	DMA2_Stream5_IRQHandler,
+	DMA2_Stream6_IRQHandler,
+	DMA2_Stream7_IRQHandler,
+	USART6_IRQHandler,
+	I2C3_EV_IRQHandler,
+	I2C3_ER_IRQHandler,
+	USBH_PORT1_IRQHandler,
+	USBH_PORT2_IRQHandler,
+	EXTI12_IRQHandler,
+	EXTI13_IRQHandler, /* 110 */
+	DCMIPP_IRQHandler,
+	CRYP1_IRQHandler,
+	HASH1_IRQHandler,
+	SAES_IRQHandler,
+	UART7_IRQHandler,
+	UART8_IRQHandler,
+	SPI4_IRQHandler,
+	SPI5_IRQHandler,
+	SAI1_IRQHandler,
+	LTDC_IRQHandler, /* 120 */
+	LTDC_ER_IRQHandler,
+	SAI2_IRQHandler,
+	QUADSPI_IRQHandler,
+	LPTIM1_IRQHandler,
+	I2C4_EV_IRQHandler,
+	I2C4_ER_IRQHandler,
+	SPDIF_RX_IRQHandler,
+	OTG_IRQHandler,
+	ETH2_IRQHandler,
+	ETH2_WKUP_IRQHandler, /* 130 */
+	DMAMUX1_OVR_IRQHandler,
+	DMAMUX2_OVR_IRQHandler,
+	TIM15_IRQHandler,
+	TIM16_IRQHandler,
+	TIM17_IRQHandler,
+	TIM12_IRQHandler,
+	PKA_IRQHandler,
+	EXTI14_IRQHandler,
+	MDMA_IRQHandler,
+	SDMMC2_IRQHandler, /* 140 */
+	EXTI15_IRQHandler,
+	MDMA_SEC_IT_IRQHandler,
+	TIM13_IRQHandler,
+	TIM14_IRQHandler,
+	RNG1_IRQHandler,
+	I2C5_EV_IRQHandler,
+	I2C5_ER_IRQHandler,
+	LPTIM2_IRQHandler,
+	LPTIM3_IRQHandler,
+	LPTIM4_IRQHandler, /* 150 */
+	LPTIM5_IRQHandler,
+	ETH1_LPI_IRQHandler,
+	ETH2_LPI_IRQHandler,
+	RCC_WAKEUP_IRQHandler,
+	RESERVED_IRQHandler,
+	DTS_IRQHandler,
+	MPU_WAKEUP_PIN_IRQHandler,
+	IWDG1_IRQHandler,
+	IWDG2_IRQHandler,
+	TAMP_SIRQHandler, /* 160 */
+	RTC_WKUP_ALARM_S_IRQHandler,
+	RTC_TS_S_IRQHandler,
+	LTDC_SEC_IRQHandler,
+	LTDC_SEC_ER_IRQHandler,
+	PMUIRQ0_IRQHandler,
+	COMMRX0_IRQHandler,
+	COMMTX0_IRQHandler,
+	AXIERRIRQ_IRQHandler,
+	DDRPERFM_IRQHandler,
+	nCTIIRQ0_IRQHandler, /* 170 */
+	MCE_IRQHandler,
+	DFSDM1_IRQHandler,
+	DFSDM2_IRQHandler,
+	DMA3_Stream0_IRQHandler,
+	DMA3_Stream1_IRQHandler,
+	DMA3_Stream2_IRQHandler,
+	DMA3_Stream3_IRQHandler,
+	DMA3_Stream4_IRQHandler,
+	DMA3_Stream5_IRQHandler,
+	DMA3_Stream6_IRQHandler, /* 180 */
+	DMA3_Stream7_IRQHandler,
 };
 
 /*----------------------------------------------------------------------------
@@ -957,15 +957,15 @@ IRQHandler_t IRQ_Vector_Table[MAX_IRQ_n] = {
  *----------------------------------------------------------------------------*/
 void vectors(void)
 {
-   __asm__ volatile(".align 7                                         \n"
-                    "LDR    PC, =reset_handler                        \n"
-                    "LDR    PC, =undef_handler                        \n"
-                    "LDR    PC, =svc_handler                          \n"
-                    "LDR    PC, =pabt_handler                         \n"
-                    "LDR    PC, =dabt_handler                         \n"
-                    "LDR    PC, =rsvd_handler                         \n"
-                    "LDR    PC, =irq_handler                          \n"
-                    "LDR    PC, =fiq_handler                          \n");
+	__asm__ volatile(".align 7                                         \n"
+			 "LDR    PC, =reset_handler                        \n"
+			 "LDR    PC, =undef_handler                        \n"
+			 "LDR    PC, =svc_handler                          \n"
+			 "LDR    PC, =pabt_handler                         \n"
+			 "LDR    PC, =dabt_handler                         \n"
+			 "LDR    PC, =rsvd_handler                         \n"
+			 "LDR    PC, =irq_handler                          \n"
+			 "LDR    PC, =fiq_handler                          \n");
 }
 
 /*----------------------------------------------------------------------------
@@ -973,99 +973,99 @@ void vectors(void)
  *----------------------------------------------------------------------------*/
 void reset_handler(void)
 {
-   __asm__ volatile(
-       ".code 32                                         \n"
-       /* Mask interrupts */
-       "CPSID   if                                      \n"
+	__asm__ volatile(
+		".code 32                                         \n"
+		/* Mask interrupts */
+		"CPSID   if                                      \n"
 
-       /* Put any cores other than 0 to sleep */
-       "MRC     p15, 0, R0, c0, c0, 5                   \n" /* Read MPIDR */
-       "ANDS    R0, R0, #3                              \n"
-       "goToSleep:                                      \n"
-       "ITT  NE                                         \n" /* Needed when in
+		/* Put any cores other than 0 to sleep */
+		"MRC     p15, 0, R0, c0, c0, 5                   \n" /* Read MPIDR */
+		"ANDS    R0, R0, #3                              \n"
+		"goToSleep:                                      \n"
+		"ITT  NE                                         \n" /* Needed when in
                                                                Thumb mode for
                                                                following WFINE
                                                                instruction */
-       "WFINE                                           \n"
-       "BNE     goToSleep                               \n"
+		"WFINE                                           \n"
+		"BNE     goToSleep                               \n"
 
-       /* Reset SCTLR Settings */
-       "MRC     p15, 0, R0, c1, c0, 0                   \n" /* Read CP15 System
+		/* Reset SCTLR Settings */
+		"MRC     p15, 0, R0, c1, c0, 0                   \n" /* Read CP15 System
                                                                Control register
                                                              */
-       "BIC     R0, R0, #(0x1 << 12)                    \n" /* Clear I bit 12 to
+		"BIC     R0, R0, #(0x1 << 12)                    \n" /* Clear I bit 12 to
                                                                disable I Cache
                                                              */
-       "BIC     R0, R0, #(0x1 <<  2)                    \n" /* Clear C bit  2 to
+		"BIC     R0, R0, #(0x1 <<  2)                    \n" /* Clear C bit  2 to
                                                                disable D Cache
                                                              */
-       "BIC     R0, R0, #0x1                            \n" /* Clear M bit  0 to
+		"BIC     R0, R0, #0x1                            \n" /* Clear M bit  0 to
                                                                disable MMU */
-       "BIC     R0, R0, #(0x1 << 11)                    \n" /* Clear Z bit 11 to
+		"BIC     R0, R0, #(0x1 << 11)                    \n" /* Clear Z bit 11 to
                                                                disable branch
                                                                prediction */
-       "BIC     R0, R0, #(0x1 << 13)                    \n" /* Clear V bit 13 to
+		"BIC     R0, R0, #(0x1 << 13)                    \n" /* Clear V bit 13 to
                                                                disable hivecs */
-       "BIC     R0, R0, #(0x1 << 29)                    \n" /* Clear AFE bit 29
+		"BIC     R0, R0, #(0x1 << 29)                    \n" /* Clear AFE bit 29
                                                                to enable the
                                                                full range of
                                                                access
                                                                permissions */
-       "BIC R0, R0, #(1 << 30)                          \n" /* TE = 0,
+		"BIC R0, R0, #(1 << 30)                          \n" /* TE = 0,
                                                                exceptions enter
                                                                ARM mode */
-       "MCR     p15, 0, R0, c1, c0, 0                   \n" /* Write value back
+		"MCR     p15, 0, R0, c1, c0, 0                   \n" /* Write value back
                                                                to CP15 System
                                                                Control register
                                                              */
-       "ISB                                             \n"
+		"ISB                                             \n"
 
-       /* Configure ACTLR */
-       "MRC     p15, 0, r0, c1, c0, 1                   \n" /* Read CP15
+		/* Configure ACTLR */
+		"MRC     p15, 0, r0, c1, c0, 1                   \n" /* Read CP15
                                                                Auxiliary Control
                                                                Register */
-       "ORR     r0, r0, #(1 <<  1)                      \n" /* Enable L2
+		"ORR     r0, r0, #(1 <<  1)                      \n" /* Enable L2
                                                                prefetch hint
                                                                (UNK/WI since
                                                                r4p1) */
-       "MCR     p15, 0, r0, c1, c0, 1                   \n" /* Write CP15
+		"MCR     p15, 0, r0, c1, c0, 1                   \n" /* Write CP15
                                                                Auxiliary Control
                                                                Register */
 
-       /* Set Vector Base Address Register (VBAR) to point to this application's
+		/* Set Vector Base Address Register (VBAR) to point to this application's
           vector table */
-       "LDR    R0, =vectors                             \n"
-       "MCR    p15, 0, R0, c12, c0, 0                   \n"
-       "ISB                                             \n"
+		"LDR    R0, =vectors                             \n"
+		"MCR    p15, 0, R0, c12, c0, 0                   \n"
+		"ISB                                             \n"
 
-       /* Setup Stack for each exceptional mode */
-       "CPS    %[fiq_mode]                              \n"
-       "LDR    SP, =FIQ_STACK                           \n"
-       "CPS    %[irq_mode]                              \n"
-       "LDR    SP, =IRQ_STACK                           \n"
-       "CPS    %[svc_mode]                              \n"
-       "LDR    SP, =SVC_STACK                           \n"
-       "CPS    %[abt_mode]                              \n"
-       "LDR    SP, =ABT_STACK                           \n"
-       "CPS    %[und_mode]                              \n"
-       "LDR    SP, =UND_STACK                           \n"
-       "CPS    %[sys_mode]                              \n"
-       "LDR    SP, =SYS_STACK                           \n"
+		/* Setup Stack for each exceptional mode */
+		"CPS    %[fiq_mode]                              \n"
+		"LDR    SP, =FIQ_STACK                           \n"
+		"CPS    %[irq_mode]                              \n"
+		"LDR    SP, =IRQ_STACK                           \n"
+		"CPS    %[svc_mode]                              \n"
+		"LDR    SP, =SVC_STACK                           \n"
+		"CPS    %[abt_mode]                              \n"
+		"LDR    SP, =ABT_STACK                           \n"
+		"CPS    %[und_mode]                              \n"
+		"LDR    SP, =UND_STACK                           \n"
+		"CPS    %[sys_mode]                              \n"
+		"LDR    SP, =SYS_STACK                           \n"
 
-       /* Call SystemInit */
-       "BL     SystemInit                               \n"
+		/* Call SystemInit */
+		"BL     SystemInit                               \n"
 
-       /* Unmask interrupts */
-       "CPSIE  if                                       \n"
+		/* Unmask interrupts */
+		"CPSIE  if                                       \n"
 
-       /* Initialize libc */
-       "BL __libc_init_array \n"
-       /* Call __main */
-       "BL     main                                     \n" ::[usr_mode] "M"(
-           USR_MODE),
-       [fiq_mode] "M"(FIQ_MODE), [irq_mode] "M"(IRQ_MODE),
-       [svc_mode] "M"(SVC_MODE), [abt_mode] "M"(ABT_MODE),
-       [und_mode] "M"(UND_MODE), [sys_mode] "M"(SYS_MODE));
+		/* Initialize libc */
+		"BL __libc_init_array \n"
+		/* Call __main */
+		"BL     main                                     \n" ::
+			[usr_mode] "M"(USR_MODE),
+		[fiq_mode] "M"(FIQ_MODE), [irq_mode] "M"(IRQ_MODE),
+		[svc_mode] "M"(SVC_MODE), [abt_mode] "M"(ABT_MODE),
+		[und_mode] "M"(UND_MODE), [sys_mode] "M"(SYS_MODE));
 }
 
 /*----------------------------------------------------------------------------

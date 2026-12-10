@@ -47,9 +47,9 @@
 /** @defgroup PWR_PVD_Mode_Mask PWR PVD Mode Mask
  * @{
  */
-#define PVD_MODE_IT             ((uint32_t)0x00010000U)
-#define PVD_RISING_EDGE         ((uint32_t)0x00000001U)
-#define PVD_FALLING_EDGE        ((uint32_t)0x00000002U)
+#define PVD_MODE_IT ((uint32_t)0x00010000U)
+#define PVD_RISING_EDGE ((uint32_t)0x00000001U)
+#define PVD_FALLING_EDGE ((uint32_t)0x00000002U)
 #define PVD_RISING_FALLING_EDGE ((uint32_t)0x00000003U)
 
 /**
@@ -99,8 +99,8 @@
  */
 void HAL_PWR_EnableBkUpAccess(void)
 {
-   /* Enable access to RTC and backup registers */
-   SET_BIT(PWR->CR1, PWR_CR1_DBP);
+	/* Enable access to RTC and backup registers */
+	SET_BIT(PWR->CR1, PWR_CR1_DBP);
 }
 
 /**
@@ -112,8 +112,8 @@ void HAL_PWR_EnableBkUpAccess(void)
  */
 void HAL_PWR_DisableBkUpAccess(void)
 {
-   /* Disable access to RTC and backup registers */
-   CLEAR_BIT(PWR->CR1, PWR_CR1_DBP);
+	/* Disable access to RTC and backup registers */
+	CLEAR_BIT(PWR->CR1, PWR_CR1_DBP);
 }
 
 /**
@@ -262,30 +262,30 @@ time-stamp event, external reset in NRST pin, IWDG reset.
  */
 void HAL_PWR_ConfigPVD(const PWR_PVDTypeDef *sConfigPVD)
 {
-   /* Check the parameters */
-   assert_param(IS_PWR_PVD_LEVEL(sConfigPVD->PVDLevel));
-   assert_param(IS_PWR_PVD_MODE(sConfigPVD->Mode));
+	/* Check the parameters */
+	assert_param(IS_PWR_PVD_LEVEL(sConfigPVD->PVDLevel));
+	assert_param(IS_PWR_PVD_MODE(sConfigPVD->Mode));
 
-   /* Set PLS[7:5] bits according to PVDLevel value */
-   MODIFY_REG(PWR->CR1, PWR_CR1_PLS, sConfigPVD->PVDLevel);
+	/* Set PLS[7:5] bits according to PVDLevel value */
+	MODIFY_REG(PWR->CR1, PWR_CR1_PLS, sConfigPVD->PVDLevel);
 
-   /* Clear any previous config. Keep it clear if no IT mode is selected */
-   __HAL_PWR_PVD_AVD_EXTI_DISABLE_IT();
-   __HAL_PWR_PVD_AVD_EXTI_DISABLE_RISING_FALLING_EDGE();
+	/* Clear any previous config. Keep it clear if no IT mode is selected */
+	__HAL_PWR_PVD_AVD_EXTI_DISABLE_IT();
+	__HAL_PWR_PVD_AVD_EXTI_DISABLE_RISING_FALLING_EDGE();
 
-   /* Configure interrupt mode */
-   if ((sConfigPVD->Mode & PVD_MODE_IT) == PVD_MODE_IT) {
-      __HAL_PWR_PVD_AVD_EXTI_ENABLE_IT();
-   }
+	/* Configure interrupt mode */
+	if ((sConfigPVD->Mode & PVD_MODE_IT) == PVD_MODE_IT) {
+		__HAL_PWR_PVD_AVD_EXTI_ENABLE_IT();
+	}
 
-   /* Configure the edge */
-   if ((sConfigPVD->Mode & PVD_RISING_EDGE) == PVD_RISING_EDGE) {
-      __HAL_PWR_PVD_AVD_EXTI_ENABLE_RISING_EDGE();
-   }
+	/* Configure the edge */
+	if ((sConfigPVD->Mode & PVD_RISING_EDGE) == PVD_RISING_EDGE) {
+		__HAL_PWR_PVD_AVD_EXTI_ENABLE_RISING_EDGE();
+	}
 
-   if ((sConfigPVD->Mode & PVD_FALLING_EDGE) == PVD_FALLING_EDGE) {
-      __HAL_PWR_PVD_AVD_EXTI_ENABLE_FALLING_EDGE();
-   }
+	if ((sConfigPVD->Mode & PVD_FALLING_EDGE) == PVD_FALLING_EDGE) {
+		__HAL_PWR_PVD_AVD_EXTI_ENABLE_FALLING_EDGE();
+	}
 }
 
 /**
@@ -294,8 +294,8 @@ void HAL_PWR_ConfigPVD(const PWR_PVDTypeDef *sConfigPVD)
  */
 void HAL_PWR_EnablePVD(void)
 {
-   /* Enable the power voltage detector */
-   SET_BIT(PWR->CR1, PWR_CR1_PVDEN);
+	/* Enable the power voltage detector */
+	SET_BIT(PWR->CR1, PWR_CR1_PVDEN);
 }
 
 /**
@@ -304,8 +304,8 @@ void HAL_PWR_EnablePVD(void)
  */
 void HAL_PWR_DisablePVD(void)
 {
-   /* Disable the power voltage detector */
-   CLEAR_BIT(PWR->CR1, PWR_CR1_PVDEN);
+	/* Disable the power voltage detector */
+	CLEAR_BIT(PWR->CR1, PWR_CR1_PVDEN);
 }
 
 /**
@@ -336,43 +336,45 @@ void HAL_PWR_DisablePVD(void)
  */
 void HAL_PWR_EnableWakeUpPin(uint32_t WakeUpPinPolarity)
 {
-   uint32_t clear_mask = 0;
+	uint32_t clear_mask = 0;
 
-   assert_param(IS_PWR_WAKEUP_PIN(WakeUpPinPolarity));
+	assert_param(IS_PWR_WAKEUP_PIN(WakeUpPinPolarity));
 
-   if ((WakeUpPinPolarity & PWR_WAKEUP_PIN1) == PWR_WAKEUP_PIN1) {
-      clear_mask |= (PWR_WKUPCR_WKUPP_1 | PWR_WKUPCR_WKUPPUPD1);
-   }
-   if ((WakeUpPinPolarity & PWR_WAKEUP_PIN2) == PWR_WAKEUP_PIN2) {
-      clear_mask |= (PWR_WKUPCR_WKUPP_2 | PWR_WKUPCR_WKUPPUPD2);
-   }
-   if ((WakeUpPinPolarity & PWR_WAKEUP_PIN3) == PWR_WAKEUP_PIN3) {
-      clear_mask |= (PWR_WKUPCR_WKUPP_3 | PWR_WKUPCR_WKUPPUPD3);
-   }
-   if ((WakeUpPinPolarity & PWR_WAKEUP_PIN4) == PWR_WAKEUP_PIN4) {
-      clear_mask |= (PWR_WKUPCR_WKUPP_4 | PWR_WKUPCR_WKUPPUPD4);
-   }
-   if ((WakeUpPinPolarity & PWR_WAKEUP_PIN5) == PWR_WAKEUP_PIN5) {
-      clear_mask |= (PWR_WKUPCR_WKUPP_5 | PWR_WKUPCR_WKUPPUPD5);
-   }
-   if ((WakeUpPinPolarity & PWR_WAKEUP_PIN6) == PWR_WAKEUP_PIN6) {
-      clear_mask |= (PWR_WKUPCR_WKUPP_6 | PWR_WKUPCR_WKUPPUPD6);
-   }
+	if ((WakeUpPinPolarity & PWR_WAKEUP_PIN1) == PWR_WAKEUP_PIN1) {
+		clear_mask |= (PWR_WKUPCR_WKUPP_1 | PWR_WKUPCR_WKUPPUPD1);
+	}
+	if ((WakeUpPinPolarity & PWR_WAKEUP_PIN2) == PWR_WAKEUP_PIN2) {
+		clear_mask |= (PWR_WKUPCR_WKUPP_2 | PWR_WKUPCR_WKUPPUPD2);
+	}
+	if ((WakeUpPinPolarity & PWR_WAKEUP_PIN3) == PWR_WAKEUP_PIN3) {
+		clear_mask |= (PWR_WKUPCR_WKUPP_3 | PWR_WKUPCR_WKUPPUPD3);
+	}
+	if ((WakeUpPinPolarity & PWR_WAKEUP_PIN4) == PWR_WAKEUP_PIN4) {
+		clear_mask |= (PWR_WKUPCR_WKUPP_4 | PWR_WKUPCR_WKUPPUPD4);
+	}
+	if ((WakeUpPinPolarity & PWR_WAKEUP_PIN5) == PWR_WAKEUP_PIN5) {
+		clear_mask |= (PWR_WKUPCR_WKUPP_5 | PWR_WKUPCR_WKUPPUPD5);
+	}
+	if ((WakeUpPinPolarity & PWR_WAKEUP_PIN6) == PWR_WAKEUP_PIN6) {
+		clear_mask |= (PWR_WKUPCR_WKUPP_6 | PWR_WKUPCR_WKUPPUPD6);
+	}
 
-   /* Enables and Specifies the Wake-Up pin polarity and the pull configuration
+	/* Enables and Specifies the Wake-Up pin polarity and the pull configuration
       for the event detection (rising or falling edge) */
 #ifdef CORE_CA7
-   CLEAR_BIT(PWR->MPUWKUPENR,
-             (WakeUpPinPolarity & PWR_WAKEUP_PIN_MASK)); /* Disable WKUP pin */
-   MODIFY_REG(PWR->WKUPCR, clear_mask,
-              (WakeUpPinPolarity & (PWR_WKUPCR_WKUPP | PWR_WKUPCR_WKUPPUPD)));
-   /* Modify polarity and pull configuration */
-   SET_BIT(PWR->WKUPCR,
-           (WakeUpPinPolarity & PWR_WKUPCR_WKUPC)); /* Clear wake up flag */
-   SET_BIT(PWR->MPUWKUPENR,
-           (WakeUpPinPolarity &
-            PWR_WAKEUP_PIN_MASK)); /* Enable the Wake up pin for CPU1 */
-#endif                             /* CORE_CA7 */
+	CLEAR_BIT(PWR->MPUWKUPENR,
+		  (WakeUpPinPolarity &
+		   PWR_WAKEUP_PIN_MASK)); /* Disable WKUP pin */
+	MODIFY_REG(PWR->WKUPCR, clear_mask,
+		   (WakeUpPinPolarity &
+		    (PWR_WKUPCR_WKUPP | PWR_WKUPCR_WKUPPUPD)));
+	/* Modify polarity and pull configuration */
+	SET_BIT(PWR->WKUPCR, (WakeUpPinPolarity &
+			      PWR_WKUPCR_WKUPC)); /* Clear wake up flag */
+	SET_BIT(PWR->MPUWKUPENR,
+		(WakeUpPinPolarity &
+		 PWR_WAKEUP_PIN_MASK)); /* Enable the Wake up pin for CPU1 */
+#endif /* CORE_CA7 */
 }
 
 /**
@@ -389,9 +391,9 @@ void HAL_PWR_EnableWakeUpPin(uint32_t WakeUpPinPolarity)
  */
 void HAL_PWR_DisableWakeUpPin(uint32_t WakeUpPinx)
 {
-   assert_param(IS_PWR_WAKEUP_PIN(WakeUpPinx));
+	assert_param(IS_PWR_WAKEUP_PIN(WakeUpPinx));
 #ifdef CORE_CA7
-   CLEAR_BIT(PWR->MPUWKUPENR, (WakeUpPinx & PWR_WAKEUP_PIN_MASK));
+	CLEAR_BIT(PWR->MPUWKUPENR, (WakeUpPinx & PWR_WAKEUP_PIN_MASK));
 #endif /* CORE_CA7 */
 }
 
@@ -409,22 +411,35 @@ void HAL_PWR_DisableWakeUpPin(uint32_t WakeUpPinx)
  */
 void HAL_PWR_EnableWakeUpPinIT(uint32_t WakeUpPinx)
 {
-   assert_param(IS_PWR_WAKEUP_PIN(WakeUpPinx));
-   switch ((WakeUpPinx & PWR_WAKEUP_PIN_MASK)) {
-      case PWR_WAKEUP_PIN1: __HAL_WKUP_EXTI_ENABLE_IT(EXTI_IMR2_IM55); break;
+	assert_param(IS_PWR_WAKEUP_PIN(WakeUpPinx));
+	switch ((WakeUpPinx & PWR_WAKEUP_PIN_MASK)) {
+	case PWR_WAKEUP_PIN1:
+		__HAL_WKUP_EXTI_ENABLE_IT(EXTI_IMR2_IM55);
+		break;
 
-      case PWR_WAKEUP_PIN2: __HAL_WKUP_EXTI_ENABLE_IT(EXTI_IMR2_IM56); break;
+	case PWR_WAKEUP_PIN2:
+		__HAL_WKUP_EXTI_ENABLE_IT(EXTI_IMR2_IM56);
+		break;
 
-      case PWR_WAKEUP_PIN3: __HAL_WKUP_EXTI_ENABLE_IT(EXTI_IMR2_IM57); break;
+	case PWR_WAKEUP_PIN3:
+		__HAL_WKUP_EXTI_ENABLE_IT(EXTI_IMR2_IM57);
+		break;
 
-      case PWR_WAKEUP_PIN4: __HAL_WKUP_EXTI_ENABLE_IT(EXTI_IMR2_IM58); break;
+	case PWR_WAKEUP_PIN4:
+		__HAL_WKUP_EXTI_ENABLE_IT(EXTI_IMR2_IM58);
+		break;
 
-      case PWR_WAKEUP_PIN5: __HAL_WKUP_EXTI_ENABLE_IT(EXTI_IMR2_IM59); break;
+	case PWR_WAKEUP_PIN5:
+		__HAL_WKUP_EXTI_ENABLE_IT(EXTI_IMR2_IM59);
+		break;
 
-      case PWR_WAKEUP_PIN6: __HAL_WKUP_EXTI_ENABLE_IT(EXTI_IMR2_IM60); break;
+	case PWR_WAKEUP_PIN6:
+		__HAL_WKUP_EXTI_ENABLE_IT(EXTI_IMR2_IM60);
+		break;
 
-      default: break;
-   }
+	default:
+		break;
+	}
 }
 
 /**
@@ -441,22 +456,35 @@ void HAL_PWR_EnableWakeUpPinIT(uint32_t WakeUpPinx)
  */
 void HAL_PWR_DisableWakeUpPinIT(uint32_t WakeUpPinx)
 {
-   assert_param(IS_PWR_WAKEUP_PIN(WakeUpPinx));
-   switch ((WakeUpPinx & PWR_WAKEUP_PIN_MASK)) {
-      case PWR_WAKEUP_PIN1: __HAL_WKUP_EXTI_DISABLE_IT(EXTI_IMR2_IM55); break;
+	assert_param(IS_PWR_WAKEUP_PIN(WakeUpPinx));
+	switch ((WakeUpPinx & PWR_WAKEUP_PIN_MASK)) {
+	case PWR_WAKEUP_PIN1:
+		__HAL_WKUP_EXTI_DISABLE_IT(EXTI_IMR2_IM55);
+		break;
 
-      case PWR_WAKEUP_PIN2: __HAL_WKUP_EXTI_DISABLE_IT(EXTI_IMR2_IM56); break;
+	case PWR_WAKEUP_PIN2:
+		__HAL_WKUP_EXTI_DISABLE_IT(EXTI_IMR2_IM56);
+		break;
 
-      case PWR_WAKEUP_PIN3: __HAL_WKUP_EXTI_DISABLE_IT(EXTI_IMR2_IM57); break;
+	case PWR_WAKEUP_PIN3:
+		__HAL_WKUP_EXTI_DISABLE_IT(EXTI_IMR2_IM57);
+		break;
 
-      case PWR_WAKEUP_PIN4: __HAL_WKUP_EXTI_DISABLE_IT(EXTI_IMR2_IM58); break;
+	case PWR_WAKEUP_PIN4:
+		__HAL_WKUP_EXTI_DISABLE_IT(EXTI_IMR2_IM58);
+		break;
 
-      case PWR_WAKEUP_PIN5: __HAL_WKUP_EXTI_DISABLE_IT(EXTI_IMR2_IM59); break;
+	case PWR_WAKEUP_PIN5:
+		__HAL_WKUP_EXTI_DISABLE_IT(EXTI_IMR2_IM59);
+		break;
 
-      case PWR_WAKEUP_PIN6: __HAL_WKUP_EXTI_DISABLE_IT(EXTI_IMR2_IM60); break;
+	case PWR_WAKEUP_PIN6:
+		__HAL_WKUP_EXTI_DISABLE_IT(EXTI_IMR2_IM60);
+		break;
 
-      default: break;
-   }
+	default:
+		break;
+	}
 }
 
 /**
@@ -482,21 +510,21 @@ void HAL_PWR_DisableWakeUpPinIT(uint32_t WakeUpPinx)
  */
 void HAL_PWR_EnterSLEEPMode(uint32_t Regulator, uint8_t SLEEPEntry)
 {
-   /* Check the parameters */
-   assert_param(IS_PWR_REGULATOR(Regulator));
-   assert_param(IS_PWR_SLEEP_ENTRY(SLEEPEntry));
+	/* Check the parameters */
+	assert_param(IS_PWR_REGULATOR(Regulator));
+	assert_param(IS_PWR_SLEEP_ENTRY(SLEEPEntry));
 
-   /* Select SLEEP mode entry
+	/* Select SLEEP mode entry
     * -------------------------------------------------*/
-   if (SLEEPEntry == PWR_SLEEPENTRY_WFI) {
-      /* Request Wait For Interrupt */
-      __WFI();
-   } else {
-      /* Request Wait For Event */
-      __SEV();
-      __WFE();
-      __WFE();
-   }
+	if (SLEEPEntry == PWR_SLEEPENTRY_WFI) {
+		/* Request Wait For Interrupt */
+		__WFI();
+	} else {
+		/* Request Wait For Event */
+		__SEV();
+		__WFE();
+		__WFE();
+	}
 }
 
 /**
@@ -530,63 +558,65 @@ void HAL_PWR_EnterSLEEPMode(uint32_t Regulator, uint8_t SLEEPEntry)
  */
 void HAL_PWR_EnterSTOPMode(uint32_t Regulator, uint8_t STOPEntry)
 {
-   /* Check the parameters */
-   assert_param(IS_PWR_REGULATOR(Regulator));
-   assert_param(IS_PWR_STOP_ENTRY(STOPEntry));
+	/* Check the parameters */
+	assert_param(IS_PWR_REGULATOR(Regulator));
+	assert_param(IS_PWR_STOP_ENTRY(STOPEntry));
 
 #ifdef CORE_CA7
-   if (Regulator == PWR_MAINREGULATOR_ON) {
-      /* Select STOP mode */
-      CLEAR_BIT(PWR->CR1, PWR_CR1_LPDS);
-   } else {
-      /* Select LP-STOP mode */
-      SET_BIT(PWR->CR1, PWR_CR1_LPDS);
-   }
+	if (Regulator == PWR_MAINREGULATOR_ON) {
+		/* Select STOP mode */
+		CLEAR_BIT(PWR->CR1, PWR_CR1_LPDS);
+	} else {
+		/* Select LP-STOP mode */
+		SET_BIT(PWR->CR1, PWR_CR1_LPDS);
+	}
 
-   /* Clear MPU STANDBY, STOP and HOLD flags.(Always read as 0) */
-   SET_BIT(PWR->MPUCR, PWR_MPUCR_CSSF);
+	/* Clear MPU STANDBY, STOP and HOLD flags.(Always read as 0) */
+	SET_BIT(PWR->MPUCR, PWR_MPUCR_CSSF);
 
-   /* MPU STAY in STOP MODE */
-   CLEAR_BIT(PWR->MPUCR, PWR_MPUCR_PDDS);
+	/* MPU STAY in STOP MODE */
+	CLEAR_BIT(PWR->MPUCR, PWR_MPUCR_PDDS);
 
-   CLEAR_BIT(PWR->CR1, PWR_CR1_STOP2);
+	CLEAR_BIT(PWR->CR1, PWR_CR1_STOP2);
 
-   /* RCC Stop Request Set Register */
+	/* RCC Stop Request Set Register */
 #if defined(RCC_MP_SREQSETR_STPREQ_P0) & defined(RCC_MP_SREQSETR_STPREQ_P1)
-   /* CA7_CORE0 and CA7_CORE1 available */
-   RCC->MP_SREQSETR = RCC_MP_SREQSETR_STPREQ_P0 | RCC_MP_SREQSETR_STPREQ_P1;
+	/* CA7_CORE0 and CA7_CORE1 available */
+	RCC->MP_SREQSETR = RCC_MP_SREQSETR_STPREQ_P0 |
+			   RCC_MP_SREQSETR_STPREQ_P1;
 #else
-   /* Only CA7_CORE0 available */
-   RCC->MP_SREQSETR = RCC_MP_SREQSETR_STPREQ_P0;
+	/* Only CA7_CORE0 available */
+	RCC->MP_SREQSETR = RCC_MP_SREQSETR_STPREQ_P0;
 #endif /* RCC_MP_SREQSETR_STPREQ_P0 & RCC_MP_SREQSETR_STPREQ_P1 */
 
 #else
-   /* Prevent unused argument compilation warning */
-   UNUSED(Regulator);
+	/* Prevent unused argument compilation warning */
+	UNUSED(Regulator);
 #endif /*CORE_CA7*/
 
-   /* Select Stop mode entry
+	/* Select Stop mode entry
     * --------------------------------------------------*/
-   if ((STOPEntry == PWR_STOPENTRY_WFI)) {
-      /* Request Wait For Interrupt */
-      __WFI();
-   } else if (STOPEntry == PWR_STOPENTRY_WFE) {
-      /* Request Wait For Event */
-      __SEV();
-      __WFE();
-      __WFE();
-   } else {
-      /* Nothing to do */
-   }
+	if ((STOPEntry == PWR_STOPENTRY_WFI)) {
+		/* Request Wait For Interrupt */
+		__WFI();
+	} else if (STOPEntry == PWR_STOPENTRY_WFE) {
+		/* Request Wait For Event */
+		__SEV();
+		__WFE();
+		__WFE();
+	} else {
+		/* Nothing to do */
+	}
 
 #ifdef CORE_CA7
-   /* RCC Clear Request Set Register */
+	/* RCC Clear Request Set Register */
 #if defined(RCC_MP_SREQCLRR_STPREQ_P0) & defined(RCC_MP_SREQCLRR_STPREQ_P1)
-   /* CA7_CORE0 and CA7_CORE1 available */
-   RCC->MP_SREQCLRR = RCC_MP_SREQCLRR_STPREQ_P0 | RCC_MP_SREQCLRR_STPREQ_P1;
+	/* CA7_CORE0 and CA7_CORE1 available */
+	RCC->MP_SREQCLRR = RCC_MP_SREQCLRR_STPREQ_P0 |
+			   RCC_MP_SREQCLRR_STPREQ_P1;
 #else
-   /* Only CA7_CORE0 available */
-   RCC->MP_SREQCLRR = RCC_MP_SREQCLRR_STPREQ_P0;
+	/* Only CA7_CORE0 available */
+	RCC->MP_SREQCLRR = RCC_MP_SREQCLRR_STPREQ_P0;
 #endif /* RCC_MP_SREQCLRR_STPREQ_P0 | RCC_MP_SREQCLRR_STPREQ_P1 */
 #endif /* CORE_CA7 */
 }
@@ -599,45 +629,46 @@ void HAL_PWR_EnterSTOPMode(uint32_t Regulator, uint8_t STOPEntry)
  */
 void HAL_PWR_EnterLPLVStop2Mode(uint32_t Regulator)
 {
-   /* Check the parameters */
-   assert_param(IS_PWR_REGULATOR(Regulator));
+	/* Check the parameters */
+	assert_param(IS_PWR_REGULATOR(Regulator));
 
-   /* Clear MPU STANDBY, STOP and HOLD flags.(Always read as 0) */
-   SET_BIT(PWR->MPUCR, PWR_MPUCR_CSSF);
+	/* Clear MPU STANDBY, STOP and HOLD flags.(Always read as 0) */
+	SET_BIT(PWR->MPUCR, PWR_MPUCR_CSSF);
 
-   /* PWR_ON pin changes when enter in STOP2 */
-   /*SET_BIT(PWR->CR1, PWR_CR1_LPCFG);  FIXME, to verify this is useful ??? */
+	/* PWR_ON pin changes when enter in STOP2 */
+	/*SET_BIT(PWR->CR1, PWR_CR1_LPCFG);  FIXME, to verify this is useful ??? */
 
-   /* PWR_LP pin changes when enter in STOP2 */
-   if (Regulator == PWR_MAINREGULATOR_ON) {
-      /* Select STOP mode */
-      CLEAR_BIT(PWR->CR1, PWR_CR1_LPDS);
-   } else {
-      /* Select LP-STOP mode */
-      SET_BIT(PWR->CR1, PWR_CR1_LPDS);
-   }
+	/* PWR_LP pin changes when enter in STOP2 */
+	if (Regulator == PWR_MAINREGULATOR_ON) {
+		/* Select STOP mode */
+		CLEAR_BIT(PWR->CR1, PWR_CR1_LPDS);
+	} else {
+		/* Select LP-STOP mode */
+		SET_BIT(PWR->CR1, PWR_CR1_LPDS);
+	}
 
-   /* MPU goes to LPLV-Stop2 mode */
-   SET_BIT(PWR->CR1, PWR_CR1_STOP2);
+	/* MPU goes to LPLV-Stop2 mode */
+	SET_BIT(PWR->CR1, PWR_CR1_STOP2);
 
-   /* RCC Stop Request Set Register */
+	/* RCC Stop Request Set Register */
 #if defined(RCC_MP_SREQSETR_STPREQ_P0) & defined(RCC_MP_SREQSETR_STPREQ_P1)
-   /* CA7_CORE0 and CA7_CORE1 available */
-   RCC->MP_SREQSETR = RCC_MP_SREQSETR_STPREQ_P0 | RCC_MP_SREQSETR_STPREQ_P1;
+	/* CA7_CORE0 and CA7_CORE1 available */
+	RCC->MP_SREQSETR = RCC_MP_SREQSETR_STPREQ_P0 |
+			   RCC_MP_SREQSETR_STPREQ_P1;
 #else
-   /* Only CA7_CORE0 available */
-   RCC->MP_SREQSETR = RCC_MP_SREQSETR_STPREQ_P0;
+	/* Only CA7_CORE0 available */
+	RCC->MP_SREQSETR = RCC_MP_SREQSETR_STPREQ_P0;
 #endif /* RCC_MP_SREQSETR_STPREQ_P0 & RCC_MP_SREQSETR_STPREQ_P1 */
 
-   /* Clear Reset Status */
-   __HAL_RCC_CLEAR_RESET_FLAGS();
+	/* Clear Reset Status */
+	__HAL_RCC_CLEAR_RESET_FLAGS();
 
-   /* This option is used to ensure that store operations are completed */
+	/* This option is used to ensure that store operations are completed */
 #if defined(__CC_ARM)
-   __force_stores();
+	__force_stores();
 #endif /* __CC_ARM */
-   /* Request Wait For Interrupt */
-   __WFI();
+	/* Request Wait For Interrupt */
+	__WFI();
 }
 
 /**
@@ -652,37 +683,37 @@ void HAL_PWR_EnterLPLVStop2Mode(uint32_t Regulator)
  */
 void HAL_PWR_EnterSTANDBYMode(void)
 {
-
 #ifdef CORE_CA7
 
-   /* Clear MPU STANDBY, STOP and HOLD flags.(Always read as 0) */
-   SET_BIT(PWR->MPUCR, PWR_MPUCR_CSSF);
-   /* system Power Down Deepsleep selection */
-   /* MPU go in STANDBY MODE */
-   SET_BIT(PWR->MPUCR, PWR_MPUCR_PDDS);
+	/* Clear MPU STANDBY, STOP and HOLD flags.(Always read as 0) */
+	SET_BIT(PWR->MPUCR, PWR_MPUCR_CSSF);
+	/* system Power Down Deepsleep selection */
+	/* MPU go in STANDBY MODE */
+	SET_BIT(PWR->MPUCR, PWR_MPUCR_PDDS);
 
-   CLEAR_BIT(PWR->CR1, PWR_CR1_STOP2);
-   SET_BIT(PWR->CR1, PWR_CR1_LPDS);
+	CLEAR_BIT(PWR->CR1, PWR_CR1_STOP2);
+	SET_BIT(PWR->CR1, PWR_CR1_LPDS);
 
-   /* RCC Stop Request Set Register */
+	/* RCC Stop Request Set Register */
 #if defined(RCC_MP_SREQSETR_STPREQ_P0) & defined(RCC_MP_SREQSETR_STPREQ_P1)
-   /* CA7_CORE0 and CA7_CORE1 available */
-   RCC->MP_SREQSETR = RCC_MP_SREQSETR_STPREQ_P0 | RCC_MP_SREQSETR_STPREQ_P1;
+	/* CA7_CORE0 and CA7_CORE1 available */
+	RCC->MP_SREQSETR = RCC_MP_SREQSETR_STPREQ_P0 |
+			   RCC_MP_SREQSETR_STPREQ_P1;
 #else
-   /* Only CA7_CORE0 available */
-   RCC->MP_SREQSETR = RCC_MP_SREQSETR_STPREQ_P0;
+	/* Only CA7_CORE0 available */
+	RCC->MP_SREQSETR = RCC_MP_SREQSETR_STPREQ_P0;
 #endif /* RCC_MP_SREQSETR_STPREQ_P0 & RCC_MP_SREQSETR_STPREQ_P1 */
 #endif /* CORE_CA7 */
 
-   /* Clear Reset Status */
-   __HAL_RCC_CLEAR_RESET_FLAGS();
+	/* Clear Reset Status */
+	__HAL_RCC_CLEAR_RESET_FLAGS();
 
-   /* This option is used to ensure that store operations are completed */
+	/* This option is used to ensure that store operations are completed */
 #if defined(__CC_ARM)
-   __force_stores();
+	__force_stores();
 #endif /* __CC_ARM */
-   /* Request Wait For Interrupt */
-   __WFI();
+	/* Request Wait For Interrupt */
+	__WFI();
 }
 
 /**
@@ -735,7 +766,7 @@ void HAL_PWR_DisableSEVOnPend(void)
  */
 __weak void HAL_PWR_PVDCallback(void)
 {
-   /* NOTE : This function Should not be modified, when the callback is needed,
+	/* NOTE : This function Should not be modified, when the callback is needed,
              the HAL_PWR_PVDCallback could be implemented in the user file
     */
 }

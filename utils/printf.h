@@ -75,7 +75,7 @@ __attribute__((format(printf, 1, 2))) int printf_(const char *format, ...);
  */
 #define snprintf snprintf_
 __attribute__((format(printf, 3, 4))) int snprintf_(char *buffer, size_t count,
-                                                    const char *format, ...);
+						    const char *format, ...);
 
 #define vsnprintf vsnprintf_
 __attribute__((format(printf, 3, 0))) int
@@ -90,7 +90,7 @@ vsnprintf_(char *buffer, size_t count, const char *format, va_list va);
  */
 #define vprintf vprintf_
 __attribute__((format(printf, 1, 0))) int vprintf_(const char *format,
-                                                   va_list va);
+						   va_list va);
 
 /**
  * printf with output function
@@ -105,7 +105,7 @@ __attribute__((format(printf, 1, 0))) int vprintf_(const char *format,
  */
 __attribute__((format(printf, 3, 4))) int
 fctprintf(void (*out)(char character, void *arg), void *arg, const char *format,
-          ...);
+	  ...);
 
 #ifdef __cplusplus
 }

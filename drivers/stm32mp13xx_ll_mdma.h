@@ -46,38 +46,39 @@ extern "C" {
 /* Array used to get the MDMA channel register offset versus channel index
  * LL_MDMA_CHANNEL_x */
 static const uint32_t LL_MDMA_CH_OFFSET_TAB[] = {
-    (uint32_t)(MDMA_Channel0_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel1_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel2_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel3_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel4_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel5_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel6_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel7_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel8_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel9_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel10_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel11_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel12_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel13_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel14_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel15_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel16_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel17_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel18_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel19_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel20_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel21_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel22_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel23_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel24_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel25_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel26_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel27_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel28_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel29_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel30_BASE - MDMA_BASE),
-    (uint32_t)(MDMA_Channel31_BASE - MDMA_BASE)};
+	(uint32_t)(MDMA_Channel0_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel1_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel2_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel3_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel4_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel5_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel6_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel7_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel8_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel9_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel10_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel11_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel12_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel13_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel14_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel15_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel16_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel17_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel18_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel19_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel20_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel21_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel22_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel23_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel24_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel25_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel26_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel27_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel28_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel29_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel30_BASE - MDMA_BASE),
+	(uint32_t)(MDMA_Channel31_BASE - MDMA_BASE)
+};
 
 /**
  * @}
@@ -98,52 +99,49 @@ static const uint32_t LL_MDMA_CH_OFFSET_TAB[] = {
  * @{
  */
 typedef struct {
-   uint32_t SrcAddress; /*!< Specifies the transfer source address
+	uint32_t SrcAddress; /*!< Specifies the transfer source address
                              This parameter must be a value between Min_Data = 0
                            and Max_Data = 0xFFFFFFFF. This feature can be
                            modified afterwards using unitary function
                              @ref LL_MDMA_SetSourceAddress() */
 
-   uint32_t DstAddress; /*!< Specifies the transfer destination address
+	uint32_t DstAddress; /*!< Specifies the transfer destination address
                              This parameter must be a value between Min_Data = 0
                            and Max_Data = 0xFFFFFFFF. This feature can be
                            modified afterwards using unitary function
                              @ref LL_MDMA_SetDestinationAddress() */
 
-   uint32_t RequestMode; /*!< Specifies the request mode Hardware or Software.
+	uint32_t RequestMode; /*!< Specifies the request mode Hardware or Software.
                               This parameter can be a value of @ref
                             MDMA_LL_EC_REQUEST_MODE This feature can be modified
                             afterwards using unitary function
                               @ref LL_MDMA_SetRequestMode() */
 
-   uint32_t TriggerMode; /*!< Specifies the transfer trigger mode.
+	uint32_t TriggerMode; /*!< Specifies the transfer trigger mode.
                               This parameter can be a value of @ref
                             MDMA_LL_EC_TRIGGER_MODE This feature can be modified
                             afterwards using unitary function
                               @ref LL_MDMA_SetTriggerMode() */
 
-   uint32_t HWTrigger; /*!< Specifies the HW transfer trigger used when
+	uint32_t HWTrigger; /*!< Specifies the HW transfer trigger used when
                           RequestMode is HW. This parameter can be a value of
                           @ref MDMA_LL_EC_HW_TRIGGER_SELCTION This feature can
                           be modified afterwards using unitary function
                             @ref LL_MDMA_SetHWTrigger() */
 
-   uint32_t
-       BlockDataLength; /*!< Specifies the length of a block transfer in bytes
+	uint32_t BlockDataLength; /*!< Specifies the length of a block transfer in bytes
                              This parameter must be a value between Min_Data = 0
                            and Max_Data = 0x00010000. This feature can be
                            modified afterwards using unitary function
                              @ref LL_MDMA_SetBlkDataLength() */
 
-   uint32_t
-       BlockRepeatCount; /*!< Specifies the Block Repeat Count
+	uint32_t BlockRepeatCount; /*!< Specifies the Block Repeat Count
                               This parameter must be a value between Min_Data =
                             0 and Max_Data = 0x00000FFF. This feature can be
                             modified afterwards using unitary function
                               @ref LL_MDMA_SetBlkRepeatCount() */
 
-   uint32_t
-       BlockRepeatDestAddrUpdateMode; /*!< Specifies the block repeat
+	uint32_t BlockRepeatDestAddrUpdateMode; /*!< Specifies the block repeat
                                          destination address update mode. This
                                          parameter can be a value of
                                            @ref
@@ -153,8 +151,7 @@ typedef struct {
                                            @ref
                                          LL_MDMA_SetBlkRepeatDestAddrUpdate() */
 
-   uint32_t
-       BlockRepeatSrcAddrUpdateMode; /*!< Specifies the block repeat source
+	uint32_t BlockRepeatSrcAddrUpdateMode; /*!< Specifies the block repeat source
                                         address update mode. This parameter can
                                         be a value of
                                           @ref
@@ -164,8 +161,7 @@ typedef struct {
                                           @ref
                                         LL_MDMA_SetBlkRepeatSrcAddrUpdate() */
 
-   uint32_t
-       BlockRepeatDestAddrUpdateVal; /*!< Specifies the block repeat destination
+	uint32_t BlockRepeatDestAddrUpdateVal; /*!< Specifies the block repeat destination
                                         address update value. This parameter can
                                         be a value Between 0 to 0x0000FFFF This
                                         feature can be modified afterwards using
@@ -174,8 +170,7 @@ typedef struct {
                                         LL_MDMA_SetBlkRptDestAddrUpdateValue()
                                       */
 
-   uint32_t
-       BlockRepeatSrcAddrUpdateVal; /*!< Specifies the block repeat source
+	uint32_t BlockRepeatSrcAddrUpdateVal; /*!< Specifies the block repeat source
                                        address update value. This parameter can
                                        be a value Between 0 to 0x0000FFFF This
                                        feature can be modified afterwards using
@@ -183,128 +178,124 @@ typedef struct {
                                          @ref
                                        LL_MDMA_SetBlkRptSrcAddrUpdateValue() */
 
-   uint32_t LinkAddress; /*!< Specifies the linked list next transfer node
+	uint32_t LinkAddress; /*!< Specifies the linked list next transfer node
                             address. This parameter can be a value Between 0 to
                             0xFFFFFFFF This feature can be modified afterwards
                             using unitary function
                               @ref LL_MDMA_SetLinkAddress() */
 
-   uint32_t WordEndianess; /*!< Specifies the Word transfer endianness
+	uint32_t WordEndianess; /*!< Specifies the Word transfer endianness
                                 This parameter can be a value of @ref
                               MDMA_LL_EC_WORD_ENDIANNESS. This feature can be
                               modified afterwards using unitary function
                                 @ref LL_MDMA_SetWordEndianness() */
 
-   uint32_t
-       HalfWordEndianess; /*!< Specifies the Half Word transfer endianness
+	uint32_t HalfWordEndianess; /*!< Specifies the Half Word transfer endianness
                                This parameter can be a value of @ref
                              MDMA_LL_EC_HALFWORD_ENDIANNESS. This feature can be
                              modified afterwards using unitary function
                                @ref LL_MDMA_SetHalfWordEndianness() */
 
-   uint32_t ByteEndianess; /*!< Specifies the Byte transfer endianness
+	uint32_t ByteEndianess; /*!< Specifies the Byte transfer endianness
                                 This parameter can be a value of @ref
                               MDMA_LL_EC_BYTE_ENDIANNESS. This feature can be
                               modified afterwards using unitary function
                                 @ref LL_MDMA_SetByteEndianness() */
 
-   uint32_t Priority; /*!< Specifies the channel priority level.
+	uint32_t Priority; /*!< Specifies the channel priority level.
                            This parameter can be a value of @ref
                          MDMA_LL_EC_PRIORITY This feature can be modified
                          afterwards using unitary function
                            @ref LL_MDMA_SetChannelPriorityLevel() */
 
-   uint32_t
-       BufferableWriteMode; /*!< Specifies the transfer Bufferable Write Mode.
+	uint32_t BufferableWriteMode; /*!< Specifies the transfer Bufferable Write Mode.
                                  This parameter can be a value of @ref
                                MDMA_LL_EC_BUFF_WRITE_MODE This feature can be
                                modified afterwards using unitary function
                                  @ref LL_MDMA_EnableBufferableWrMode()
                                  and LL_MDMA_DisableBufferableWrMode */
 
-   uint32_t
-       PaddingAlignment; /*!< Specifies the transfer Padding and Alignment.
+	uint32_t PaddingAlignment; /*!< Specifies the transfer Padding and Alignment.
                               This parameter can be a value of @ref
                             MDMA_LL_EC_PADDING_ALIGNMENT_MODE This feature can
                             be modified afterwards using unitary function
                               @ref LL_MDMA_SetPaddingAlignment() */
 
-   uint32_t PackMode; /*!< Specifies the transfer Packing enabled or disabled.
+	uint32_t PackMode; /*!< Specifies the transfer Packing enabled or disabled.
                            This parameter can be a value of @ref
                          MDMA_LL_EC_PACKING_MODE This feature can be modified
                          afterwards using unitary function
                            @ref LL_MDMA_EnablePacking() and
                          LL_MDMA_DisablePacking() */
 
-   uint32_t BufferTransferLength; /*!< Specifies the length of a buffer transfer
+	uint32_t BufferTransferLength; /*!< Specifies the length of a buffer transfer
                                      in bytes This parameter must be a value
                                      between Min_Data = 0 and Max_Data =
                                      0x0000007F. This feature can be modified
                                      afterwards using unitary function
                                        @ref LL_MDMA_SetBufferTransferLength() */
 
-   uint32_t DestBurst; /*!< Specifies the destination burst size.
+	uint32_t DestBurst; /*!< Specifies the destination burst size.
                             This parameter can be a value of @ref
                           MDMA_LL_EC_DEST_BURST This feature can be modified
                           afterwards using unitary function
                             @ref LL_MDMA_SetDestinationBurstSize() */
 
-   uint32_t SrctBurst; /*!< Specifies the source burst size.
+	uint32_t SrctBurst; /*!< Specifies the source burst size.
                             This parameter can be a value of @ref
                           MDMA_LL_EC_SRC_BURST This feature can be modified
                           afterwards using unitary function
                             @ref LL_MDMA_SetSourceBurstSize() */
 
-   uint32_t DestIncSize; /*!< Specifies the destination increment size.
+	uint32_t DestIncSize; /*!< Specifies the destination increment size.
                               This parameter can be a value of @ref
                             MDMA_LL_EC_DEST_INC_OFFSET_SIZE This feature can be
                             modified afterwards using unitary function
                               @ref LL_MDMA_SetDestinationIncSize() */
 
-   uint32_t SrcIncSize; /*!< Specifies the source increment size.
+	uint32_t SrcIncSize; /*!< Specifies the source increment size.
                              This parameter can be a value of @ref
                            MDMA_LL_EC_SRC_INC_OFFSET_SIZE This feature can be
                            modified afterwards using unitary function
                              @ref LL_MDMA_SetSourceIncSize() */
 
-   uint32_t DestDataSize; /*!< Specifies the destination data size.
+	uint32_t DestDataSize; /*!< Specifies the destination data size.
                                This parameter can be a value of @ref
                              MDMA_LL_EC_DEST_DATA_SIZE This feature can be
                              modified afterwards using unitary function
                                @ref LL_MDMA_SetDestinationDataSize() */
 
-   uint32_t SrcDataSize; /*!< Specifies the source data size.
+	uint32_t SrcDataSize; /*!< Specifies the source data size.
                               This parameter can be a value of @ref
                             MDMA_LL_EC_SRC_DATA_SIZE This feature can be
                             modified afterwards using unitary function
                               @ref LL_MDMA_SetSourceDataSize() */
 
-   uint32_t DestIncMode; /*!< Specifies the destination increment mode.
+	uint32_t DestIncMode; /*!< Specifies the destination increment mode.
                               This parameter can be a value of @ref
                             MDMA_LL_EC_DEST_INC_MODE This feature can be
                             modified afterwards using unitary function
                               @ref LL_MDMA_SetDestinationIncMode() */
 
-   uint32_t SrcIncMode; /*!< Specifies the source increment mode.
+	uint32_t SrcIncMode; /*!< Specifies the source increment mode.
                              This parameter can be a value of @ref
                            MDMA_LL_EC_SRC_INC_MODE This feature can be modified
                            afterwards using unitary function
                              @ref LL_MDMA_SetSourceIncMode() */
 
-   uint32_t DestBus; /*!< Specifies the destination transfer bus, System AXI or
+	uint32_t DestBus; /*!< Specifies the destination transfer bus, System AXI or
                         AHB/TCM bus. This parameter can be a value of @ref
                         MDMA_LL_EC_DEST_BUS This feature can be modified
                         afterwards using unitary function
                           @ref LL_MDMA_SetDestBusSelection() */
 
-   uint32_t SrcBus; /*!< Specifies the source transfer bus, System AXI or
+	uint32_t SrcBus; /*!< Specifies the source transfer bus, System AXI or
                        AHB/TCM bus. This parameter can be a value of @ref
                        MDMA_LL_EC_SRC_BUS This feature can be modified
                        afterwards using unitary function
                          @ref LL_MDMA_SetSrcBusSelection() */
 
-   uint32_t
-       MaskAddress; /*!< Specifies the address to be updated (written) with
+	uint32_t MaskAddress; /*!< Specifies the address to be updated (written) with
                        MaskData after a request is served. MaskAddress and
                        MaskData could be used to automatically clear a
                        peripheral flag when the request is served This parameter
@@ -312,7 +303,7 @@ typedef struct {
                        be modified afterwards using unitary function
                          @ref LL_MDMA_SetMaskAddress() */
 
-   uint32_t MaskData; /*!< Specifies the value to be written to MaskAddress
+	uint32_t MaskData; /*!< Specifies the value to be written to MaskAddress
                          after a request is served. MaskAddress and MaskData
                          could be used to automatically clear a peripheral flag
                          when the request is served This parameter can be a
@@ -331,24 +322,33 @@ typedef struct {
  * loaded from the address given in CLAR register.
  */
 typedef struct {
-   __IO uint32_t CTCR;   /*!< New CTCR register configuration for the given MDMA
+	__IO uint32_t
+		CTCR; /*!< New CTCR register configuration for the given MDMA
                             linked list node   */
-   __IO uint32_t CBNDTR; /*!< New CBNDTR register configuration for the given
+	__IO uint32_t
+		CBNDTR; /*!< New CBNDTR register configuration for the given
                             MDMA linked list node */
-   __IO uint32_t CSAR;   /*!< New CSAR register configuration for the given MDMA
+	__IO uint32_t
+		CSAR; /*!< New CSAR register configuration for the given MDMA
                             linked list node   */
-   __IO uint32_t CDAR;   /*!< New CDAR register configuration for the given MDMA
+	__IO uint32_t
+		CDAR; /*!< New CDAR register configuration for the given MDMA
                             linked list node   */
-   __IO uint32_t CBRUR; /*!< New CBRUR register configuration for the given MDMA
+	__IO uint32_t
+		CBRUR; /*!< New CBRUR register configuration for the given MDMA
                            linked list node  */
-   __IO uint32_t CLAR;  /*!< New CLAR register configuration for the given MDMA
+	__IO uint32_t
+		CLAR; /*!< New CLAR register configuration for the given MDMA
                            linked list node   */
-   __IO uint32_t CTBR;  /*!< New CTBR register configuration for the given MDMA
+	__IO uint32_t
+		CTBR; /*!< New CTBR register configuration for the given MDMA
                            linked list node   */
-   __IO uint32_t Reserved; /*!< Reserved register*/
-   __IO uint32_t CMAR; /*!< New CMAR register configuration for the given MDMA
+	__IO uint32_t Reserved; /*!< Reserved register*/
+	__IO uint32_t
+		CMAR; /*!< New CMAR register configuration for the given MDMA
                           linked list node   */
-   __IO uint32_t CMDR; /*!< New CMDR register configuration for the given MDMA
+	__IO uint32_t
+		CMDR; /*!< New CMDR register configuration for the given MDMA
                           linked list node   */
 
 } LL_MDMA_LinkNodeTypeDef;
@@ -365,38 +365,38 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_CHANNEL CHANNEL
  * @{
  */
-#define LL_MDMA_CHANNEL_0   0x00000000U
-#define LL_MDMA_CHANNEL_1   0x00000001U
-#define LL_MDMA_CHANNEL_2   0x00000002U
-#define LL_MDMA_CHANNEL_3   0x00000003U
-#define LL_MDMA_CHANNEL_4   0x00000004U
-#define LL_MDMA_CHANNEL_5   0x00000005U
-#define LL_MDMA_CHANNEL_6   0x00000006U
-#define LL_MDMA_CHANNEL_7   0x00000007U
-#define LL_MDMA_CHANNEL_8   0x00000008U
-#define LL_MDMA_CHANNEL_9   0x00000009U
-#define LL_MDMA_CHANNEL_10  0x0000000AU
-#define LL_MDMA_CHANNEL_11  0x0000000BU
-#define LL_MDMA_CHANNEL_12  0x0000000CU
-#define LL_MDMA_CHANNEL_13  0x0000000DU
-#define LL_MDMA_CHANNEL_14  0x0000000EU
-#define LL_MDMA_CHANNEL_15  0x0000000FU
-#define LL_MDMA_CHANNEL_16  0x00000010U
-#define LL_MDMA_CHANNEL_17  0x00000011U
-#define LL_MDMA_CHANNEL_18  0x00000012U
-#define LL_MDMA_CHANNEL_19  0x00000013U
-#define LL_MDMA_CHANNEL_20  0x00000014U
-#define LL_MDMA_CHANNEL_21  0x00000015U
-#define LL_MDMA_CHANNEL_22  0x00000016U
-#define LL_MDMA_CHANNEL_23  0x00000017U
-#define LL_MDMA_CHANNEL_24  0x00000018U
-#define LL_MDMA_CHANNEL_25  0x00000019U
-#define LL_MDMA_CHANNEL_26  0x0000001AU
-#define LL_MDMA_CHANNEL_27  0x0000001BU
-#define LL_MDMA_CHANNEL_28  0x0000001CU
-#define LL_MDMA_CHANNEL_29  0x0000001DU
-#define LL_MDMA_CHANNEL_30  0x0000001EU
-#define LL_MDMA_CHANNEL_31  0x0000001FU
+#define LL_MDMA_CHANNEL_0 0x00000000U
+#define LL_MDMA_CHANNEL_1 0x00000001U
+#define LL_MDMA_CHANNEL_2 0x00000002U
+#define LL_MDMA_CHANNEL_3 0x00000003U
+#define LL_MDMA_CHANNEL_4 0x00000004U
+#define LL_MDMA_CHANNEL_5 0x00000005U
+#define LL_MDMA_CHANNEL_6 0x00000006U
+#define LL_MDMA_CHANNEL_7 0x00000007U
+#define LL_MDMA_CHANNEL_8 0x00000008U
+#define LL_MDMA_CHANNEL_9 0x00000009U
+#define LL_MDMA_CHANNEL_10 0x0000000AU
+#define LL_MDMA_CHANNEL_11 0x0000000BU
+#define LL_MDMA_CHANNEL_12 0x0000000CU
+#define LL_MDMA_CHANNEL_13 0x0000000DU
+#define LL_MDMA_CHANNEL_14 0x0000000EU
+#define LL_MDMA_CHANNEL_15 0x0000000FU
+#define LL_MDMA_CHANNEL_16 0x00000010U
+#define LL_MDMA_CHANNEL_17 0x00000011U
+#define LL_MDMA_CHANNEL_18 0x00000012U
+#define LL_MDMA_CHANNEL_19 0x00000013U
+#define LL_MDMA_CHANNEL_20 0x00000014U
+#define LL_MDMA_CHANNEL_21 0x00000015U
+#define LL_MDMA_CHANNEL_22 0x00000016U
+#define LL_MDMA_CHANNEL_23 0x00000017U
+#define LL_MDMA_CHANNEL_24 0x00000018U
+#define LL_MDMA_CHANNEL_25 0x00000019U
+#define LL_MDMA_CHANNEL_26 0x0000001AU
+#define LL_MDMA_CHANNEL_27 0x0000001BU
+#define LL_MDMA_CHANNEL_28 0x0000001CU
+#define LL_MDMA_CHANNEL_29 0x0000001DU
+#define LL_MDMA_CHANNEL_30 0x0000001EU
+#define LL_MDMA_CHANNEL_31 0x0000001FU
 #define LL_MDMA_CHANNEL_ALL 0xFFFF0000U
 /**
  * @}
@@ -405,10 +405,10 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_WORD_ENDIANNESS Word Endianness
  * @{
  */
-#define LL_MDMA_WORD_ENDIANNESS_PRESERVE                                       \
-   0x00000000U /*!< Little endianness preserved for words */
-#define LL_MDMA_WORD_ENDIANNESS_EXCHANGE                                       \
-   MDMA_CCR_WEX /*!< word order exchanged when destination data size is double \
+#define LL_MDMA_WORD_ENDIANNESS_PRESERVE \
+	0x00000000U /*!< Little endianness preserved for words */
+#define LL_MDMA_WORD_ENDIANNESS_EXCHANGE \
+	MDMA_CCR_WEX /*!< word order exchanged when destination data size is double \
                    word  */
 
 /**
@@ -418,10 +418,10 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_HALFWORD_ENDIANNESS Half Word Endianness
  * @{
  */
-#define LL_MDMA_HALFWORD_ENDIANNESS_PRESERVE                                   \
-   0x00000000U /*!< Little endianness preserved for half words */
-#define LL_MDMA_HALFWORD_ENDIANNESS_EXCHANGE                                   \
-   MDMA_CCR_HEX /*!< half word order exchanged when destination data size is   \
+#define LL_MDMA_HALFWORD_ENDIANNESS_PRESERVE \
+	0x00000000U /*!< Little endianness preserved for half words */
+#define LL_MDMA_HALFWORD_ENDIANNESS_EXCHANGE \
+	MDMA_CCR_HEX /*!< half word order exchanged when destination data size is   \
                    word or double word  */
 
 /**
@@ -431,10 +431,10 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_BYTE_ENDIANNESS Byte Endianness
  * @{
  */
-#define LL_MDMA_BYTE_ENDIANNESS_PRESERVE                                       \
-   0x00000000U /*!< Little endianness preserved for bytes */
-#define LL_MDMA_BYTE_ENDIANNESS_EXCHANGE                                       \
-   MDMA_CCR_BEX /*!< byte order exchanged when destination data size is half   \
+#define LL_MDMA_BYTE_ENDIANNESS_PRESERVE \
+	0x00000000U /*!< Little endianness preserved for bytes */
+#define LL_MDMA_BYTE_ENDIANNESS_EXCHANGE \
+	MDMA_CCR_BEX /*!< byte order exchanged when destination data size is half   \
                    word , word or double word  */
 
 /**
@@ -444,11 +444,11 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_PRIORITY Transfer Priority level
  * @{
  */
-#define LL_MDMA_PRIORITY_LOW    0x00000000U   /*!< Priority level : Low       */
+#define LL_MDMA_PRIORITY_LOW 0x00000000U /*!< Priority level : Low       */
 #define LL_MDMA_PRIORITY_MEDIUM MDMA_CCR_PL_0 /*!< Priority level : Medium */
-#define LL_MDMA_PRIORITY_HIGH   MDMA_CCR_PL_1 /*!< Priority level : High      */
-#define LL_MDMA_PRIORITY_VERYHIGH                                              \
-   MDMA_CCR_PL /*!< Priority level : Very_High                                 \
+#define LL_MDMA_PRIORITY_HIGH MDMA_CCR_PL_1 /*!< Priority level : High      */
+#define LL_MDMA_PRIORITY_VERYHIGH \
+	MDMA_CCR_PL /*!< Priority level : Very_High                                 \
                 */
 /**
  * @}
@@ -457,10 +457,10 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_BUFF_WRITE_MODE Bufferable Write Mode
  * @{
  */
-#define LL_MDMA_BUFF_WRITE_DISABLE                                             \
-   0x00000000U /*!< destination write operation is non-bufferable */
-#define LL_MDMA_BUFF_WRITE_ENABLE                                              \
-   MDMA_CTCR_BWM /*!< destination write operation is bufferable     */
+#define LL_MDMA_BUFF_WRITE_DISABLE \
+	0x00000000U /*!< destination write operation is non-bufferable */
+#define LL_MDMA_BUFF_WRITE_ENABLE \
+	MDMA_CTCR_BWM /*!< destination write operation is bufferable     */
 /**
  * @}
  */
@@ -469,8 +469,8 @@ typedef struct {
  * @{
  */
 #define LL_MDMA_REQUEST_MODE_HW 0x00000000U /*!< Request mode is Hardware */
-#define LL_MDMA_REQUEST_MODE_SW                                                \
-   MDMA_CTCR_SWRM /*!< Request mode is Software    */
+#define LL_MDMA_REQUEST_MODE_SW \
+	MDMA_CTCR_SWRM /*!< Request mode is Software    */
 /**
  * @}
  */
@@ -478,16 +478,16 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_TRIGGER_MODE Trigger Mode
  * @{
  */
-#define LL_MDMA_BUFFER_TRANSFER                                                \
-   0x00000000U /*!< Each MDMA request (SW or HW) triggers a buffer transfer */
-#define LL_MDMA_BLOCK_TRANSFER                                                 \
-   MDMA_CTCR_TRGM_0 /*!< Each MDMA request (SW or HW) triggers a block         \
+#define LL_MDMA_BUFFER_TRANSFER \
+	0x00000000U /*!< Each MDMA request (SW or HW) triggers a buffer transfer */
+#define LL_MDMA_BLOCK_TRANSFER \
+	MDMA_CTCR_TRGM_0 /*!< Each MDMA request (SW or HW) triggers a block         \
                        transfer */
-#define LL_MDMA_REPEAT_BLOCK_TRANSFER                                          \
-   MDMA_CTCR_TRGM_1 /*!< Each MDMA request (SW or HW) triggers a repeated      \
+#define LL_MDMA_REPEAT_BLOCK_TRANSFER \
+	MDMA_CTCR_TRGM_1 /*!< Each MDMA request (SW or HW) triggers a repeated      \
                        block transfer */
-#define LL_MDMA_FULL_TRANSFER                                                  \
-   MDMA_CTCR_TRGM /*!< Each MDMA request (SW or HW) triggers a Full transfer   \
+#define LL_MDMA_FULL_TRANSFER \
+	MDMA_CTCR_TRGM /*!< Each MDMA request (SW or HW) triggers a Full transfer   \
                      or a linked list transfer if any */
 /**
  * @}
@@ -496,15 +496,15 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_PADDING_ALIGNMENT_MODE Padding Alignment Mode
  * @{
  */
-#define LL_MDMA_DATAALIGN_RIGHT                                                \
-   0x00000000U /*!< Right Aligned, padded w/ 0s (default) */
-#define LL_MDMA_DATAALIGN_RIGHT_SIGNED                                         \
-   MDMA_CTCR_PAM_0 /*!< Right Aligned, Sign extended ,                         \
+#define LL_MDMA_DATAALIGN_RIGHT \
+	0x00000000U /*!< Right Aligned, padded w/ 0s (default) */
+#define LL_MDMA_DATAALIGN_RIGHT_SIGNED \
+	MDMA_CTCR_PAM_0 /*!< Right Aligned, Sign extended ,                         \
                         Note : this mode is allowed only if the                \
                         Source data size smaller than Destination data         \
                         size  */
-#define LL_MDMA_DATAALIGN_LEFT                                                 \
-   MDMA_CTCR_PAM_1 /*!< Left Aligned (padded with 0s) */
+#define LL_MDMA_DATAALIGN_LEFT \
+	MDMA_CTCR_PAM_1 /*!< Left Aligned (padded with 0s) */
 /**
  * @}
  */
@@ -512,8 +512,8 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_PACKING_MODE Transfer Packing
  * @{
  */
-#define LL_MDMA_PACK_DISABLE 0x00000000U   /*!< Packing disabled */
-#define LL_MDMA_PACK_ENABLE  MDMA_CTCR_PKE /*!< Packing enabled  */
+#define LL_MDMA_PACK_DISABLE 0x00000000U /*!< Packing disabled */
+#define LL_MDMA_PACK_ENABLE MDMA_CTCR_PKE /*!< Packing enabled  */
 /**
  * @}
  */
@@ -521,16 +521,16 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_DEST_BURST Transfer Destination Burst
  * @{
  */
-#define LL_MDMA_DEST_BURST_SINGLE 0x00000000U        /*!< Single transfer */
+#define LL_MDMA_DEST_BURST_SINGLE 0x00000000U /*!< Single transfer */
 #define LL_MDMA_DEST_BURST_2BEATS MDMA_CTCR_DBURST_0 /*!< Burst 2 beats   */
 #define LL_MDMA_DEST_BURST_4BEATS MDMA_CTCR_DBURST_1 /*!< Burst 4 beats   */
-#define LL_MDMA_DEST_BURST_8BEATS                                              \
-   (MDMA_CTCR_DBURST_0 | MDMA_CTCR_DBURST_1)          /*!< Burst 8 beats   */
+#define LL_MDMA_DEST_BURST_8BEATS \
+	(MDMA_CTCR_DBURST_0 | MDMA_CTCR_DBURST_1) /*!< Burst 8 beats   */
 #define LL_MDMA_DEST_BURST_16BEATS MDMA_CTCR_DBURST_2 /*!< Burst 16 beats  */
-#define LL_MDMA_DEST_BURST_32BEATS                                             \
-   (MDMA_CTCR_DBURST_0 | MDMA_CTCR_DBURST_2) /*!< Burst 32 beats  */
-#define LL_MDMA_DEST_BURST_64BEATS                                             \
-   (MDMA_CTCR_DBURST_1 | MDMA_CTCR_DBURST_2)           /*!< Burst 64 beats  */
+#define LL_MDMA_DEST_BURST_32BEATS \
+	(MDMA_CTCR_DBURST_0 | MDMA_CTCR_DBURST_2) /*!< Burst 32 beats  */
+#define LL_MDMA_DEST_BURST_64BEATS \
+	(MDMA_CTCR_DBURST_1 | MDMA_CTCR_DBURST_2) /*!< Burst 64 beats  */
 #define LL_MDMA_DEST_BURST_128BEATS (MDMA_CTCR_DBURST) /*!< Burst 128 beats */
 /**
  * @}
@@ -539,16 +539,16 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_SRC_BURST Transfer Source Burst
  * @{
  */
-#define LL_MDMA_SRC_BURST_SINGLE 0x00000000U        /*!< Single transfer */
+#define LL_MDMA_SRC_BURST_SINGLE 0x00000000U /*!< Single transfer */
 #define LL_MDMA_SRC_BURST_2BEATS MDMA_CTCR_SBURST_0 /*!< Burst 2 beats   */
 #define LL_MDMA_SRC_BURST_4BEATS MDMA_CTCR_SBURST_1 /*!< Burst 4 beats   */
-#define LL_MDMA_SRC_BURST_8BEATS                                               \
-   (MDMA_CTCR_SBURST_0 | MDMA_CTCR_SBURST_1)         /*!< Burst 8 beats   */
+#define LL_MDMA_SRC_BURST_8BEATS \
+	(MDMA_CTCR_SBURST_0 | MDMA_CTCR_SBURST_1) /*!< Burst 8 beats   */
 #define LL_MDMA_SRC_BURST_16BEATS MDMA_CTCR_SBURST_2 /*!< Burst 16 beats  */
-#define LL_MDMA_SRC_BURST_32BEATS                                              \
-   (MDMA_CTCR_SBURST_0 | MDMA_CTCR_SBURST_2) /*!< Burst 32 beats  */
-#define LL_MDMA_SRC_BURST_64BEATS                                              \
-   (MDMA_CTCR_SBURST_1 | MDMA_CTCR_SBURST_2)        /*!< Burst 64 beats  */
+#define LL_MDMA_SRC_BURST_32BEATS \
+	(MDMA_CTCR_SBURST_0 | MDMA_CTCR_SBURST_2) /*!< Burst 32 beats  */
+#define LL_MDMA_SRC_BURST_64BEATS \
+	(MDMA_CTCR_SBURST_1 | MDMA_CTCR_SBURST_2) /*!< Burst 64 beats  */
 #define LL_MDMA_SRC_BURST_128BEATS MDMA_CTCR_SBURST /*!< Burst 128 beats */
 /**
  * @}
@@ -557,14 +557,14 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_DEST_INC_OFFSET_SIZE Destination Increment Offset Size
  * @{
  */
-#define LL_MDMA_DEST_INC_OFFSET_BYTE                                           \
-   0x00000000U /*!< offset is Byte (8-bit)         */
-#define LL_MDMA_DEST_INC_OFFSET_HALFWORD                                       \
-   MDMA_CTCR_DINCOS_0 /*!< offset is Half Word (16-bit)   */
-#define LL_MDMA_DEST_INC_OFFSET_WORD                                           \
-   MDMA_CTCR_DINCOS_1 /*!< offset is Word (32-bit)        */
-#define LL_MDMA_DEST_INC_OFFSET_DOUBLEWORD                                     \
-   MDMA_CTCR_DINCOS /*!< offset is Double Word (64-bit) */
+#define LL_MDMA_DEST_INC_OFFSET_BYTE \
+	0x00000000U /*!< offset is Byte (8-bit)         */
+#define LL_MDMA_DEST_INC_OFFSET_HALFWORD \
+	MDMA_CTCR_DINCOS_0 /*!< offset is Half Word (16-bit)   */
+#define LL_MDMA_DEST_INC_OFFSET_WORD \
+	MDMA_CTCR_DINCOS_1 /*!< offset is Word (32-bit)        */
+#define LL_MDMA_DEST_INC_OFFSET_DOUBLEWORD \
+	MDMA_CTCR_DINCOS /*!< offset is Double Word (64-bit) */
 /**
  * @}
  */
@@ -572,14 +572,14 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_SRC_INC_OFFSET_SIZE Source Increment Offset Size
  * @{
  */
-#define LL_MDMA_SRC_INC_OFFSET_BYTE                                            \
-   0x00000000U /*!< offset is Byte (8-bit)         */
-#define LL_MDMA_SRC_INC_OFFSET_HALFWORD                                        \
-   MDMA_CTCR_SINCOS_0 /*!< offset is Half Word (16-bit)   */
-#define LL_MDMA_SRC_INC_OFFSET_WORD                                            \
-   MDMA_CTCR_SINCOS_1 /*!< offset is Word (32-bit)        */
-#define LL_MDMA_SRC_INC_OFFSET_DOUBLEWORD                                      \
-   MDMA_CTCR_SINCOS /*!< offset is Double Word (64-bit) */
+#define LL_MDMA_SRC_INC_OFFSET_BYTE \
+	0x00000000U /*!< offset is Byte (8-bit)         */
+#define LL_MDMA_SRC_INC_OFFSET_HALFWORD \
+	MDMA_CTCR_SINCOS_0 /*!< offset is Half Word (16-bit)   */
+#define LL_MDMA_SRC_INC_OFFSET_WORD \
+	MDMA_CTCR_SINCOS_1 /*!< offset is Word (32-bit)        */
+#define LL_MDMA_SRC_INC_OFFSET_DOUBLEWORD \
+	MDMA_CTCR_SINCOS /*!< offset is Double Word (64-bit) */
 /**
  * @}
  */
@@ -587,14 +587,14 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_DEST_DATA_SIZE Destination Data Size
  * @{
  */
-#define LL_MDMA_DEST_DATA_SIZE_BYTE                                            \
-   0x00000000U /*!< Destination data size is Byte        */
-#define LL_MDMA_DEST_DATA_SIZE_HALFWORD                                        \
-   MDMA_CTCR_DSIZE_0 /*!< Destination data size is half word   */
-#define LL_MDMA_DEST_DATA_SIZE_WORD                                            \
-   MDMA_CTCR_DSIZE_1 /*!< Destination data size is word        */
-#define LL_MDMA_DEST_DATA_SIZE_DOUBLEWORD                                      \
-   MDMA_CTCR_DSIZE /*!< Destination data size is double word */
+#define LL_MDMA_DEST_DATA_SIZE_BYTE \
+	0x00000000U /*!< Destination data size is Byte        */
+#define LL_MDMA_DEST_DATA_SIZE_HALFWORD \
+	MDMA_CTCR_DSIZE_0 /*!< Destination data size is half word   */
+#define LL_MDMA_DEST_DATA_SIZE_WORD \
+	MDMA_CTCR_DSIZE_1 /*!< Destination data size is word        */
+#define LL_MDMA_DEST_DATA_SIZE_DOUBLEWORD \
+	MDMA_CTCR_DSIZE /*!< Destination data size is double word */
 /**
  * @}
  */
@@ -602,14 +602,14 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_SRC_DATA_SIZE Source Data Size
  * @{
  */
-#define LL_MDMA_SRC_DATA_SIZE_BYTE                                             \
-   0x00000000U /*!< Source data size is Byte        */
-#define LL_MDMA_SRC_DATA_SIZE_HALFWORD                                         \
-   MDMA_CTCR_SSIZE_0 /*!< Source data size is half word   */
-#define LL_MDMA_SRC_DATA_SIZE_WORD                                             \
-   MDMA_CTCR_SSIZE_1 /*!< Source data size is word        */
-#define LL_MDMA_SRC_DATA_SIZE_DOUBLEWORD                                       \
-   MDMA_CTCR_SSIZE /*!< Source data size is double word */
+#define LL_MDMA_SRC_DATA_SIZE_BYTE \
+	0x00000000U /*!< Source data size is Byte        */
+#define LL_MDMA_SRC_DATA_SIZE_HALFWORD \
+	MDMA_CTCR_SSIZE_0 /*!< Source data size is half word   */
+#define LL_MDMA_SRC_DATA_SIZE_WORD \
+	MDMA_CTCR_SSIZE_1 /*!< Source data size is word        */
+#define LL_MDMA_SRC_DATA_SIZE_DOUBLEWORD \
+	MDMA_CTCR_SSIZE /*!< Source data size is double word */
 /**
  * @}
  */
@@ -617,13 +617,13 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_DEST_INC_MODE Destination Increment Mode
  * @{
  */
-#define LL_MDMA_DEST_FIXED                                                     \
-   0x00000000U /*!< Destination address pointer is fixed */
-#define LL_MDMA_DEST_INCREMENT                                                 \
-   MDMA_CTCR_DINC_1 /*!< Destination address pointer is incremented after each \
+#define LL_MDMA_DEST_FIXED \
+	0x00000000U /*!< Destination address pointer is fixed */
+#define LL_MDMA_DEST_INCREMENT \
+	MDMA_CTCR_DINC_1 /*!< Destination address pointer is incremented after each \
                        data transfer */
-#define LL_MDMA_DEST_DECREMENT                                                 \
-   MDMA_CTCR_DINC /*!< Destination address pointer is decremented after each   \
+#define LL_MDMA_DEST_DECREMENT \
+	MDMA_CTCR_DINC /*!< Destination address pointer is decremented after each   \
                      data transfer */
 /**
  * @}
@@ -632,13 +632,13 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_SRC_INC_MODE Source Increment Mode
  * @{
  */
-#define LL_MDMA_SRC_FIXED                                                      \
-   0x00000000U /*!< Destination address pointer is fixed */
-#define LL_MDMA_SRC_INCREMENT                                                  \
-   MDMA_CTCR_SINC_1 /*!< Destination address pointer is incremented after each \
+#define LL_MDMA_SRC_FIXED \
+	0x00000000U /*!< Destination address pointer is fixed */
+#define LL_MDMA_SRC_INCREMENT \
+	MDMA_CTCR_SINC_1 /*!< Destination address pointer is incremented after each \
                        data transfer */
-#define LL_MDMA_SRC_DECREMENT                                                  \
-   MDMA_CTCR_SINC /*!< Destination address pointer is decremented after each   \
+#define LL_MDMA_SRC_DECREMENT \
+	MDMA_CTCR_SINC /*!< Destination address pointer is decremented after each   \
                      data transfer */
 /**
  * @}
@@ -648,11 +648,11 @@ typedef struct {
  * address Update Mode
  * @{
  */
-#define LL_MDMA_BLK_RPT_DEST_ADDR_INCREMENT                                    \
-   0x00000000U /*!< Destination address pointer is incremented after each      \
+#define LL_MDMA_BLK_RPT_DEST_ADDR_INCREMENT \
+	0x00000000U /*!< Destination address pointer is incremented after each      \
                   block transfer by Destination Update Value */
-#define LL_MDMA_BLK_RPT_DEST_ADDR_DECREMENT                                    \
-   MDMA_CBNDTR_BRDUM /*!< Destination address pointer is decremented after     \
+#define LL_MDMA_BLK_RPT_DEST_ADDR_DECREMENT \
+	MDMA_CBNDTR_BRDUM /*!< Destination address pointer is decremented after     \
                         each block transfer by Destination Update Value */
 /**
  * @}
@@ -662,11 +662,11 @@ typedef struct {
  * address Update Mode
  * @{
  */
-#define LL_MDMA_BLK_RPT_SRC_ADDR_INCREMENT                                     \
-   0x00000000U /*!< Source address pointer is incremented after each block     \
+#define LL_MDMA_BLK_RPT_SRC_ADDR_INCREMENT \
+	0x00000000U /*!< Source address pointer is incremented after each block     \
                   transfer by Source Update Value */
-#define LL_MDMA_BLK_RPT_SRC_ADDR_DECREMENT                                     \
-   MDMA_CBNDTR_BRSUM /*!< Source address pointer is decremented after each     \
+#define LL_MDMA_BLK_RPT_SRC_ADDR_DECREMENT \
+	MDMA_CBNDTR_BRSUM /*!< Source address pointer is decremented after each     \
                         block transfer by Source Update Value */
 /**
  * @}
@@ -675,10 +675,10 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_DEST_BUS Destination BUS Selection
  * @{
  */
-#define LL_MDMA_DEST_BUS_SYSTEM_AXI                                            \
-   0x00000000U /*!< System/AXI bus is used as destination */
-#define LL_MDMA_DEST_BUS_AHB_TCM                                               \
-   MDMA_CTBR_DBUS /*!< AHB bus/TCM is used as destination    */
+#define LL_MDMA_DEST_BUS_SYSTEM_AXI \
+	0x00000000U /*!< System/AXI bus is used as destination */
+#define LL_MDMA_DEST_BUS_AHB_TCM \
+	MDMA_CTBR_DBUS /*!< AHB bus/TCM is used as destination    */
 /**
  * @}
  */
@@ -686,10 +686,10 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_SRC_BUS Source BUS Selection
  * @{
  */
-#define LL_MDMA_SRC_BUS_SYSTEM_AXI                                             \
-   0x00000000U /*!< System/AXI bus is used as source */
-#define LL_MDMA_SRC_BUS_AHB_TCM                                                \
-   MDMA_CTBR_SBUS /*!< AHB bus/TCM is used as source    */
+#define LL_MDMA_SRC_BUS_SYSTEM_AXI \
+	0x00000000U /*!< System/AXI bus is used as source */
+#define LL_MDMA_SRC_BUS_AHB_TCM \
+	MDMA_CTBR_SBUS /*!< AHB bus/TCM is used as source    */
 /**
  * @}
  */
@@ -697,101 +697,101 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_HW_TRIGGER_SELCTION HW Trigger Selection
  * @{
  */
-#define LL_MDMA_REQ_DMA1_STREAM0_TC                                            \
-   0x00000000U /*!< MDMA HW Trigger (request) is DMA1 Stream 0 Transfer        \
+#define LL_MDMA_REQ_DMA1_STREAM0_TC \
+	0x00000000U /*!< MDMA HW Trigger (request) is DMA1 Stream 0 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA1_STREAM1_TC                                            \
-   0x00000001U /*!< MDMA HW Trigger (request) is DMA1 Stream 1 Transfer        \
+#define LL_MDMA_REQ_DMA1_STREAM1_TC \
+	0x00000001U /*!< MDMA HW Trigger (request) is DMA1 Stream 1 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA1_STREAM2_TC                                            \
-   0x00000002U /*!< MDMA HW Trigger (request) is DMA1 Stream 2 Transfer        \
+#define LL_MDMA_REQ_DMA1_STREAM2_TC \
+	0x00000002U /*!< MDMA HW Trigger (request) is DMA1 Stream 2 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA1_STREAM3_TC                                            \
-   0x00000003U /*!< MDMA HW Trigger (request) is DMA1 Stream 3 Transfer        \
+#define LL_MDMA_REQ_DMA1_STREAM3_TC \
+	0x00000003U /*!< MDMA HW Trigger (request) is DMA1 Stream 3 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA1_STREAM4_TC                                            \
-   0x00000004U /*!< MDMA HW Trigger (request) is DMA1 Stream 4 Transfer        \
+#define LL_MDMA_REQ_DMA1_STREAM4_TC \
+	0x00000004U /*!< MDMA HW Trigger (request) is DMA1 Stream 4 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA1_STREAM5_TC                                            \
-   0x00000005U /*!< MDMA HW Trigger (request) is DMA1 Stream 5 Transfer        \
+#define LL_MDMA_REQ_DMA1_STREAM5_TC \
+	0x00000005U /*!< MDMA HW Trigger (request) is DMA1 Stream 5 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA1_STREAM6_TC                                            \
-   0x00000006U /*!< MDMA HW Trigger (request) is DMA1 Stream 6 Transfer        \
+#define LL_MDMA_REQ_DMA1_STREAM6_TC \
+	0x00000006U /*!< MDMA HW Trigger (request) is DMA1 Stream 6 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA1_STREAM7_TC                                            \
-   0x00000007U /*!< MDMA HW Trigger (request) is DMA1 Stream 7 Transfer        \
+#define LL_MDMA_REQ_DMA1_STREAM7_TC \
+	0x00000007U /*!< MDMA HW Trigger (request) is DMA1 Stream 7 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA2_STREAM0_TC                                            \
-   0x00000008U /*!< MDMA HW Trigger (request) is DMA2 Stream 0 Transfer        \
+#define LL_MDMA_REQ_DMA2_STREAM0_TC \
+	0x00000008U /*!< MDMA HW Trigger (request) is DMA2 Stream 0 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA2_STREAM1_TC                                            \
-   0x00000009U /*!< MDMA HW Trigger (request) is DMA2 Stream 1 Transfer        \
+#define LL_MDMA_REQ_DMA2_STREAM1_TC \
+	0x00000009U /*!< MDMA HW Trigger (request) is DMA2 Stream 1 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA2_STREAM2_TC                                            \
-   0x0000000AU /*!< MDMA HW Trigger (request) is DMA2 Stream 2 Transfer        \
+#define LL_MDMA_REQ_DMA2_STREAM2_TC \
+	0x0000000AU /*!< MDMA HW Trigger (request) is DMA2 Stream 2 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA2_STREAM3_TC                                            \
-   0x0000000BU /*!< MDMA HW Trigger (request) is DMA2 Stream 3 Transfer        \
+#define LL_MDMA_REQ_DMA2_STREAM3_TC \
+	0x0000000BU /*!< MDMA HW Trigger (request) is DMA2 Stream 3 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA2_STREAM4_TC                                            \
-   0x0000000CU /*!< MDMA HW Trigger (request) is DMA2 Stream 4 Transfer        \
+#define LL_MDMA_REQ_DMA2_STREAM4_TC \
+	0x0000000CU /*!< MDMA HW Trigger (request) is DMA2 Stream 4 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA2_STREAM5_TC                                            \
-   0x0000000DU /*!< MDMA HW Trigger (request) is DMA2 Stream 5 Transfer        \
+#define LL_MDMA_REQ_DMA2_STREAM5_TC \
+	0x0000000DU /*!< MDMA HW Trigger (request) is DMA2 Stream 5 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA2_STREAM6_TC                                            \
-   0x0000000EU /*!< MDMA HW Trigger (request) is DMA2 Stream 6 Transfer        \
+#define LL_MDMA_REQ_DMA2_STREAM6_TC \
+	0x0000000EU /*!< MDMA HW Trigger (request) is DMA2 Stream 6 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA2_STREAM7_TC                                            \
-   0x0000000FU /*!< MDMA HW Trigger (request) is DMA2 Stream 7 Transfer        \
+#define LL_MDMA_REQ_DMA2_STREAM7_TC \
+	0x0000000FU /*!< MDMA HW Trigger (request) is DMA2 Stream 7 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA3_STREAM0_TC                                            \
-   0x00000010U /*!< MDMA HW Trigger (request) is DMA3 Stream 0 Transfer        \
+#define LL_MDMA_REQ_DMA3_STREAM0_TC \
+	0x00000010U /*!< MDMA HW Trigger (request) is DMA3 Stream 0 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA3_STREAM1_TC                                            \
-   0x00000011U /*!< MDMA HW Trigger (request) is DMA3 Stream 1 Transfer        \
+#define LL_MDMA_REQ_DMA3_STREAM1_TC \
+	0x00000011U /*!< MDMA HW Trigger (request) is DMA3 Stream 1 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA3_STREAM2_TC                                            \
-   0x00000012U /*!< MDMA HW Trigger (request) is DMA3 Stream 2 Transfer        \
+#define LL_MDMA_REQ_DMA3_STREAM2_TC \
+	0x00000012U /*!< MDMA HW Trigger (request) is DMA3 Stream 2 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA3_STREAM3_TC                                            \
-   0x00000013U /*!< MDMA HW Trigger (request) is DMA3 Stream 3 Transfer        \
+#define LL_MDMA_REQ_DMA3_STREAM3_TC \
+	0x00000013U /*!< MDMA HW Trigger (request) is DMA3 Stream 3 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA3_STREAM4_TC                                            \
-   0x00000014U /*!< MDMA HW Trigger (request) is DMA3 Stream 4 Transfer        \
+#define LL_MDMA_REQ_DMA3_STREAM4_TC \
+	0x00000014U /*!< MDMA HW Trigger (request) is DMA3 Stream 4 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA3_STREAM5_TC                                            \
-   0x00000015U /*!< MDMA HW Trigger (request) is DMA3 Stream 5 Transfer        \
+#define LL_MDMA_REQ_DMA3_STREAM5_TC \
+	0x00000015U /*!< MDMA HW Trigger (request) is DMA3 Stream 5 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA3_STREAM6_TC                                            \
-   0x00000016U /*!< MDMA HW Trigger (request) is DMA3 Stream 6 Transfer        \
+#define LL_MDMA_REQ_DMA3_STREAM6_TC \
+	0x00000016U /*!< MDMA HW Trigger (request) is DMA3 Stream 6 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_DMA3_STREAM7_TC                                            \
-   0x00000017U /*!< MDMA HW Trigger (request) is DMA3 Stream 7 Transfer        \
+#define LL_MDMA_REQ_DMA3_STREAM7_TC \
+	0x00000017U /*!< MDMA HW Trigger (request) is DMA3 Stream 7 Transfer        \
                   Complete Flag   */
-#define LL_MDMA_REQ_FMC_DATA                                                   \
-   0x00000018U /*!< MDMA HW Trigger (request) is NAND data transfer (Tx or Rx) \
+#define LL_MDMA_REQ_FMC_DATA \
+	0x00000018U /*!< MDMA HW Trigger (request) is NAND data transfer (Tx or Rx) \
                   channel  */
-#define LL_MDMA_REQ_FMC_ERROR                                                  \
-   0x00000019U /*!< MDMA HW Trigger (request) is NAND ECC/BCH Error channel */
-#define LL_MDMA_REQ_QUADSPI_FIFO_TH                                            \
-   0x0000001AU /*!< MDMA HW Trigger (request) is QSPI FIFO threshold Flag */
-#define LL_MDMA_REQ_QUADSPI_TC                                                 \
-   0x0000001BU /*!< MDMA HW Trigger (request) is QSPI Transfer complete Flag   \
+#define LL_MDMA_REQ_FMC_ERROR \
+	0x00000019U /*!< MDMA HW Trigger (request) is NAND ECC/BCH Error channel */
+#define LL_MDMA_REQ_QUADSPI_FIFO_TH \
+	0x0000001AU /*!< MDMA HW Trigger (request) is QSPI FIFO threshold Flag */
+#define LL_MDMA_REQ_QUADSPI_TC \
+	0x0000001BU /*!< MDMA HW Trigger (request) is QSPI Transfer complete Flag   \
                 */
-#define LL_MDMA_REQ_CRYP1_IN                                                   \
-   0x0000001CU /*!< MDMA HW Trigger (request) is CRYP1 4 word request from     \
+#define LL_MDMA_REQ_CRYP1_IN \
+	0x0000001CU /*!< MDMA HW Trigger (request) is CRYP1 4 word request from     \
                   input        */
-#define LL_MDMA_REQ_CRYP1_OUT                                                  \
-   0x0000001DU /*!< MDMA HW Trigger (request) is CRYP1 4 word request from     \
+#define LL_MDMA_REQ_CRYP1_OUT \
+	0x0000001DU /*!< MDMA HW Trigger (request) is CRYP1 4 word request from     \
                   output       */
-#define LL_MDMA_REQ_HASH1_IN                                                   \
-   0x0000001EU /*!< MDMA HW Trigger (request) is HASH1 16 word request from    \
+#define LL_MDMA_REQ_HASH1_IN \
+	0x0000001EU /*!< MDMA HW Trigger (request) is HASH1 16 word request from    \
                   input       */
-#define LL_MDMA_REQ_SAES_IN                                                    \
-   0x0000001FU /*!< MDMA HW Trigger (request) is SAES request from input */
-#define LL_MDMA_REQ_SAES_OUT                                                   \
-   0x00000020U /*!< MDMA HW Trigger (request) is SAES request from output */
+#define LL_MDMA_REQ_SAES_IN \
+	0x0000001FU /*!< MDMA HW Trigger (request) is SAES request from input */
+#define LL_MDMA_REQ_SAES_OUT \
+	0x00000020U /*!< MDMA HW Trigger (request) is SAES request from output */
 #define LL_MDMA_REQ_SW 0x40000000U /*!< MDMA SW Trigger (request)   */
 /**
  * @}
@@ -800,11 +800,11 @@ typedef struct {
 /** @defgroup MDMA_LL_EC_XFER_ERROR_DIRECTION Transfer Error Direction
  * @{
  */
-#define LL_MDMA_READ_ERROR                                                     \
-   0x00000000U /*!< Last transfer error on the channel was a related to a read \
+#define LL_MDMA_READ_ERROR \
+	0x00000000U /*!< Last transfer error on the channel was a related to a read \
                   access    */
-#define LL_MDMA_WRITE_ERROR                                                    \
-   MDMA_CESR_TED /*!< Last transfer error on the channel was a related to a    \
+#define LL_MDMA_WRITE_ERROR \
+	MDMA_CESR_TED /*!< Last transfer error on the channel was a related to a    \
                     write access   */
 /**
  * @}
@@ -829,8 +829,8 @@ typedef struct {
  * @param  __VALUE__ Value to be written in the register
  * @retval None
  */
-#define LL_MDMA_WriteReg(__INSTANCE__, __REG__, __VALUE__)                     \
-   WRITE_REG((__INSTANCE__)->__REG__, (__VALUE__))
+#define LL_MDMA_WriteReg(__INSTANCE__, __REG__, __VALUE__) \
+	WRITE_REG((__INSTANCE__)->__REG__, (__VALUE__))
 
 /**
  * @brief  Read a value in MDMA register
@@ -858,70 +858,70 @@ typedef struct {
  * @param  __CHANNEL_INSTANCE__ MDMAx_Channely
  * @retval LL_MDMA_CHANNEL_y
  */
-#define LL_MDMA_GET_CHANNEL(__CHANNEL_INSTANCE__)                              \
-   (((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel0))            \
-        ? LL_MDMA_CHANNEL_0                                                    \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel1))          \
-        ? LL_MDMA_CHANNEL_1                                                    \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel2))          \
-        ? LL_MDMA_CHANNEL_2                                                    \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel3))          \
-        ? LL_MDMA_CHANNEL_3                                                    \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel4))          \
-        ? LL_MDMA_CHANNEL_4                                                    \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel5))          \
-        ? LL_MDMA_CHANNEL_5                                                    \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel6))          \
-        ? LL_MDMA_CHANNEL_6                                                    \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel7))          \
-        ? LL_MDMA_CHANNEL_7                                                    \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel8))          \
-        ? LL_MDMA_CHANNEL_8                                                    \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel9))          \
-        ? LL_MDMA_CHANNEL_9                                                    \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel10))         \
-        ? LL_MDMA_CHANNEL_10                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel11))         \
-        ? LL_MDMA_CHANNEL_11                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel12))         \
-        ? LL_MDMA_CHANNEL_12                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel13))         \
-        ? LL_MDMA_CHANNEL_13                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel14))         \
-        ? LL_MDMA_CHANNEL_14                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel15))         \
-        ? LL_MDMA_CHANNEL_15                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel16))         \
-        ? LL_MDMA_CHANNEL_16                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel17))         \
-        ? LL_MDMA_CHANNEL_17                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel18))         \
-        ? LL_MDMA_CHANNEL_18                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel19))         \
-        ? LL_MDMA_CHANNEL_19                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel20))         \
-        ? LL_MDMA_CHANNEL_20                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel21))         \
-        ? LL_MDMA_CHANNEL_21                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel22))         \
-        ? LL_MDMA_CHANNEL_22                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel23))         \
-        ? LL_MDMA_CHANNEL_23                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel24))         \
-        ? LL_MDMA_CHANNEL_24                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel25))         \
-        ? LL_MDMA_CHANNEL_25                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel26))         \
-        ? LL_MDMA_CHANNEL_26                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel27))         \
-        ? LL_MDMA_CHANNEL_27                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel28))         \
-        ? LL_MDMA_CHANNEL_28                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel29))         \
-        ? LL_MDMA_CHANNEL_29                                                   \
-    : ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel30))         \
-        ? LL_MDMA_CHANNEL_30                                                   \
-        : LL_MDMA_CHANNEL_31)
+#define LL_MDMA_GET_CHANNEL(__CHANNEL_INSTANCE__)                           \
+	(((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel0)) ?  \
+		 LL_MDMA_CHANNEL_0 :                                        \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel1)) ?  \
+		 LL_MDMA_CHANNEL_1 :                                        \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel2)) ?  \
+		 LL_MDMA_CHANNEL_2 :                                        \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel3)) ?  \
+		 LL_MDMA_CHANNEL_3 :                                        \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel4)) ?  \
+		 LL_MDMA_CHANNEL_4 :                                        \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel5)) ?  \
+		 LL_MDMA_CHANNEL_5 :                                        \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel6)) ?  \
+		 LL_MDMA_CHANNEL_6 :                                        \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel7)) ?  \
+		 LL_MDMA_CHANNEL_7 :                                        \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel8)) ?  \
+		 LL_MDMA_CHANNEL_8 :                                        \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel9)) ?  \
+		 LL_MDMA_CHANNEL_9 :                                        \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel10)) ? \
+		 LL_MDMA_CHANNEL_10 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel11)) ? \
+		 LL_MDMA_CHANNEL_11 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel12)) ? \
+		 LL_MDMA_CHANNEL_12 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel13)) ? \
+		 LL_MDMA_CHANNEL_13 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel14)) ? \
+		 LL_MDMA_CHANNEL_14 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel15)) ? \
+		 LL_MDMA_CHANNEL_15 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel16)) ? \
+		 LL_MDMA_CHANNEL_16 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel17)) ? \
+		 LL_MDMA_CHANNEL_17 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel18)) ? \
+		 LL_MDMA_CHANNEL_18 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel19)) ? \
+		 LL_MDMA_CHANNEL_19 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel20)) ? \
+		 LL_MDMA_CHANNEL_20 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel21)) ? \
+		 LL_MDMA_CHANNEL_21 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel22)) ? \
+		 LL_MDMA_CHANNEL_22 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel23)) ? \
+		 LL_MDMA_CHANNEL_23 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel24)) ? \
+		 LL_MDMA_CHANNEL_24 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel25)) ? \
+		 LL_MDMA_CHANNEL_25 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel26)) ? \
+		 LL_MDMA_CHANNEL_26 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel27)) ? \
+		 LL_MDMA_CHANNEL_27 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel28)) ? \
+		 LL_MDMA_CHANNEL_28 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel29)) ? \
+		 LL_MDMA_CHANNEL_29 :                                       \
+	 ((uint32_t)(__CHANNEL_INSTANCE__) == ((uint32_t)MDMA_Channel30)) ? \
+		 LL_MDMA_CHANNEL_30 :                                       \
+		 LL_MDMA_CHANNEL_31)
 
 /**
  * @brief  Convert MDMA Instance MDMAx and LL_MDMA_CHANNEL_y into MDMAx_Channely
@@ -929,69 +929,70 @@ typedef struct {
  * @param  __CHANNEL__ LL_MDMA_CHANNEL_y
  * @retval MDMAx_Channely
  */
-#define LL_MDMA_GET_CHANNEL_INSTANCE(__MDMA_INSTANCE__, __CHANNEL__)           \
-   (((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_0)) ? MDMA_Channel0 \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_1))               \
-        ? MDMA_Channel1                                                        \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_2))               \
-        ? MDMA_Channel2                                                        \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_3))               \
-        ? MDMA_Channel3                                                        \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_4))               \
-        ? MDMA_Channel4                                                        \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_5))               \
-        ? MDMA_Channel5                                                        \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_6))               \
-        ? MDMA_Channel6                                                        \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_7))               \
-        ? MDMA_Channel7                                                        \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_8))               \
-        ? MDMA_Channel8                                                        \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_9))               \
-        ? MDMA_Channel9                                                        \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_10))              \
-        ? MDMA_Channel10                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_11))              \
-        ? MDMA_Channel11                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_12))              \
-        ? MDMA_Channel12                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_13))              \
-        ? MDMA_Channel13                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_14))              \
-        ? MDMA_Channel14                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_15))              \
-        ? MDMA_Channel15                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_16))              \
-        ? MDMA_Channel16                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_17))              \
-        ? MDMA_Channel17                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_18))              \
-        ? MDMA_Channel18                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_19))              \
-        ? MDMA_Channel19                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_20))              \
-        ? MDMA_Channel20                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_21))              \
-        ? MDMA_Channel21                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_22))              \
-        ? MDMA_Channel22                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_23))              \
-        ? MDMA_Channel23                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_24))              \
-        ? MDMA_Channel24                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_25))              \
-        ? MDMA_Channel25                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_26))              \
-        ? MDMA_Channel26                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_27))              \
-        ? MDMA_Channel27                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_28))              \
-        ? MDMA_Channel28                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_29))              \
-        ? MDMA_Channel29                                                       \
-    : ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_30))              \
-        ? MDMA_Channel30                                                       \
-        : MDMA_Channel31)
+#define LL_MDMA_GET_CHANNEL_INSTANCE(__MDMA_INSTANCE__, __CHANNEL__)   \
+	(((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_0)) ?  \
+		 MDMA_Channel0 :                                       \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_1)) ?  \
+		 MDMA_Channel1 :                                       \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_2)) ?  \
+		 MDMA_Channel2 :                                       \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_3)) ?  \
+		 MDMA_Channel3 :                                       \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_4)) ?  \
+		 MDMA_Channel4 :                                       \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_5)) ?  \
+		 MDMA_Channel5 :                                       \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_6)) ?  \
+		 MDMA_Channel6 :                                       \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_7)) ?  \
+		 MDMA_Channel7 :                                       \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_8)) ?  \
+		 MDMA_Channel8 :                                       \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_9)) ?  \
+		 MDMA_Channel9 :                                       \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_10)) ? \
+		 MDMA_Channel10 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_11)) ? \
+		 MDMA_Channel11 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_12)) ? \
+		 MDMA_Channel12 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_13)) ? \
+		 MDMA_Channel13 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_14)) ? \
+		 MDMA_Channel14 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_15)) ? \
+		 MDMA_Channel15 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_16)) ? \
+		 MDMA_Channel16 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_17)) ? \
+		 MDMA_Channel17 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_18)) ? \
+		 MDMA_Channel18 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_19)) ? \
+		 MDMA_Channel19 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_20)) ? \
+		 MDMA_Channel20 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_21)) ? \
+		 MDMA_Channel21 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_22)) ? \
+		 MDMA_Channel22 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_23)) ? \
+		 MDMA_Channel23 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_24)) ? \
+		 MDMA_Channel24 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_25)) ? \
+		 MDMA_Channel25 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_26)) ? \
+		 MDMA_Channel26 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_27)) ? \
+		 MDMA_Channel27 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_28)) ? \
+		 MDMA_Channel28 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_29)) ? \
+		 MDMA_Channel29 :                                      \
+	 ((uint32_t)(__CHANNEL__) == ((uint32_t)LL_MDMA_CHANNEL_30)) ? \
+		 MDMA_Channel30 :                                      \
+		 MDMA_Channel31)
 
 /**
  * @}
@@ -1049,14 +1050,14 @@ typedef struct {
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_EnableChannel(MDMA_TypeDef *MDMAx,
-                                           uint32_t Channel)
+					   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                     LL_MDMA_CH_OFFSET_TAB[Channel]))
-               ->CCR,
-           MDMA_CCR_EN);
+	SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CCR,
+		MDMA_CCR_EN);
 }
 
 /**
@@ -1099,14 +1100,14 @@ __STATIC_INLINE void LL_MDMA_EnableChannel(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_DisableChannel(MDMA_TypeDef *MDMAx,
-                                            uint32_t Channel)
+					    uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CCR,
-             MDMA_CCR_EN);
+	CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CCR,
+		  MDMA_CCR_EN);
 }
 
 /**
@@ -1149,16 +1150,17 @@ __STATIC_INLINE void LL_MDMA_DisableChannel(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsEnabledChannel(MDMA_TypeDef *MDMAx,
-                                                  uint32_t Channel)
+						  uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CCR,
-                     MDMA_CCR_EN) == (MDMA_CCR_EN))
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CCR,
+			  MDMA_CCR_EN) == (MDMA_CCR_EN)) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -1201,14 +1203,14 @@ __STATIC_INLINE uint32_t LL_MDMA_IsEnabledChannel(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_GenerateSWRequest(MDMA_TypeDef *MDMAx,
-                                               uint32_t Channel)
+					       uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                     LL_MDMA_CH_OFFSET_TAB[Channel]))
-               ->CCR,
-           MDMA_CCR_SWRQ);
+	SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CCR,
+		MDMA_CCR_SWRQ);
 }
 
 /**
@@ -1262,15 +1264,15 @@ __STATIC_INLINE void LL_MDMA_GenerateSWRequest(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_ConfigXferEndianness(MDMA_TypeDef *MDMAx,
-                                                  uint32_t Channel,
-                                                  uint32_t Configuration)
+						  uint32_t Channel,
+						  uint32_t Configuration)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CCR,
-              MDMA_CCR_WEX | MDMA_CCR_HEX | MDMA_CCR_BEX, Configuration);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CCR,
+		   MDMA_CCR_WEX | MDMA_CCR_HEX | MDMA_CCR_BEX, Configuration);
 }
 
 /**
@@ -1316,15 +1318,15 @@ __STATIC_INLINE void LL_MDMA_ConfigXferEndianness(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetWordEndianness(MDMA_TypeDef *MDMAx,
-                                               uint32_t Channel,
-                                               uint32_t Endianness)
+					       uint32_t Channel,
+					       uint32_t Endianness)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CCR,
-              MDMA_CCR_WEX, Endianness);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CCR,
+		   MDMA_CCR_WEX, Endianness);
 }
 
 /**
@@ -1370,14 +1372,15 @@ __STATIC_INLINE void LL_MDMA_SetWordEndianness(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetWordEndianness(MDMA_TypeDef *MDMAx,
-                                                   uint32_t Channel)
+						   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CCR,
-                    MDMA_CCR_WEX));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CCR,
+		MDMA_CCR_WEX));
 }
 
 /**
@@ -1423,15 +1426,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetWordEndianness(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetHalfWordEndianness(MDMA_TypeDef *MDMAx,
-                                                   uint32_t Channel,
-                                                   uint32_t Endianness)
+						   uint32_t Channel,
+						   uint32_t Endianness)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CCR,
-              MDMA_CCR_HEX, Endianness);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CCR,
+		   MDMA_CCR_HEX, Endianness);
 }
 
 /**
@@ -1477,14 +1480,15 @@ __STATIC_INLINE void LL_MDMA_SetHalfWordEndianness(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetHalfWordEndianness(MDMA_TypeDef *MDMAx,
-                                                       uint32_t Channel)
+						       uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CCR,
-                    MDMA_CCR_HEX));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CCR,
+		MDMA_CCR_HEX));
 }
 
 /**
@@ -1530,15 +1534,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetHalfWordEndianness(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetByteEndianness(MDMA_TypeDef *MDMAx,
-                                               uint32_t Channel,
-                                               uint32_t Endianness)
+					       uint32_t Channel,
+					       uint32_t Endianness)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CCR,
-              MDMA_CCR_BEX, Endianness);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CCR,
+		   MDMA_CCR_BEX, Endianness);
 }
 
 /**
@@ -1584,14 +1588,15 @@ __STATIC_INLINE void LL_MDMA_SetByteEndianness(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetByteEndianness(MDMA_TypeDef *MDMAx,
-                                                   uint32_t Channel)
+						   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CCR,
-                    MDMA_CCR_BEX));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CCR,
+		MDMA_CCR_BEX));
 }
 
 /**
@@ -1639,15 +1644,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetByteEndianness(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetChannelPriorityLevel(MDMA_TypeDef *MDMAx,
-                                                     uint32_t Channel,
-                                                     uint32_t Priority)
+						     uint32_t Channel,
+						     uint32_t Priority)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CCR,
-              MDMA_CCR_PL, Priority);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CCR,
+		   MDMA_CCR_PL, Priority);
 }
 
 /**
@@ -1695,14 +1700,15 @@ __STATIC_INLINE void LL_MDMA_SetChannelPriorityLevel(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetChannelPriorityLevel(MDMA_TypeDef *MDMAx,
-                                                         uint32_t Channel)
+							 uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CCR,
-                    MDMA_CCR_PL));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CCR,
+		MDMA_CCR_PL));
 }
 
 /**
@@ -1802,17 +1808,17 @@ __STATIC_INLINE uint32_t LL_MDMA_GetChannelPriorityLevel(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_ConfigTransfer(MDMA_TypeDef *MDMAx,
-                                            uint32_t Channel,
-                                            uint32_t Configuration,
-                                            uint32_t BufferXferLength)
+					    uint32_t Channel,
+					    uint32_t Configuration,
+					    uint32_t BufferXferLength)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CTCR,
-             Configuration | ((BufferXferLength << MDMA_CTCR_TLEN_Pos) &
-                              MDMA_CTCR_TLEN_Msk));
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CTCR,
+		  Configuration | ((BufferXferLength << MDMA_CTCR_TLEN_Pos) &
+				   MDMA_CTCR_TLEN_Msk));
 }
 
 /**
@@ -1855,14 +1861,14 @@ __STATIC_INLINE void LL_MDMA_ConfigTransfer(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_EnableBufferableWrMode(MDMA_TypeDef *MDMAx,
-                                                    uint32_t Channel)
+						    uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                     LL_MDMA_CH_OFFSET_TAB[Channel]))
-               ->CTCR,
-           MDMA_CTCR_BWM);
+	SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTCR,
+		MDMA_CTCR_BWM);
 }
 
 /**
@@ -1905,14 +1911,14 @@ __STATIC_INLINE void LL_MDMA_EnableBufferableWrMode(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_DisableBufferableWrMode(MDMA_TypeDef *MDMAx,
-                                                     uint32_t Channel)
+						     uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CTCR,
-             MDMA_CTCR_BWM);
+	CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CTCR,
+		  MDMA_CTCR_BWM);
 }
 
 /**
@@ -1955,16 +1961,17 @@ __STATIC_INLINE void LL_MDMA_DisableBufferableWrMode(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsEnabledBufferableWrMode(MDMA_TypeDef *MDMAx,
-                                                           uint32_t Channel)
+							   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CTCR,
-                     MDMA_CTCR_BWM) == (MDMA_CTCR_BWM))
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CTCR,
+			  MDMA_CTCR_BWM) == (MDMA_CTCR_BWM)) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -2010,15 +2017,15 @@ __STATIC_INLINE uint32_t LL_MDMA_IsEnabledBufferableWrMode(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetRequestMode(MDMA_TypeDef *MDMAx,
-                                            uint32_t Channel,
-                                            uint32_t RequestMode)
+					    uint32_t Channel,
+					    uint32_t RequestMode)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTCR,
-              MDMA_CTCR_SWRM, RequestMode);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTCR,
+		   MDMA_CTCR_SWRM, RequestMode);
 }
 
 /**
@@ -2064,14 +2071,15 @@ __STATIC_INLINE void LL_MDMA_SetRequestMode(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetRequestMode(MDMA_TypeDef *MDMAx,
-                                                uint32_t Channel)
+						uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTCR,
-                    MDMA_CTCR_SWRM));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTCR,
+		MDMA_CTCR_SWRM));
 }
 
 /**
@@ -2119,15 +2127,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetRequestMode(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetTriggerMode(MDMA_TypeDef *MDMAx,
-                                            uint32_t Channel,
-                                            uint32_t TriggerMode)
+					    uint32_t Channel,
+					    uint32_t TriggerMode)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTCR,
-              MDMA_CTCR_TRGM, TriggerMode);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTCR,
+		   MDMA_CTCR_TRGM, TriggerMode);
 }
 
 /**
@@ -2175,14 +2183,15 @@ __STATIC_INLINE void LL_MDMA_SetTriggerMode(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetTriggerMode(MDMA_TypeDef *MDMAx,
-                                                uint32_t Channel)
+						uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTCR,
-                    MDMA_CTCR_TRGM));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTCR,
+		MDMA_CTCR_TRGM));
 }
 
 /**
@@ -2229,15 +2238,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetTriggerMode(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetPaddingAlignment(MDMA_TypeDef *MDMAx,
-                                                 uint32_t Channel,
-                                                 uint32_t PaddingAlignment)
+						 uint32_t Channel,
+						 uint32_t PaddingAlignment)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTCR,
-              MDMA_CTCR_PAM, PaddingAlignment);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTCR,
+		   MDMA_CTCR_PAM, PaddingAlignment);
 }
 
 /**
@@ -2284,14 +2293,15 @@ __STATIC_INLINE void LL_MDMA_SetPaddingAlignment(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetPaddingAlignment(MDMA_TypeDef *MDMAx,
-                                                     uint32_t Channel)
+						     uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTCR,
-                    MDMA_CTCR_PAM));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTCR,
+		MDMA_CTCR_PAM));
 }
 
 /**
@@ -2334,14 +2344,14 @@ __STATIC_INLINE uint32_t LL_MDMA_GetPaddingAlignment(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_EnablePacking(MDMA_TypeDef *MDMAx,
-                                           uint32_t Channel)
+					   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                     LL_MDMA_CH_OFFSET_TAB[Channel]))
-               ->CTCR,
-           MDMA_CTCR_PKE);
+	SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTCR,
+		MDMA_CTCR_PKE);
 }
 
 /**
@@ -2384,14 +2394,14 @@ __STATIC_INLINE void LL_MDMA_EnablePacking(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_DisablePacking(MDMA_TypeDef *MDMAx,
-                                            uint32_t Channel)
+					    uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CTCR,
-             MDMA_CTCR_PKE);
+	CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CTCR,
+		  MDMA_CTCR_PKE);
 }
 
 /**
@@ -2434,16 +2444,17 @@ __STATIC_INLINE void LL_MDMA_DisablePacking(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsEnabledPacking(MDMA_TypeDef *MDMAx,
-                                                  uint32_t Channel)
+						  uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CTCR,
-                     MDMA_CTCR_PKE) == (MDMA_CTCR_PKE))
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CTCR,
+			  MDMA_CTCR_PKE) == (MDMA_CTCR_PKE)) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -2487,16 +2498,16 @@ __STATIC_INLINE uint32_t LL_MDMA_IsEnabledPacking(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetBufferTransferLength(MDMA_TypeDef *MDMAx,
-                                                     uint32_t Channel,
-                                                     uint32_t Length)
+						     uint32_t Channel,
+						     uint32_t Length)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTCR,
-              MDMA_CTCR_TLEN,
-              (Length << MDMA_CTCR_TLEN_Pos) & MDMA_CTCR_TLEN_Msk);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTCR,
+		   MDMA_CTCR_TLEN,
+		   (Length << MDMA_CTCR_TLEN_Pos) & MDMA_CTCR_TLEN_Msk);
 }
 
 /**
@@ -2540,15 +2551,16 @@ __STATIC_INLINE void LL_MDMA_SetBufferTransferLength(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetBufferTransferLength(MDMA_TypeDef *MDMAx,
-                                                         uint32_t Channel)
+							 uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTCR,
-                    MDMA_CTCR_TLEN) >>
-           MDMA_CTCR_TLEN_Pos);
+	return (READ_BIT(((MDMA_Channel_TypeDef
+				   *)(mdma_base_addr +
+				      LL_MDMA_CH_OFFSET_TAB[Channel]))
+				 ->CTCR,
+			 MDMA_CTCR_TLEN) >>
+		MDMA_CTCR_TLEN_Pos);
 }
 
 /**
@@ -2600,15 +2612,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetBufferTransferLength(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetDestinationBurstSize(MDMA_TypeDef *MDMAx,
-                                                     uint32_t Channel,
-                                                     uint32_t Dburst)
+						     uint32_t Channel,
+						     uint32_t Dburst)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTCR,
-              MDMA_CTCR_DBURST, Dburst);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTCR,
+		   MDMA_CTCR_DBURST, Dburst);
 }
 
 /**
@@ -2660,14 +2672,15 @@ __STATIC_INLINE void LL_MDMA_SetDestinationBurstSize(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetDestinationBurstSize(MDMA_TypeDef *MDMAx,
-                                                         uint32_t Channel)
+							 uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTCR,
-                    MDMA_CTCR_DBURST));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTCR,
+		MDMA_CTCR_DBURST));
 }
 
 /**
@@ -2719,15 +2732,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetDestinationBurstSize(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetSourceBurstSize(MDMA_TypeDef *MDMAx,
-                                                uint32_t Channel,
-                                                uint32_t Sburst)
+						uint32_t Channel,
+						uint32_t Sburst)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTCR,
-              MDMA_CTCR_SBURST, Sburst);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTCR,
+		   MDMA_CTCR_SBURST, Sburst);
 }
 
 /**
@@ -2779,14 +2792,15 @@ __STATIC_INLINE void LL_MDMA_SetSourceBurstSize(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetSourceBurstSize(MDMA_TypeDef *MDMAx,
-                                                    uint32_t Channel)
+						    uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTCR,
-                    MDMA_CTCR_SBURST));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTCR,
+		MDMA_CTCR_SBURST));
 }
 
 /**
@@ -2834,15 +2848,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetSourceBurstSize(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetDestinationIncSize(MDMA_TypeDef *MDMAx,
-                                                   uint32_t Channel,
-                                                   uint32_t IncSize)
+						   uint32_t Channel,
+						   uint32_t IncSize)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTCR,
-              MDMA_CTCR_DINCOS, IncSize);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTCR,
+		   MDMA_CTCR_DINCOS, IncSize);
 }
 
 /**
@@ -2890,14 +2904,15 @@ __STATIC_INLINE void LL_MDMA_SetDestinationIncSize(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetDestinationIncSize(MDMA_TypeDef *MDMAx,
-                                                       uint32_t Channel)
+						       uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTCR,
-                    MDMA_CTCR_DINCOS));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTCR,
+		MDMA_CTCR_DINCOS));
 }
 
 /**
@@ -2945,15 +2960,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetDestinationIncSize(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetSourceIncSize(MDMA_TypeDef *MDMAx,
-                                              uint32_t Channel,
-                                              uint32_t IncSize)
+					      uint32_t Channel,
+					      uint32_t IncSize)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTCR,
-              MDMA_CTCR_SINCOS, IncSize);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTCR,
+		   MDMA_CTCR_SINCOS, IncSize);
 }
 
 /**
@@ -3001,14 +3016,15 @@ __STATIC_INLINE void LL_MDMA_SetSourceIncSize(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetSourceIncSize(MDMA_TypeDef *MDMAx,
-                                                  uint32_t Channel)
+						  uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTCR,
-                    MDMA_CTCR_SINCOS));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTCR,
+		MDMA_CTCR_SINCOS));
 }
 
 /**
@@ -3056,15 +3072,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetSourceIncSize(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetDestinationDataSize(MDMA_TypeDef *MDMAx,
-                                                    uint32_t Channel,
-                                                    uint32_t DestDataSize)
+						    uint32_t Channel,
+						    uint32_t DestDataSize)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTCR,
-              MDMA_CTCR_DSIZE, DestDataSize);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTCR,
+		   MDMA_CTCR_DSIZE, DestDataSize);
 }
 
 /**
@@ -3112,14 +3128,15 @@ __STATIC_INLINE void LL_MDMA_SetDestinationDataSize(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetDestinationDataSize(MDMA_TypeDef *MDMAx,
-                                                        uint32_t Channel)
+							uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTCR,
-                    MDMA_CTCR_DSIZE));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTCR,
+		MDMA_CTCR_DSIZE));
 }
 
 /**
@@ -3167,15 +3184,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetDestinationDataSize(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetSourceDataSize(MDMA_TypeDef *MDMAx,
-                                               uint32_t Channel,
-                                               uint32_t SrcDataSize)
+					       uint32_t Channel,
+					       uint32_t SrcDataSize)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTCR,
-              MDMA_CTCR_SSIZE, SrcDataSize);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTCR,
+		   MDMA_CTCR_SSIZE, SrcDataSize);
 }
 
 /**
@@ -3223,14 +3240,15 @@ __STATIC_INLINE void LL_MDMA_SetSourceDataSize(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetSourceDataSize(MDMA_TypeDef *MDMAx,
-                                                   uint32_t Channel)
+						   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTCR,
-                    MDMA_CTCR_SSIZE));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTCR,
+		MDMA_CTCR_SSIZE));
 }
 
 /**
@@ -3277,15 +3295,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetSourceDataSize(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetDestinationIncMode(MDMA_TypeDef *MDMAx,
-                                                   uint32_t Channel,
-                                                   uint32_t DestIncMode)
+						   uint32_t Channel,
+						   uint32_t DestIncMode)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTCR,
-              MDMA_CTCR_DINC, DestIncMode);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTCR,
+		   MDMA_CTCR_DINC, DestIncMode);
 }
 
 /**
@@ -3332,14 +3350,15 @@ __STATIC_INLINE void LL_MDMA_SetDestinationIncMode(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetDestinationIncMode(MDMA_TypeDef *MDMAx,
-                                                       uint32_t Channel)
+						       uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTCR,
-                    MDMA_CTCR_DINC));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTCR,
+		MDMA_CTCR_DINC));
 }
 
 /**
@@ -3386,15 +3405,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetDestinationIncMode(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetSourceIncMode(MDMA_TypeDef *MDMAx,
-                                              uint32_t Channel,
-                                              uint32_t SrcIncMode)
+					      uint32_t Channel,
+					      uint32_t SrcIncMode)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTCR,
-              MDMA_CTCR_SINC, SrcIncMode);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTCR,
+		   MDMA_CTCR_SINC, SrcIncMode);
 }
 
 /**
@@ -3441,14 +3460,15 @@ __STATIC_INLINE void LL_MDMA_SetSourceIncMode(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetSourceIncMode(MDMA_TypeDef *MDMAx,
-                                                  uint32_t Channel)
+						  uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTCR,
-                    MDMA_CTCR_SINC));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTCR,
+		MDMA_CTCR_SINC));
 }
 
 /**
@@ -3494,19 +3514,19 @@ __STATIC_INLINE uint32_t LL_MDMA_GetSourceIncMode(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_ConfigBlkCounters(MDMA_TypeDef *MDMAx,
-                                               uint32_t Channel,
-                                               uint32_t BlockRepeatCount,
-                                               uint32_t BlkDataLength)
+					       uint32_t Channel,
+					       uint32_t BlockRepeatCount,
+					       uint32_t BlkDataLength)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(
-       ((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                 LL_MDMA_CH_OFFSET_TAB[Channel]))
-           ->CBNDTR,
-       MDMA_CBNDTR_BRC | MDMA_CBNDTR_BNDT,
-       ((BlockRepeatCount << MDMA_CBNDTR_BRC_Pos) & MDMA_CBNDTR_BRC_Msk) |
-           (BlkDataLength & MDMA_CBNDTR_BNDT_Msk));
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CBNDTR,
+		   MDMA_CBNDTR_BRC | MDMA_CBNDTR_BNDT,
+		   ((BlockRepeatCount << MDMA_CBNDTR_BRC_Pos) &
+		    MDMA_CBNDTR_BRC_Msk) |
+			   (BlkDataLength & MDMA_CBNDTR_BNDT_Msk));
 }
 
 /**
@@ -3550,15 +3570,15 @@ __STATIC_INLINE void LL_MDMA_ConfigBlkCounters(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetBlkDataLength(MDMA_TypeDef *MDMAx,
-                                              uint32_t Channel,
-                                              uint32_t BlkDataLength)
+					      uint32_t Channel,
+					      uint32_t BlkDataLength)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CBNDTR,
-              MDMA_CBNDTR_BNDT, (BlkDataLength & MDMA_CBNDTR_BNDT_Msk));
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CBNDTR,
+		   MDMA_CBNDTR_BNDT, (BlkDataLength & MDMA_CBNDTR_BNDT_Msk));
 }
 
 /**
@@ -3602,14 +3622,15 @@ __STATIC_INLINE void LL_MDMA_SetBlkDataLength(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetBlkDataLength(MDMA_TypeDef *MDMAx,
-                                                  uint32_t Channel)
+						  uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CBNDTR,
-                    MDMA_CBNDTR_BNDT));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CBNDTR,
+		MDMA_CBNDTR_BNDT));
 }
 
 /**
@@ -3653,16 +3674,17 @@ __STATIC_INLINE uint32_t LL_MDMA_GetBlkDataLength(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetBlkRepeatCount(MDMA_TypeDef *MDMAx,
-                                               uint32_t Channel,
-                                               uint32_t BlockRepeatCount)
+					       uint32_t Channel,
+					       uint32_t BlockRepeatCount)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CBNDTR,
-              MDMA_CBNDTR_BRC,
-              (BlockRepeatCount << MDMA_CBNDTR_BRC_Pos) & MDMA_CBNDTR_BRC_Msk);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CBNDTR,
+		   MDMA_CBNDTR_BRC,
+		   (BlockRepeatCount << MDMA_CBNDTR_BRC_Pos) &
+			   MDMA_CBNDTR_BRC_Msk);
 }
 
 /**
@@ -3706,15 +3728,16 @@ __STATIC_INLINE void LL_MDMA_SetBlkRepeatCount(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetBlkRepeatCount(MDMA_TypeDef *MDMAx,
-                                                   uint32_t Channel)
+						   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CBNDTR,
-                    MDMA_CBNDTR_BRC) >>
-           MDMA_CBNDTR_BRC_Pos);
+	return (READ_BIT(((MDMA_Channel_TypeDef
+				   *)(mdma_base_addr +
+				      LL_MDMA_CH_OFFSET_TAB[Channel]))
+				 ->CBNDTR,
+			 MDMA_CBNDTR_BRC) >>
+		MDMA_CBNDTR_BRC_Pos);
 }
 
 /**
@@ -3764,15 +3787,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetBlkRepeatCount(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_ConfigBlkRepeatAddrUpdate(MDMA_TypeDef *MDMAx,
-                                                       uint32_t Channel,
-                                                       uint32_t Configuration)
+						       uint32_t Channel,
+						       uint32_t Configuration)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CBNDTR,
-              MDMA_CBNDTR_BRDUM | MDMA_CBNDTR_BRSUM, Configuration);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CBNDTR,
+		   MDMA_CBNDTR_BRDUM | MDMA_CBNDTR_BRSUM, Configuration);
 }
 
 /**
@@ -3819,14 +3842,14 @@ __STATIC_INLINE void LL_MDMA_ConfigBlkRepeatAddrUpdate(MDMA_TypeDef *MDMAx,
  */
 __STATIC_INLINE void
 LL_MDMA_SetBlkRepeatDestAddrUpdate(MDMA_TypeDef *MDMAx, uint32_t Channel,
-                                   uint32_t DestAdrUpdateMode)
+				   uint32_t DestAdrUpdateMode)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CBNDTR,
-              MDMA_CBNDTR_BRDUM, DestAdrUpdateMode);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CBNDTR,
+		   MDMA_CBNDTR_BRDUM, DestAdrUpdateMode);
 }
 
 /**
@@ -3872,14 +3895,15 @@ LL_MDMA_SetBlkRepeatDestAddrUpdate(MDMA_TypeDef *MDMAx, uint32_t Channel,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetBlkRepeatDestAddrUpdate(MDMA_TypeDef *MDMAx,
-                                                            uint32_t Channel)
+							    uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CBNDTR,
-                    MDMA_CBNDTR_BRDUM));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CBNDTR,
+		MDMA_CBNDTR_BRDUM));
 }
 
 /**
@@ -3926,14 +3950,14 @@ __STATIC_INLINE uint32_t LL_MDMA_GetBlkRepeatDestAddrUpdate(MDMA_TypeDef *MDMAx,
  */
 __STATIC_INLINE void
 LL_MDMA_SetBlkRepeatSrcAddrUpdate(MDMA_TypeDef *MDMAx, uint32_t Channel,
-                                  uint32_t SrcAdrUpdateMode)
+				  uint32_t SrcAdrUpdateMode)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CBNDTR,
-              MDMA_CBNDTR_BRSUM, SrcAdrUpdateMode);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CBNDTR,
+		   MDMA_CBNDTR_BRSUM, SrcAdrUpdateMode);
 }
 
 /**
@@ -3979,14 +4003,15 @@ LL_MDMA_SetBlkRepeatSrcAddrUpdate(MDMA_TypeDef *MDMAx, uint32_t Channel,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetBlkRepeatSrcAddrUpdate(MDMA_TypeDef *MDMAx,
-                                                           uint32_t Channel)
+							   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CBNDTR,
-                    MDMA_CBNDTR_BRSUM));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CBNDTR,
+		MDMA_CBNDTR_BRSUM));
 }
 
 /**
@@ -4033,20 +4058,20 @@ __STATIC_INLINE uint32_t LL_MDMA_GetBlkRepeatSrcAddrUpdate(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_ConfigAddresses(MDMA_TypeDef *MDMAx,
-                                             uint32_t Channel,
-                                             uint32_t SrcAddress,
-                                             uint32_t DstAddress)
+					     uint32_t Channel,
+					     uint32_t SrcAddress,
+					     uint32_t DstAddress)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CSAR,
-             SrcAddress);
-   WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CDAR,
-             DstAddress);
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CSAR,
+		  SrcAddress);
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CDAR,
+		  DstAddress);
 }
 
 /**
@@ -4090,15 +4115,15 @@ __STATIC_INLINE void LL_MDMA_ConfigAddresses(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetSourceAddress(MDMA_TypeDef *MDMAx,
-                                              uint32_t Channel,
-                                              uint32_t SrcAddress)
+					      uint32_t Channel,
+					      uint32_t SrcAddress)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CSAR,
-             SrcAddress);
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CSAR,
+		  SrcAddress);
 }
 
 /**
@@ -4142,13 +4167,14 @@ __STATIC_INLINE void LL_MDMA_SetSourceAddress(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetSourceAddress(MDMA_TypeDef *MDMAx,
-                                                  uint32_t Channel)
+						  uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CSAR));
+	return (READ_REG(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CSAR));
 }
 
 /**
@@ -4192,15 +4218,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetSourceAddress(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetDestinationAddress(MDMA_TypeDef *MDMAx,
-                                                   uint32_t Channel,
-                                                   uint32_t DestAddress)
+						   uint32_t Channel,
+						   uint32_t DestAddress)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CDAR,
-             DestAddress);
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CDAR,
+		  DestAddress);
 }
 
 /**
@@ -4244,13 +4270,14 @@ __STATIC_INLINE void LL_MDMA_SetDestinationAddress(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetDestinationAddress(MDMA_TypeDef *MDMAx,
-                                                       uint32_t Channel)
+						       uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CDAR));
+	return (READ_REG(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CDAR));
 }
 
 /**
@@ -4299,17 +4326,17 @@ __STATIC_INLINE uint32_t LL_MDMA_GetDestinationAddress(MDMA_TypeDef *MDMAx,
  */
 __STATIC_INLINE void
 LL_MDMA_ConfigBlkRptAddrUpdateValue(MDMA_TypeDef *MDMAx, uint32_t Channel,
-                                    uint32_t SrctAdrUpdateValue,
-                                    uint32_t DestAdrUpdateValue)
+				    uint32_t SrctAdrUpdateValue,
+				    uint32_t DestAdrUpdateValue)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   WRITE_REG(
-       ((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                 LL_MDMA_CH_OFFSET_TAB[Channel]))
-           ->CBRUR,
-       (SrctAdrUpdateValue & MDMA_CBRUR_SUV_Msk) |
-           ((DestAdrUpdateValue << MDMA_CBRUR_DUV_Pos) & MDMA_CBRUR_DUV_Msk));
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CBRUR,
+		  (SrctAdrUpdateValue & MDMA_CBRUR_SUV_Msk) |
+			  ((DestAdrUpdateValue << MDMA_CBRUR_DUV_Pos) &
+			   MDMA_CBRUR_DUV_Msk));
 }
 
 /**
@@ -4354,16 +4381,16 @@ LL_MDMA_ConfigBlkRptAddrUpdateValue(MDMA_TypeDef *MDMAx, uint32_t Channel,
  */
 __STATIC_INLINE void
 LL_MDMA_SetBlkRptDestAddrUpdateValue(MDMA_TypeDef *MDMAx, uint32_t Channel,
-                                     uint32_t DestAdrUpdateValue)
+				     uint32_t DestAdrUpdateValue)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(
-       ((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                 LL_MDMA_CH_OFFSET_TAB[Channel]))
-           ->CBRUR,
-       MDMA_CBRUR_DUV,
-       ((DestAdrUpdateValue << MDMA_CBRUR_DUV_Pos) & MDMA_CBRUR_DUV_Msk));
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CBRUR,
+		   MDMA_CBRUR_DUV,
+		   ((DestAdrUpdateValue << MDMA_CBRUR_DUV_Pos) &
+		    MDMA_CBRUR_DUV_Msk));
 }
 
 /**
@@ -4409,13 +4436,14 @@ LL_MDMA_SetBlkRptDestAddrUpdateValue(MDMA_TypeDef *MDMAx, uint32_t Channel,
 __STATIC_INLINE uint32_t
 LL_MDMA_GetBlkRptDestAddrUpdateValue(MDMA_TypeDef *MDMAx, uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CBRUR,
-                    MDMA_CBRUR_DUV) >>
-           MDMA_CBRUR_DUV_Pos);
+	return (READ_BIT(((MDMA_Channel_TypeDef
+				   *)(mdma_base_addr +
+				      LL_MDMA_CH_OFFSET_TAB[Channel]))
+				 ->CBRUR,
+			 MDMA_CBRUR_DUV) >>
+		MDMA_CBRUR_DUV_Pos);
 }
 
 /**
@@ -4460,14 +4488,14 @@ LL_MDMA_GetBlkRptDestAddrUpdateValue(MDMA_TypeDef *MDMAx, uint32_t Channel)
  */
 __STATIC_INLINE void
 LL_MDMA_SetBlkRptSrcAddrUpdateValue(MDMA_TypeDef *MDMAx, uint32_t Channel,
-                                    uint32_t SrcAdrUpdateValue)
+				    uint32_t SrcAdrUpdateValue)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CBRUR,
-              MDMA_CBRUR_SUV, SrcAdrUpdateValue);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CBRUR,
+		   MDMA_CBRUR_SUV, SrcAdrUpdateValue);
 }
 
 /**
@@ -4513,12 +4541,13 @@ LL_MDMA_SetBlkRptSrcAddrUpdateValue(MDMA_TypeDef *MDMAx, uint32_t Channel,
 __STATIC_INLINE uint32_t
 LL_MDMA_GetBlkRptSrcAddrUpdateValue(MDMA_TypeDef *MDMAx, uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CBRUR,
-                    MDMA_CBRUR_SUV));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CBRUR,
+		MDMA_CBRUR_SUV));
 }
 
 /**
@@ -4562,15 +4591,15 @@ LL_MDMA_GetBlkRptSrcAddrUpdateValue(MDMA_TypeDef *MDMAx, uint32_t Channel)
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetLinkAddress(MDMA_TypeDef *MDMAx,
-                                            uint32_t Channel,
-                                            uint32_t LinkAddress)
+					    uint32_t Channel,
+					    uint32_t LinkAddress)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CLAR,
-             LinkAddress);
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CLAR,
+		  LinkAddress);
 }
 
 /**
@@ -4614,13 +4643,14 @@ __STATIC_INLINE void LL_MDMA_SetLinkAddress(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetLinkAddress(MDMA_TypeDef *MDMAx,
-                                                uint32_t Channel)
+						uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CLAR));
+	return (READ_REG(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CLAR));
 }
 
 /**
@@ -4669,15 +4699,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetLinkAddress(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_ConfigBusSelection(MDMA_TypeDef *MDMAx,
-                                                uint32_t Channel,
-                                                uint32_t Configuration)
+						uint32_t Channel,
+						uint32_t Configuration)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTBR,
-              MDMA_CTBR_DBUS | MDMA_CTBR_SBUS, Configuration);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTBR,
+		   MDMA_CTBR_DBUS | MDMA_CTBR_SBUS, Configuration);
 }
 
 /**
@@ -4723,15 +4753,15 @@ __STATIC_INLINE void LL_MDMA_ConfigBusSelection(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetDestBusSelection(MDMA_TypeDef *MDMAx,
-                                                 uint32_t Channel,
-                                                 uint32_t DestBus)
+						 uint32_t Channel,
+						 uint32_t DestBus)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTBR,
-              MDMA_CTBR_DBUS, DestBus);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTBR,
+		   MDMA_CTBR_DBUS, DestBus);
 }
 
 /**
@@ -4777,14 +4807,15 @@ __STATIC_INLINE void LL_MDMA_SetDestBusSelection(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetDestBusSelection(MDMA_TypeDef *MDMAx,
-                                                     uint32_t Channel)
+						     uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTBR,
-                    MDMA_CTBR_DBUS));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTBR,
+		MDMA_CTBR_DBUS));
 }
 
 /**
@@ -4830,15 +4861,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetDestBusSelection(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetSrcBusSelection(MDMA_TypeDef *MDMAx,
-                                                uint32_t Channel,
-                                                uint32_t SrcBus)
+						uint32_t Channel,
+						uint32_t SrcBus)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTBR,
-              MDMA_CTBR_SBUS, SrcBus);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTBR,
+		   MDMA_CTBR_SBUS, SrcBus);
 }
 
 /**
@@ -4884,14 +4915,15 @@ __STATIC_INLINE void LL_MDMA_SetSrcBusSelection(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetSrcBusSelection(MDMA_TypeDef *MDMAx,
-                                                    uint32_t Channel)
+						    uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTBR,
-                    MDMA_CTBR_SBUS));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTBR,
+		MDMA_CTBR_SBUS));
 }
 
 /**
@@ -4969,14 +5001,14 @@ __STATIC_INLINE uint32_t LL_MDMA_GetSrcBusSelection(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetHWTrigger(MDMA_TypeDef *MDMAx, uint32_t Channel,
-                                          uint32_t HWRequest)
+					  uint32_t HWRequest)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                        LL_MDMA_CH_OFFSET_TAB[Channel]))
-                  ->CTBR,
-              MDMA_CTBR_TSEL, HWRequest);
+	MODIFY_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					     LL_MDMA_CH_OFFSET_TAB[Channel]))
+			   ->CTBR,
+		   MDMA_CTBR_TSEL, HWRequest);
 }
 
 /**
@@ -5054,14 +5086,15 @@ __STATIC_INLINE void LL_MDMA_SetHWTrigger(MDMA_TypeDef *MDMAx, uint32_t Channel,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetHWTrigger(MDMA_TypeDef *MDMAx,
-                                              uint32_t Channel)
+					      uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CTBR,
-                    MDMA_CTBR_TSEL));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CTBR,
+		MDMA_CTBR_TSEL));
 }
 
 /**
@@ -5105,15 +5138,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetHWTrigger(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetMaskAddress(MDMA_TypeDef *MDMAx,
-                                            uint32_t Channel,
-                                            uint32_t MaskAddress)
+					    uint32_t Channel,
+					    uint32_t MaskAddress)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CMAR,
-             MaskAddress);
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CMAR,
+		  MaskAddress);
 }
 
 /**
@@ -5157,13 +5190,14 @@ __STATIC_INLINE void LL_MDMA_SetMaskAddress(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetMaskAddress(MDMA_TypeDef *MDMAx,
-                                                uint32_t Channel)
+						uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CMAR));
+	return (READ_REG(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CMAR));
 }
 
 /**
@@ -5207,14 +5241,14 @@ __STATIC_INLINE uint32_t LL_MDMA_GetMaskAddress(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_SetMaskData(MDMA_TypeDef *MDMAx, uint32_t Channel,
-                                         uint32_t MaskData)
+					 uint32_t MaskData)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CMDR,
-             MaskData);
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CMDR,
+		  MaskData);
 }
 
 /**
@@ -5258,13 +5292,14 @@ __STATIC_INLINE void LL_MDMA_SetMaskData(MDMA_TypeDef *MDMAx, uint32_t Channel,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetMaskData(MDMA_TypeDef *MDMAx,
-                                             uint32_t Channel)
+					     uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CMDR));
+	return (READ_REG(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CMDR));
 }
 
 /**
@@ -5310,14 +5345,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetMaskData(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetXferErrorDirection(MDMA_TypeDef *MDMAx,
-                                                       uint32_t Channel)
+						       uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CESR,
-                    MDMA_CESR_TED));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CESR,
+		MDMA_CESR_TED));
 }
 
 /**
@@ -5361,14 +5397,15 @@ __STATIC_INLINE uint32_t LL_MDMA_GetXferErrorDirection(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE uint32_t LL_MDMA_GetXferErrorLSBAddress(MDMA_TypeDef *MDMAx,
-                                                        uint32_t Channel)
+							uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return (READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                              LL_MDMA_CH_OFFSET_TAB[Channel]))
-                        ->CESR,
-                    MDMA_CESR_TEA));
+	return (READ_BIT(
+		((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CESR,
+		MDMA_CESR_TEA));
 }
 
 /**
@@ -5419,13 +5456,13 @@ __STATIC_INLINE uint32_t LL_MDMA_GetXferErrorLSBAddress(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_GI(MDMA_TypeDef *MDMAx,
-                                                 uint32_t Channel)
+						 uint32_t Channel)
 {
-   return (
-       (READ_BIT(MDMAx->GISR0, (MDMA_GISR0_GIF0 << (Channel & 0x0000001FU))) ==
-        (MDMA_GISR0_GIF0 << (Channel & 0x0000001FU)))
-           ? 1UL
-           : 0UL);
+	return ((READ_BIT(MDMAx->GISR0,
+			  (MDMA_GISR0_GIF0 << (Channel & 0x0000001FU))) ==
+		 (MDMA_GISR0_GIF0 << (Channel & 0x0000001FU))) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -5468,16 +5505,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_GI(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_TE(MDMA_TypeDef *MDMAx,
-                                                 uint32_t Channel)
+						 uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CISR,
-                     MDMA_CISR_TEIF) == (MDMA_CISR_TEIF))
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CISR,
+			  MDMA_CISR_TEIF) == (MDMA_CISR_TEIF)) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -5520,16 +5558,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_TE(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_CTC(MDMA_TypeDef *MDMAx,
-                                                  uint32_t Channel)
+						  uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CISR,
-                     MDMA_CISR_CTCIF) == (MDMA_CISR_CTCIF))
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CISR,
+			  MDMA_CISR_CTCIF) == (MDMA_CISR_CTCIF)) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -5572,16 +5611,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_CTC(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_BRT(MDMA_TypeDef *MDMAx,
-                                                  uint32_t Channel)
+						  uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CISR,
-                     MDMA_CISR_BRTIF) == (MDMA_CISR_BRTIF))
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CISR,
+			  MDMA_CISR_BRTIF) == (MDMA_CISR_BRTIF)) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -5624,16 +5664,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_BRT(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_BT(MDMA_TypeDef *MDMAx,
-                                                 uint32_t Channel)
+						 uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CISR,
-                     MDMA_CISR_BTIF) == (MDMA_CISR_BTIF))
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CISR,
+			  MDMA_CISR_BTIF) == (MDMA_CISR_BTIF)) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -5676,16 +5717,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_BT(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_TC(MDMA_TypeDef *MDMAx,
-                                                 uint32_t Channel)
+						 uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CISR,
-                     MDMA_CISR_TCIF) == (MDMA_CISR_TCIF))
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CISR,
+			  MDMA_CISR_TCIF) == (MDMA_CISR_TCIF)) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -5728,16 +5770,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_TC(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_CRQA(MDMA_TypeDef *MDMAx,
-                                                   uint32_t Channel)
+						   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CISR,
-                     MDMA_CISR_CRQA) == (MDMA_CISR_CRQA))
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CISR,
+			  MDMA_CISR_CRQA) == (MDMA_CISR_CRQA)) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -5780,16 +5823,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_CRQA(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_BSE(MDMA_TypeDef *MDMAx,
-                                                  uint32_t Channel)
+						  uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CESR,
-                     MDMA_CESR_BSE) == (MDMA_CESR_BSE))
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CESR,
+			  MDMA_CESR_BSE) == (MDMA_CESR_BSE)) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -5832,16 +5876,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_BSE(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_ASE(MDMA_TypeDef *MDMAx,
-                                                  uint32_t Channel)
+						  uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CESR,
-                     MDMA_CESR_ASE) == (MDMA_CESR_ASE))
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CESR,
+			  MDMA_CESR_ASE) == (MDMA_CESR_ASE)) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -5884,16 +5929,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_ASE(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_TEMD(MDMA_TypeDef *MDMAx,
-                                                   uint32_t Channel)
+						   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CESR,
-                     MDMA_CESR_TEMD) == (MDMA_CESR_TEMD))
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CESR,
+			  MDMA_CESR_TEMD) == (MDMA_CESR_TEMD)) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -5936,16 +5982,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_TEMD(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_TELD(MDMA_TypeDef *MDMAx,
-                                                   uint32_t Channel)
+						   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CESR,
-                     MDMA_CESR_TELD) == (MDMA_CESR_TELD))
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CESR,
+			  MDMA_CESR_TELD) == (MDMA_CESR_TELD)) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -5989,12 +6036,12 @@ __STATIC_INLINE uint32_t LL_MDMA_IsActiveFlag_TELD(MDMA_TypeDef *MDMAx,
  */
 __STATIC_INLINE void LL_MDMA_ClearFlag_TE(MDMA_TypeDef *MDMAx, uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CIFCR,
-             MDMA_CIFCR_CTEIF);
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CIFCR,
+		  MDMA_CIFCR_CTEIF);
 }
 
 /**
@@ -6037,14 +6084,14 @@ __STATIC_INLINE void LL_MDMA_ClearFlag_TE(MDMA_TypeDef *MDMAx, uint32_t Channel)
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_ClearFlag_CTC(MDMA_TypeDef *MDMAx,
-                                           uint32_t Channel)
+					   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CIFCR,
-             MDMA_CIFCR_CCTCIF);
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CIFCR,
+		  MDMA_CIFCR_CCTCIF);
 }
 
 /**
@@ -6087,14 +6134,14 @@ __STATIC_INLINE void LL_MDMA_ClearFlag_CTC(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_ClearFlag_BRT(MDMA_TypeDef *MDMAx,
-                                           uint32_t Channel)
+					   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CIFCR,
-             MDMA_CIFCR_CBRTIF);
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CIFCR,
+		  MDMA_CIFCR_CBRTIF);
 }
 
 /**
@@ -6138,12 +6185,12 @@ __STATIC_INLINE void LL_MDMA_ClearFlag_BRT(MDMA_TypeDef *MDMAx,
  */
 __STATIC_INLINE void LL_MDMA_ClearFlag_BT(MDMA_TypeDef *MDMAx, uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CIFCR,
-             MDMA_CIFCR_CBTIF);
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CIFCR,
+		  MDMA_CIFCR_CBTIF);
 }
 
 /**
@@ -6187,12 +6234,12 @@ __STATIC_INLINE void LL_MDMA_ClearFlag_BT(MDMA_TypeDef *MDMAx, uint32_t Channel)
  */
 __STATIC_INLINE void LL_MDMA_ClearFlag_TC(MDMA_TypeDef *MDMAx, uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CIFCR,
-             MDMA_CIFCR_CLTCIF);
+	WRITE_REG(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CIFCR,
+		  MDMA_CIFCR_CLTCIF);
 }
 
 /**
@@ -6244,12 +6291,12 @@ __STATIC_INLINE void LL_MDMA_ClearFlag_TC(MDMA_TypeDef *MDMAx, uint32_t Channel)
  */
 __STATIC_INLINE void LL_MDMA_EnableIT_TE(MDMA_TypeDef *MDMAx, uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                     LL_MDMA_CH_OFFSET_TAB[Channel]))
-               ->CCR,
-           MDMA_CCR_TEIE);
+	SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CCR,
+		MDMA_CCR_TEIE);
 }
 
 /**
@@ -6293,12 +6340,12 @@ __STATIC_INLINE void LL_MDMA_EnableIT_TE(MDMA_TypeDef *MDMAx, uint32_t Channel)
  */
 __STATIC_INLINE void LL_MDMA_EnableIT_CTC(MDMA_TypeDef *MDMAx, uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                     LL_MDMA_CH_OFFSET_TAB[Channel]))
-               ->CCR,
-           MDMA_CCR_CTCIE);
+	SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CCR,
+		MDMA_CCR_CTCIE);
 }
 
 /**
@@ -6342,12 +6389,12 @@ __STATIC_INLINE void LL_MDMA_EnableIT_CTC(MDMA_TypeDef *MDMAx, uint32_t Channel)
  */
 __STATIC_INLINE void LL_MDMA_EnableIT_BRT(MDMA_TypeDef *MDMAx, uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                     LL_MDMA_CH_OFFSET_TAB[Channel]))
-               ->CCR,
-           MDMA_CCR_BRTIE);
+	SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CCR,
+		MDMA_CCR_BRTIE);
 }
 
 /**
@@ -6391,12 +6438,12 @@ __STATIC_INLINE void LL_MDMA_EnableIT_BRT(MDMA_TypeDef *MDMAx, uint32_t Channel)
  */
 __STATIC_INLINE void LL_MDMA_EnableIT_BT(MDMA_TypeDef *MDMAx, uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                     LL_MDMA_CH_OFFSET_TAB[Channel]))
-               ->CCR,
-           MDMA_CCR_BTIE);
+	SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CCR,
+		MDMA_CCR_BTIE);
 }
 
 /**
@@ -6440,12 +6487,12 @@ __STATIC_INLINE void LL_MDMA_EnableIT_BT(MDMA_TypeDef *MDMAx, uint32_t Channel)
  */
 __STATIC_INLINE void LL_MDMA_EnableIT_TC(MDMA_TypeDef *MDMAx, uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                     LL_MDMA_CH_OFFSET_TAB[Channel]))
-               ->CCR,
-           MDMA_CCR_TCIE);
+	SET_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					  LL_MDMA_CH_OFFSET_TAB[Channel]))
+			->CCR,
+		MDMA_CCR_TCIE);
 }
 
 /**
@@ -6489,12 +6536,12 @@ __STATIC_INLINE void LL_MDMA_EnableIT_TC(MDMA_TypeDef *MDMAx, uint32_t Channel)
  */
 __STATIC_INLINE void LL_MDMA_DisableIT_TE(MDMA_TypeDef *MDMAx, uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CCR,
-             MDMA_CCR_TEIE);
+	CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CCR,
+		  MDMA_CCR_TEIE);
 }
 
 /**
@@ -6537,14 +6584,14 @@ __STATIC_INLINE void LL_MDMA_DisableIT_TE(MDMA_TypeDef *MDMAx, uint32_t Channel)
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_DisableIT_CTC(MDMA_TypeDef *MDMAx,
-                                           uint32_t Channel)
+					   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CCR,
-             MDMA_CCR_CTCIE);
+	CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CCR,
+		  MDMA_CCR_CTCIE);
 }
 
 /**
@@ -6587,14 +6634,14 @@ __STATIC_INLINE void LL_MDMA_DisableIT_CTC(MDMA_TypeDef *MDMAx,
  * @retval None
  */
 __STATIC_INLINE void LL_MDMA_DisableIT_BRT(MDMA_TypeDef *MDMAx,
-                                           uint32_t Channel)
+					   uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CCR,
-             MDMA_CCR_BRTIE);
+	CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CCR,
+		  MDMA_CCR_BRTIE);
 }
 
 /**
@@ -6638,12 +6685,12 @@ __STATIC_INLINE void LL_MDMA_DisableIT_BRT(MDMA_TypeDef *MDMAx,
  */
 __STATIC_INLINE void LL_MDMA_DisableIT_BT(MDMA_TypeDef *MDMAx, uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CCR,
-             MDMA_CCR_BTIE);
+	CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CCR,
+		  MDMA_CCR_BTIE);
 }
 
 /**
@@ -6687,12 +6734,12 @@ __STATIC_INLINE void LL_MDMA_DisableIT_BT(MDMA_TypeDef *MDMAx, uint32_t Channel)
  */
 __STATIC_INLINE void LL_MDMA_DisableIT_TC(MDMA_TypeDef *MDMAx, uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                       LL_MDMA_CH_OFFSET_TAB[Channel]))
-                 ->CCR,
-             MDMA_CCR_TCIE);
+	CLEAR_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
+					    LL_MDMA_CH_OFFSET_TAB[Channel]))
+			  ->CCR,
+		  MDMA_CCR_TCIE);
 }
 
 /**
@@ -6735,16 +6782,17 @@ __STATIC_INLINE void LL_MDMA_DisableIT_TC(MDMA_TypeDef *MDMAx, uint32_t Channel)
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsEnabledIT_TE(MDMA_TypeDef *MDMAx,
-                                                uint32_t Channel)
+						uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CCR,
-                     MDMA_CCR_TEIE) == MDMA_CCR_TEIE)
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CCR,
+			  MDMA_CCR_TEIE) == MDMA_CCR_TEIE) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -6788,16 +6836,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsEnabledIT_TE(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsEnabledIT_CTC(MDMA_TypeDef *MDMAx,
-                                                 uint32_t Channel)
+						 uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CCR,
-                     MDMA_CCR_CTCIE) == MDMA_CCR_CTCIE)
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CCR,
+			  MDMA_CCR_CTCIE) == MDMA_CCR_CTCIE) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -6841,16 +6890,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsEnabledIT_CTC(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsEnabledIT_BRT(MDMA_TypeDef *MDMAx,
-                                                 uint32_t Channel)
+						 uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CCR,
-                     MDMA_CCR_BRTIE) == MDMA_CCR_BRTIE)
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CCR,
+			  MDMA_CCR_BRTIE) == MDMA_CCR_BRTIE) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -6893,16 +6943,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsEnabledIT_BRT(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsEnabledIT_BT(MDMA_TypeDef *MDMAx,
-                                                uint32_t Channel)
+						uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CCR,
-                     MDMA_CCR_BTIE) == MDMA_CCR_BTIE)
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CCR,
+			  MDMA_CCR_BTIE) == MDMA_CCR_BTIE) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -6945,16 +6996,17 @@ __STATIC_INLINE uint32_t LL_MDMA_IsEnabledIT_BT(MDMA_TypeDef *MDMAx,
  * @retval State of bit (1 or 0).
  */
 __STATIC_INLINE uint32_t LL_MDMA_IsEnabledIT_TC(MDMA_TypeDef *MDMAx,
-                                                uint32_t Channel)
+						uint32_t Channel)
 {
-   uint32_t mdma_base_addr = (uint32_t)MDMAx;
+	uint32_t mdma_base_addr = (uint32_t)MDMAx;
 
-   return ((READ_BIT(((MDMA_Channel_TypeDef *)(mdma_base_addr +
-                                               LL_MDMA_CH_OFFSET_TAB[Channel]))
-                         ->CCR,
-                     MDMA_CCR_TCIE) == MDMA_CCR_TCIE)
-               ? 1UL
-               : 0UL);
+	return ((READ_BIT(((MDMA_Channel_TypeDef
+				    *)(mdma_base_addr +
+				       LL_MDMA_CH_OFFSET_TAB[Channel]))
+				  ->CCR,
+			  MDMA_CCR_TCIE) == MDMA_CCR_TCIE) ?
+			1UL :
+			0UL);
 }
 
 /**
@@ -6967,13 +7019,13 @@ __STATIC_INLINE uint32_t LL_MDMA_IsEnabledIT_TC(MDMA_TypeDef *MDMAx,
  */
 
 uint32_t LL_MDMA_Init(MDMA_TypeDef *MDMAx, uint32_t Channel,
-                      LL_MDMA_InitTypeDef *MDMA_InitStruct);
+		      LL_MDMA_InitTypeDef *MDMA_InitStruct);
 uint32_t LL_MDMA_DeInit(MDMA_TypeDef *MDMAx, uint32_t Channel);
 void LL_MDMA_StructInit(LL_MDMA_InitTypeDef *MDMA_InitStruct);
 void LL_MDMA_CreateLinkNode(LL_MDMA_InitTypeDef *MDMA_InitStruct,
-                            LL_MDMA_LinkNodeTypeDef *pNode);
+			    LL_MDMA_LinkNodeTypeDef *pNode);
 void LL_MDMA_ConnectLinkNode(LL_MDMA_LinkNodeTypeDef *pPrevLinkNode,
-                             LL_MDMA_LinkNodeTypeDef *pNewLinkNode);
+			     LL_MDMA_LinkNodeTypeDef *pNewLinkNode);
 void LL_MDMA_DisconnectNextLinkNode(LL_MDMA_LinkNodeTypeDef *pLinkNode);
 
 /**

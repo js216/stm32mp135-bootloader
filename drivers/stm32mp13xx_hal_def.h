@@ -40,10 +40,10 @@ extern "C" {
  * @brief  HAL Status structures definition
  */
 typedef enum {
-   HAL_OK      = 0x00U,
-   HAL_ERROR   = 0x01U,
-   HAL_BUSY    = 0x02U,
-   HAL_TIMEOUT = 0x03U
+	HAL_OK = 0x00U,
+	HAL_ERROR = 0x01U,
+	HAL_BUSY = 0x02U,
+	HAL_TIMEOUT = 0x03U
 } HAL_StatusTypeDef;
 
 /**
@@ -54,18 +54,18 @@ typedef enum { HAL_UNLOCKED = 0x00U, HAL_LOCKED = 0x01U } HAL_LockTypeDef;
 /* Exported macros -----------------------------------------------------------*/
 #if !defined(UNUSED)
 #define UNUSED(X) (void)X /* To avoid gcc/g++ warnings */
-#endif                    /* UNUSED */
+#endif /* UNUSED */
 
 #define HAL_MAX_DELAY 0xFFFFFFFFU
 
 #define HAL_IS_BIT_SET(REG, BIT) (((REG) & (BIT)) == (BIT))
 #define HAL_IS_BIT_CLR(REG, BIT) (((REG) & (BIT)) == 0U)
 
-#define __HAL_LINKDMA(__HANDLE__, __PPP_DMA_FIELD__, __DMA_HANDLE__)           \
-   do {                                                                        \
-      (__HANDLE__)->__PPP_DMA_FIELD__ = &(__DMA_HANDLE__);                     \
-      (__DMA_HANDLE__).Parent         = (__HANDLE__);                          \
-   } while (0U)
+#define __HAL_LINKDMA(__HANDLE__, __PPP_DMA_FIELD__, __DMA_HANDLE__) \
+	do {                                                         \
+		(__HANDLE__)->__PPP_DMA_FIELD__ = &(__DMA_HANDLE__); \
+		(__DMA_HANDLE__).Parent = (__HANDLE__);              \
+	} while (0U)
 
 /** @brief Reset the Handle's State field.
  * @param __HANDLE__ specifies the Peripheral Handle.
@@ -89,19 +89,19 @@ typedef enum { HAL_UNLOCKED = 0x00U, HAL_LOCKED = 0x01U } HAL_LockTypeDef;
 /* Reserved for future use */
 #error " USE_RTOS should be 0 in the current HAL release "
 #else
-#define __HAL_LOCK(__HANDLE__)                                                 \
-   do {                                                                        \
-      if ((__HANDLE__)->Lock == HAL_LOCKED) {                                  \
-         return HAL_BUSY;                                                      \
-      } else {                                                                 \
-         (__HANDLE__)->Lock = HAL_LOCKED;                                      \
-      }                                                                        \
-   } while (0U)
+#define __HAL_LOCK(__HANDLE__)                           \
+	do {                                             \
+		if ((__HANDLE__)->Lock == HAL_LOCKED) {  \
+			return HAL_BUSY;                 \
+		} else {                                 \
+			(__HANDLE__)->Lock = HAL_LOCKED; \
+		}                                        \
+	} while (0U)
 
-#define __HAL_UNLOCK(__HANDLE__)                                               \
-   do {                                                                        \
-      (__HANDLE__)->Lock = HAL_UNLOCKED;                                       \
-   } while (0U)
+#define __HAL_UNLOCK(__HANDLE__)                   \
+	do {                                       \
+		(__HANDLE__)->Lock = HAL_UNLOCKED; \
+	} while (0U)
 #endif /* USE_RTOS */
 
 #if defined(__GNUC__)

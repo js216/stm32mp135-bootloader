@@ -11,17 +11,17 @@
 #define IRQ_H
 
 #define ENTER_CRITICAL_SECTION(periph) ((void)0)
-#define EXIT_CRITICAL_SECTION(periph)  ((void)0)
+#define EXIT_CRITICAL_SECTION(periph) ((void)0)
 
 enum {
-   PRIO_STPMIC = 0,
-   PRIO_SD     = 1,
-   PRIO_ETH    = 4,
-   PRIO_USB    = 5,
-   PRIO_UART   = 7,
-   PRIO_TICK   = 10,
-   PRIO_GPIO   = 15,
-   PRIO_LTDC   = 16,
+	PRIO_STPMIC = 0,
+	PRIO_SD = 1,
+	PRIO_ETH = 4,
+	PRIO_USB = 5,
+	PRIO_UART = 7,
+	PRIO_TICK = 10,
+	PRIO_GPIO = 15,
+	PRIO_LTDC = 16,
 };
 
 void reset_handler(void) __attribute__((naked, target("arm")));

@@ -86,7 +86,7 @@
 #endif
 #ifndef __UNALIGNED_UINT32
 struct __attribute__((packed)) T_UINT32 {
-   uint32_t v;
+	uint32_t v;
 };
 
 #define __UNALIGNED_UINT32(x) (((struct T_UINT32 *)(x))->v)
@@ -138,7 +138,7 @@ struct __attribute__((packed)) T_UINT32 {
 #endif
 #ifndef __UNALIGNED_UINT32
 struct __packed__ T_UINT32 {
-   uint32_t v;
+	uint32_t v;
 };
 
 #define __UNALIGNED_UINT32(x) (((struct T_UINT32 *)(x))->v)
@@ -189,7 +189,7 @@ struct __packed__ T_UINT32 {
 #endif
 #ifndef __UNALIGNED_UINT32
 @packed struct T_UINT32 {
-   uint32_t v;
+	uint32_t v;
 };
 
 #define __UNALIGNED_UINT32(x) (((struct T_UINT32 *)(x))->v)

@@ -50,40 +50,42 @@ extern "C" {
  * @brief  HAL DDR type definition
  */
 typedef enum {
-   STM32MP_DDR3,
-   STM32MP_LPDDR2_16,
-   STM32MP_LPDDR2_32,
-   STM32MP_LPDDR3_16,
-   STM32MP_LPDDR3_32,
+	STM32MP_DDR3,
+	STM32MP_LPDDR2_16,
+	STM32MP_LPDDR2_32,
+	STM32MP_LPDDR3_16,
+	STM32MP_LPDDR3_32,
 } ddr_type;
 
 /**
  * @brief  HAL DDR Self Refresh modes definition
  */
 typedef enum {
-   HAL_DDR_SW_SELF_REFRESH_MODE = 0x0U, /*!< DDR Software Self Refresh Mode */
-   HAL_DDR_AUTO_SELF_REFRESH_MODE =
-       0x1U,                            /*!< DDR Automatic Self Refresh Mode */
-   HAL_DDR_HW_SELF_REFRESH_MODE = 0x2U, /*!< DDR Hardware Self Refresh Mode */
-   HAL_DDR_INVALID_MODE         = 0x3U, /*!< DDR Invalid Self Refresh Mode */
+	HAL_DDR_SW_SELF_REFRESH_MODE =
+		0x0U, /*!< DDR Software Self Refresh Mode */
+	HAL_DDR_AUTO_SELF_REFRESH_MODE =
+		0x1U, /*!< DDR Automatic Self Refresh Mode */
+	HAL_DDR_HW_SELF_REFRESH_MODE =
+		0x2U, /*!< DDR Hardware Self Refresh Mode */
+	HAL_DDR_INVALID_MODE = 0x3U, /*!< DDR Invalid Self Refresh Mode */
 } HAL_DDR_SelfRefreshModeTypeDef;
 
 /**
  * @brief  DDR Initialization Structure definition
  */
 typedef struct {
-   bool wakeup_from_standby; /*!< [input]
+	bool wakeup_from_standby; /*!< [input]
                                   Specifies if the system is waking up from the
                                   standby mode. The application is in charge to
                                   get this information. It will impact the self
                                   refresh state and the related steps within
                                   the initialization sequence. */
 
-   bool self_refresh; /*!< [output]
+	bool self_refresh; /*!< [output]
                            Specifies the DDR self refresh status.
                            Self Refresh enabled if true. */
 
-   uint32_t zdata; /*!< [input]
+	uint32_t zdata; /*!< [input]
                         Specifies the ZQ calibration restored value
                         if any. Only used by the initialization
                         sequence if wakeup_from_standby is true. The
@@ -91,7 +93,7 @@ typedef struct {
                         it during low power transitions. Value is
                         obtaines when calling HAL_DDR_SR_Entry. */
 
-   bool clear_bkp; /*!< [output]
+	bool clear_bkp; /*!< [output]
                         Specifies if backup should be cleared after
                         DDR initialization (DDR lost content case).
                         Clear requested if true. */

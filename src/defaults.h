@@ -17,13 +17,13 @@
 
 /* Linux kernel. */
 #define DEF_LINUX_ADDR 0xC2000000U
-#define DEF_LINUX_LEN  15000 /* sectors on SD */
-#define DEF_LINUX_BLK  896   /* starting LBA on SD */
+#define DEF_LINUX_LEN 15000 /* sectors on SD */
+#define DEF_LINUX_BLK 896 /* starting LBA on SD */
 
 /* Device Tree Blob. */
 #define DEF_DTB_ADDR 0xC4000000U
-#define DEF_DTB_LEN  250 /* sectors on SD */
-#define DEF_DTB_BLK  640 /* starting LBA on SD */
+#define DEF_DTB_LEN 250 /* sectors on SD */
+#define DEF_DTB_BLK 640 /* starting LBA on SD */
 
 /* USB MSC DDR backing store.  Host writes land here; fmc_flush commits to
  * NAND.  Only active in NAND builds; SD builds use the card directly. */
@@ -34,7 +34,7 @@
  * Placed above the USB MSC buffer; ddr.c enforces this at compile time. */
 #define DEF_INITRD_ADDR 0xD8000000U
 #define DEF_INITRD_SIZE 0x02000000U /* 32 MiB */
-#define DEF_INITRD_END  (DEF_INITRD_ADDR + DEF_INITRD_SIZE)
+#define DEF_INITRD_END (DEF_INITRD_ADDR + DEF_INITRD_SIZE)
 
 /* zImage relocates itself and decompresses over the base of DDR, and Linux
  * reserves what it lands on, so the panel is scanned out of the top. */

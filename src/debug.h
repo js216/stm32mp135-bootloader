@@ -10,8 +10,8 @@
 #ifndef DEBUG_H
 #define DEBUG_H
 
-#define assert_param(expr)                                                     \
-   ((expr) ? (void)0U : error_msg(__FILE__, __LINE__, "assert failed"))
+#define assert_param(expr) \
+	((expr) ? (void)0U : error_msg(__FILE__, __LINE__, "assert failed"))
 
 #define ERROR(msg) error_msg(__FILE__, __LINE__, msg)
 

@@ -24,15 +24,15 @@
 #define NAND_NONE UINT32_MAX
 
 enum nand_kind {
-   NAND_FIXED,
-   NAND_SKIP,
-   NAND_KEPT,
+	NAND_FIXED,
+	NAND_SKIP,
+	NAND_KEPT,
 };
 
 struct nand_extent {
-   uint32_t start;
-   uint32_t end;
-   enum nand_kind kind;
+	uint32_t start;
+	uint32_t end;
+	enum nand_kind kind;
 };
 
 /* The extent holding block `blk`, or NULL at or past NAND_BLOCK_END. */

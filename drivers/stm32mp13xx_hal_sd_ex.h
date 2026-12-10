@@ -51,12 +51,12 @@ extern "C" {
 /* Exported macro ------------------------------------------------------------*/
 /* -----------------Linked List Wrapper --------------------------------------*/
 
-#define SD_DMALinkNodeTypeDef     SDMMC_DMALinkNodeTypeDef
+#define SD_DMALinkNodeTypeDef SDMMC_DMALinkNodeTypeDef
 #define SD_DMALinkNodeConfTypeDef SDMMC_DMALinkNodeConfTypeDef
-#define SD_DMALinkedListTypeDef   SDMMC_DMALinkedListTypeDef
+#define SD_DMALinkedListTypeDef SDMMC_DMALinkedListTypeDef
 /* ----------------- Linked Aliases ------------------------------------------*/
 #define HAL_SDEx_DMALinkedList_WriteCpltCallback HAL_SD_TxCpltCallback
-#define HAL_SDEx_DMALinkedList_ReadCpltCallback  HAL_SD_RxCpltCallback
+#define HAL_SDEx_DMALinkedList_ReadCpltCallback HAL_SD_RxCpltCallback
 /**
  * @}
  */
@@ -73,30 +73,30 @@ extern "C" {
  */
 HAL_StatusTypeDef
 HAL_SDEx_DMALinkedList_ReadBlocks(SD_HandleTypeDef *hsd,
-                                  SD_DMALinkedListTypeDef *pLinkedList,
-                                  uint32_t BlockAdd, uint32_t NumberOfBlocks);
+				  SD_DMALinkedListTypeDef *pLinkedList,
+				  uint32_t BlockAdd, uint32_t NumberOfBlocks);
 HAL_StatusTypeDef
 HAL_SDEx_DMALinkedList_WriteBlocks(SD_HandleTypeDef *hsd,
-                                   SD_DMALinkedListTypeDef *pLinkedList,
-                                   uint32_t BlockAdd, uint32_t NumberOfBlocks);
+				   SD_DMALinkedListTypeDef *pLinkedList,
+				   uint32_t BlockAdd, uint32_t NumberOfBlocks);
 
 HAL_StatusTypeDef
 HAL_SDEx_DMALinkedList_BuildNode(SD_DMALinkNodeTypeDef *pNode,
-                                 SD_DMALinkNodeConfTypeDef *pNodeConf);
+				 SD_DMALinkNodeConfTypeDef *pNodeConf);
 HAL_StatusTypeDef
 HAL_SDEx_DMALinkedList_InsertNode(SD_DMALinkedListTypeDef *pLinkedList,
-                                  SD_DMALinkNodeTypeDef *pPrevNode,
-                                  SD_DMALinkNodeTypeDef *pNewNode);
+				  SD_DMALinkNodeTypeDef *pPrevNode,
+				  SD_DMALinkNodeTypeDef *pNewNode);
 HAL_StatusTypeDef
 HAL_SDEx_DMALinkedList_RemoveNode(SD_DMALinkedListTypeDef *pLinkedList,
-                                  SD_DMALinkNodeTypeDef *pNode);
+				  SD_DMALinkNodeTypeDef *pNode);
 HAL_StatusTypeDef HAL_SDEx_DMALinkedList_LockNode(SD_DMALinkNodeTypeDef *pNode);
 HAL_StatusTypeDef
 HAL_SDEx_DMALinkedList_UnlockNode(SD_DMALinkNodeTypeDef *pNode);
 HAL_StatusTypeDef
 HAL_SDEx_DMALinkedList_EnableCircularMode(SD_DMALinkedListTypeDef *pLinkedList);
 HAL_StatusTypeDef HAL_SDEx_DMALinkedList_DisableCircularMode(
-    SD_DMALinkedListTypeDef *pLinkedList);
+	SD_DMALinkedListTypeDef *pLinkedList);
 
 void HAL_SDEx_Read_DMALnkLstBufCpltCallback(SD_HandleTypeDef *hsd);
 void HAL_SDEx_Write_DMALnkLstBufCpltCallback(SD_HandleTypeDef *hsd);

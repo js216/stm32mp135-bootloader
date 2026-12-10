@@ -47,10 +47,10 @@ extern "C" {
  * @{
  */
 
-#define ETZPC_CHECK_PROTECTION(p)                                              \
-   assert(p == LL_ETZPC_PERIPH_PROTECTION_READ_WRITE_SECURE ||                 \
-          p == LL_ETZPC_PERIPH_PROTECTION_READ_NONSECURE_WRITE_SECURE ||       \
-          p == LL_ETZPC_PERIPH_PROTECTION_READ_WRITE_NONSECURE)
+#define ETZPC_CHECK_PROTECTION(p)                                             \
+	assert(p == LL_ETZPC_PERIPH_PROTECTION_READ_WRITE_SECURE ||           \
+	       p == LL_ETZPC_PERIPH_PROTECTION_READ_NONSECURE_WRITE_SECURE || \
+	       p == LL_ETZPC_PERIPH_PROTECTION_READ_WRITE_NONSECURE)
 
 /**
  * @}
@@ -90,10 +90,10 @@ extern "C" {
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_SetSecureSysRamSize(ETZPC_TypeDef *ETZPCx,
-                                                   uint32_t size)
+						   uint32_t size)
 {
-   assert(size <= 0x3FFU);
-   LL_ETZPC_SetSecureSysRamSize(ETZPCx, size);
+	assert(size <= 0x3FFU);
+	LL_ETZPC_SetSecureSysRamSize(ETZPCx, size);
 }
 
 /**
@@ -113,7 +113,7 @@ __STATIC_INLINE void HAL_ETZPC_SetSecureSysRamSize(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void HAL_ETZPC_LockSecureSysRamSize(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_LockSecureSysRamSize(ETZPCx);
+	LL_ETZPC_LockSecureSysRamSize(ETZPCx);
 }
 
 /**
@@ -128,10 +128,10 @@ __STATIC_INLINE void HAL_ETZPC_LockSecureSysRamSize(ETZPC_TypeDef *ETZPCx)
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_All_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                        uint32_t protection)
+							uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_All_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_All_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -147,10 +147,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_All_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void
 HAL_ETZPC_Set_VREFBUF_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                       uint32_t protection)
+				       uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_VREFBUF_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_VREFBUF_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -166,10 +166,10 @@ HAL_ETZPC_Set_VREFBUF_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void
 HAL_ETZPC_Set_LPTIM2_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                      uint32_t protection)
+				      uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_LPTIM2_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_LPTIM2_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -185,10 +185,10 @@ HAL_ETZPC_Set_LPTIM2_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void
 HAL_ETZPC_Set_LPTIM3_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                      uint32_t protection)
+				      uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_LPTIM3_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_LPTIM3_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -203,10 +203,10 @@ HAL_ETZPC_Set_LPTIM3_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_LTDC_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_LTDC_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_LTDC_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -222,10 +222,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_LTDC_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void
 HAL_ETZPC_Set_DCMIPP_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                      uint32_t protection)
+				      uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_DCMIPP_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_DCMIPP_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -241,10 +241,10 @@ HAL_ETZPC_Set_DCMIPP_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void
 HAL_ETZPC_Set_USBPHYC_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                       uint32_t protection)
+				       uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_USBPHYC_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_USBPHYC_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -261,10 +261,10 @@ HAL_ETZPC_Set_USBPHYC_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void
 HAL_ETZPC_Set_DDRCTRL_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                       uint32_t protection)
+				       uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_DDRCTRL_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_DDRCTRL_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -280,10 +280,10 @@ HAL_ETZPC_Set_DDRCTRL_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_IWDG1_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                          uint32_t protection)
+							  uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_IWDG1_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_IWDG1_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -300,10 +300,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_IWDG1_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void
 HAL_ETZPC_Set_STGENC_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                      uint32_t protection)
+				      uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_STGENC_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_STGENC_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -319,10 +319,10 @@ HAL_ETZPC_Set_STGENC_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void
 HAL_ETZPC_Set_USART1_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                      uint32_t protection)
+				      uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_USART1_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_USART1_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -338,10 +338,10 @@ HAL_ETZPC_Set_USART1_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void
 HAL_ETZPC_Set_USART2_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                      uint32_t protection)
+				      uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_USART2_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_USART2_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -356,10 +356,10 @@ HAL_ETZPC_Set_USART2_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_SPI4_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_SPI4_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_SPI4_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -374,10 +374,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_SPI4_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_SPI5_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_SPI5_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_SPI5_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -392,10 +392,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_SPI5_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_I2C3_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_I2C3_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_I2C3_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -410,10 +410,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_I2C3_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_I2C4_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_I2C4_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_I2C4_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -428,10 +428,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_I2C4_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_I2C5_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_I2C5_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_I2C5_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -446,10 +446,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_I2C5_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_TIM12_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                          uint32_t protection)
+							  uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_TIM12_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_TIM12_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -464,10 +464,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_TIM12_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_TIM13_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                          uint32_t protection)
+							  uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_TIM13_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_TIM13_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -482,10 +482,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_TIM13_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_TIM14_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                          uint32_t protection)
+							  uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_TIM14_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_TIM14_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -500,10 +500,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_TIM14_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_TIM15_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                          uint32_t protection)
+							  uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_TIM15_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_TIM15_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -518,10 +518,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_TIM15_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_TIM16_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                          uint32_t protection)
+							  uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_TIM16_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_TIM16_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -536,10 +536,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_TIM16_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_TIM17_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                          uint32_t protection)
+							  uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_TIM17_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_TIM17_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -554,10 +554,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_TIM17_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_ADC1_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_ADC1_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_ADC1_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -572,10 +572,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_ADC1_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_ADC2_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_ADC2_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_ADC2_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -590,10 +590,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_ADC2_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_OTG_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                        uint32_t protection)
+							uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_OTG_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_OTG_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -608,10 +608,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_OTG_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_RNG_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                        uint32_t protection)
+							uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_RNG_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_RNG_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -626,10 +626,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_RNG_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_HASH_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_HASH_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_HASH_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -644,10 +644,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_HASH_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_CRYP_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_CRYP_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_CRYP_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -662,10 +662,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_CRYP_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_SAES_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_SAES_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_SAES_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -680,10 +680,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_SAES_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_PKA_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                        uint32_t protection)
+							uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_PKA_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_PKA_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -700,10 +700,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_PKA_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void
 HAL_ETZPC_Set_BKPSRAM_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                       uint32_t protection)
+				       uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_BKPSRAM_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_BKPSRAM_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -718,10 +718,10 @@ HAL_ETZPC_Set_BKPSRAM_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_ETH1_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_ETH1_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_ETH1_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -736,10 +736,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_ETH1_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_ETH2_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_ETH2_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_ETH2_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -755,10 +755,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_ETH2_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void
 HAL_ETZPC_Set_SDMMC1_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                      uint32_t protection)
+				      uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_SDMMC1_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_SDMMC1_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -774,10 +774,10 @@ HAL_ETZPC_Set_SDMMC1_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void
 HAL_ETZPC_Set_SDMMC2_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                      uint32_t protection)
+				      uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_SDMMC2_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_SDMMC2_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -793,10 +793,10 @@ HAL_ETZPC_Set_SDMMC2_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void
 HAL_ETZPC_Set_DDRMCE_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                      uint32_t protection)
+				      uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_DDRMCE_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_DDRMCE_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -811,10 +811,10 @@ HAL_ETZPC_Set_DDRMCE_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_FMC_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                        uint32_t protection)
+							uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_FMC_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_FMC_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -829,10 +829,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_FMC_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_QSPI_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                         uint32_t protection)
+							 uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_QSPI_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_QSPI_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -847,10 +847,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_QSPI_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_SRAM1_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                          uint32_t protection)
+							  uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_SRAM1_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_SRAM1_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -865,10 +865,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_SRAM1_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_SRAM2_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                          uint32_t protection)
+							  uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_SRAM2_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_SRAM2_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -883,10 +883,10 @@ __STATIC_INLINE void HAL_ETZPC_Set_SRAM2_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  * @retval None
  */
 __STATIC_INLINE void HAL_ETZPC_Set_SRAM3_PeriphProtection(ETZPC_TypeDef *ETZPCx,
-                                                          uint32_t protection)
+							  uint32_t protection)
 {
-   ETZPC_CHECK_PROTECTION(protection);
-   LL_ETZPC_Set_SRAM3_PeriphProtection(ETZPCx, protection);
+	ETZPC_CHECK_PROTECTION(protection);
+	LL_ETZPC_Set_SRAM3_PeriphProtection(ETZPCx, protection);
 }
 
 /**
@@ -897,7 +897,7 @@ __STATIC_INLINE void HAL_ETZPC_Set_SRAM3_PeriphProtection(ETZPC_TypeDef *ETZPCx,
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_All_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_All_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_All_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -909,7 +909,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_All_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_VREFBUF_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_VREFBUF_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_VREFBUF_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -921,7 +921,7 @@ HAL_ETZPC_Lock_VREFBUF_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_LPTIM2_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_LPTIM2_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_LPTIM2_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -933,7 +933,7 @@ HAL_ETZPC_Lock_LPTIM2_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_LPTIM3_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_LPTIM3_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_LPTIM3_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -944,7 +944,7 @@ HAL_ETZPC_Lock_LPTIM3_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_LTDC_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_LTDC_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_LTDC_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -956,7 +956,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_LTDC_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_DCMIPP_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_DCMIPP_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_DCMIPP_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -968,7 +968,7 @@ HAL_ETZPC_Lock_DCMIPP_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_USBPHYC_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_USBPHYC_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_USBPHYC_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -981,7 +981,7 @@ HAL_ETZPC_Lock_USBPHYC_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_DDRCTRL_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_DDRCTRL_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_DDRCTRL_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -994,7 +994,7 @@ HAL_ETZPC_Lock_DDRCTRL_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_IWDG1_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_IWDG1_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_IWDG1_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1007,7 +1007,7 @@ HAL_ETZPC_Lock_IWDG1_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_STGENC_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_STGENC_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_STGENC_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1020,7 +1020,7 @@ HAL_ETZPC_Lock_STGENC_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_USART1_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_USART1_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_USART1_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1033,7 +1033,7 @@ HAL_ETZPC_Lock_USART1_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_USART2_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_USART2_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_USART2_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1044,7 +1044,7 @@ HAL_ETZPC_Lock_USART2_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_SPI4_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_SPI4_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_SPI4_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1055,7 +1055,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_SPI4_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_SPI5_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_SPI5_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_SPI5_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1066,7 +1066,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_SPI5_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_I2C3_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_I2C3_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_I2C3_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1077,7 +1077,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_I2C3_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_I2C4_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_I2C4_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_I2C4_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1088,7 +1088,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_I2C4_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_I2C5_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_I2C5_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_I2C5_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1100,7 +1100,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_I2C5_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_TIM12_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_TIM12_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_TIM12_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1112,7 +1112,7 @@ HAL_ETZPC_Lock_TIM12_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_TIM13_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_TIM13_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_TIM13_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1124,7 +1124,7 @@ HAL_ETZPC_Lock_TIM13_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_TIM14_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_TIM14_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_TIM14_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1136,7 +1136,7 @@ HAL_ETZPC_Lock_TIM14_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_TIM15_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_TIM15_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_TIM15_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1148,7 +1148,7 @@ HAL_ETZPC_Lock_TIM15_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_TIM16_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_TIM16_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_TIM16_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1160,7 +1160,7 @@ HAL_ETZPC_Lock_TIM16_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_TIM17_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_TIM17_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_TIM17_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1171,7 +1171,7 @@ HAL_ETZPC_Lock_TIM17_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_ADC1_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_ADC1_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_ADC1_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1182,7 +1182,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_ADC1_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_ADC2_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_ADC2_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_ADC2_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1193,7 +1193,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_ADC2_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_OTG_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_OTG_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_OTG_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1204,7 +1204,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_OTG_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_RNG_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_RNG_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_RNG_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1215,7 +1215,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_RNG_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_HASH_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_HASH_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_HASH_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1226,7 +1226,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_HASH_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_CRYP_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_CRYP_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_CRYP_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1237,7 +1237,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_CRYP_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_SAES_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_SAES_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_SAES_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1248,7 +1248,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_SAES_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_PKA_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_PKA_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_PKA_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1261,7 +1261,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_PKA_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_BKPSRAM_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_BKPSRAM_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_BKPSRAM_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1272,7 +1272,7 @@ HAL_ETZPC_Lock_BKPSRAM_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_ETH1_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_ETH1_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_ETH1_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1283,7 +1283,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_ETH1_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_ETH2_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_ETH2_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_ETH2_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1295,7 +1295,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_ETH2_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_SDMMC1_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_SDMMC1_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_SDMMC1_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1307,7 +1307,7 @@ HAL_ETZPC_Lock_SDMMC1_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_SDMMC2_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_SDMMC2_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_SDMMC2_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1319,7 +1319,7 @@ HAL_ETZPC_Lock_SDMMC2_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_DDRMCE_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_DDRMCE_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_DDRMCE_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1330,7 +1330,7 @@ HAL_ETZPC_Lock_DDRMCE_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_FMC_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_FMC_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_FMC_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1341,7 +1341,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_FMC_PeriphProtection(ETZPC_TypeDef *ETZPCx)
  */
 __STATIC_INLINE void HAL_ETZPC_Lock_QSPI_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_QSPI_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_QSPI_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1353,7 +1353,7 @@ __STATIC_INLINE void HAL_ETZPC_Lock_QSPI_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_SRAM1_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_SRAM1_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_SRAM1_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1365,7 +1365,7 @@ HAL_ETZPC_Lock_SRAM1_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_SRAM2_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_SRAM2_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_SRAM2_PeriphProtection(ETZPCx);
 }
 
 /**
@@ -1377,7 +1377,7 @@ HAL_ETZPC_Lock_SRAM2_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 __STATIC_INLINE void
 HAL_ETZPC_Lock_SRAM3_PeriphProtection(ETZPC_TypeDef *ETZPCx)
 {
-   LL_ETZPC_Lock_SRAM3_PeriphProtection(ETZPCx);
+	LL_ETZPC_Lock_SRAM3_PeriphProtection(ETZPCx);
 }
 
 /**

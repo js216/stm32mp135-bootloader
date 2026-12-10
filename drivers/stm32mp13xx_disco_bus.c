@@ -48,19 +48,19 @@
 /** @defgroup Private_Constants BUS Private Constants
  * @{
  */
-#define I2C_ANALOG_FILTER_ENABLE        1U
-#define I2C_ANALOG_FILTER_DELAY_MIN     50U /* ns */
-#define I2C_ANALOG_FILTER_DELAY_MAX     260 /* ns */
-#define I2C_ANALOG_FILTER_DELAY_DEFAULT 2U  /* ns */
+#define I2C_ANALOG_FILTER_ENABLE 1U
+#define I2C_ANALOG_FILTER_DELAY_MIN 50U /* ns */
+#define I2C_ANALOG_FILTER_DELAY_MAX 260 /* ns */
+#define I2C_ANALOG_FILTER_DELAY_DEFAULT 2U /* ns */
 
 #define VALID_PRESC_NBR 100U
-#define PRESC_MAX       16U
-#define SCLDEL_MAX      16U
-#define SDADEL_MAX      16U
-#define SCLH_MAX        256U
-#define SCLL_MAX        256U
-#define I2C_DNF_MAX     16U
-#define NSEC_PER_SEC    1000000000UL
+#define PRESC_MAX 16U
+#define SCLDEL_MAX 16U
+#define SDADEL_MAX 16U
+#define SCLH_MAX 256U
+#define SCLL_MAX 256U
+#define I2C_DNF_MAX 16U
+#define NSEC_PER_SEC 1000000000UL
 /**
  * @}
  */
@@ -88,43 +88,43 @@ static uint32_t IsI2c1MspCbValid = 0U;
  * struct i2c_charac - private i2c specification timing
  */
 struct i2c_specs {
-   uint32_t rate;      /* I2C bus speed (Hz)*/
-   uint32_t rate_min;  /* 80% of I2C bus speed (Hz)*/
-   uint32_t rate_max;  /* 100% of I2C bus speed (Hz)*/
-   uint32_t fall_max;  /* Max fall time of both SDA and SCL signals (ns)*/
-   uint32_t rise_max;  /* Max rise time of both SDA and SCL signals (ns)*/
-   uint32_t hddat_min; /* Min data hold time (ns)*/
-   uint32_t vddat_max; /* Max data valid time (ns)*/
-   uint32_t sudat_min; /* Min data setup time (ns)*/
-   uint32_t l_min;     /* Min low period of the SCL clock (ns)*/
-   uint32_t h_min;     /* Min high period of the SCL clock (ns)*/
+	uint32_t rate; /* I2C bus speed (Hz)*/
+	uint32_t rate_min; /* 80% of I2C bus speed (Hz)*/
+	uint32_t rate_max; /* 100% of I2C bus speed (Hz)*/
+	uint32_t fall_max; /* Max fall time of both SDA and SCL signals (ns)*/
+	uint32_t rise_max; /* Max rise time of both SDA and SCL signals (ns)*/
+	uint32_t hddat_min; /* Min data hold time (ns)*/
+	uint32_t vddat_max; /* Max data valid time (ns)*/
+	uint32_t sudat_min; /* Min data setup time (ns)*/
+	uint32_t l_min; /* Min low period of the SCL clock (ns)*/
+	uint32_t h_min; /* Min high period of the SCL clock (ns)*/
 };
 
 enum i2c_speed {
-   I2C_SPEED_STANDARD  = 0U, /* 100 kHz */
-   I2C_SPEED_FAST      = 1U, /* 400 kHz */
-   I2C_SPEED_FAST_PLUS = 2U, /* 1 MHz */
+	I2C_SPEED_STANDARD = 0U, /* 100 kHz */
+	I2C_SPEED_FAST = 1U, /* 400 kHz */
+	I2C_SPEED_FAST_PLUS = 2U, /* 1 MHz */
 };
 
 /**
  * struct i2c_setup - private I2C timing setup parameters
  */
 struct i2c_setup {
-   uint32_t rise_time;     /* Rise time (ns)*/
-   uint32_t fall_time;     /* Fall time (ns)*/
-   uint32_t dnf;           /* Digital filter coefficient (0-16)*/
-   uint32_t analog_filter; /* Analog filter delay (On/Off)*/
+	uint32_t rise_time; /* Rise time (ns)*/
+	uint32_t fall_time; /* Fall time (ns)*/
+	uint32_t dnf; /* Digital filter coefficient (0-16)*/
+	uint32_t analog_filter; /* Analog filter delay (On/Off)*/
 };
 
 /**
  * struct i2c_timings - private I2C output parameters
  */
 struct i2c_timings {
-   uint32_t presc;  /* Prescaler value*/
-   uint32_t scldel; /* Data setup time*/
-   uint32_t sdadel; /* Data hold time*/
-   uint32_t sclh;   /* SCL high period (master mode)*/
-   uint32_t scll;   /* SCL low period (master mode)*/
+	uint32_t presc; /* Prescaler value*/
+	uint32_t scldel; /* Data setup time*/
+	uint32_t sdadel; /* Data hold time*/
+	uint32_t sclh; /* SCL high period (master mode)*/
+	uint32_t scll; /* SCL low period (master mode)*/
 };
 
 #if 0
@@ -208,23 +208,23 @@ static const struct i2c_setup i2c_user_setup[] =
 static void I2C5_MspInit(I2C_HandleTypeDef *hi2c);
 static void I2C5_MspDeInit(I2C_HandleTypeDef *hi2c);
 static int32_t I2C5_WriteReg(uint16_t DevAddr, uint16_t MemAddSize,
-                             uint16_t Reg, uint8_t *pData, uint16_t Length);
+			     uint16_t Reg, uint8_t *pData, uint16_t Length);
 static int32_t I2C5_ReadReg(uint16_t DevAddr, uint16_t MemAddSize, uint16_t Reg,
-                            uint8_t *pData, uint16_t Length);
+			    uint8_t *pData, uint16_t Length);
 
 static void I2C4_MspInit(I2C_HandleTypeDef *hi2c);
 static void I2C4_MspDeInit(I2C_HandleTypeDef *hi2c);
 static int32_t I2C4_WriteReg(uint16_t DevAddr, uint16_t MemAddSize,
-                             uint16_t Reg, uint8_t *pData, uint16_t Length);
+			     uint16_t Reg, uint8_t *pData, uint16_t Length);
 static int32_t I2C4_ReadReg(uint16_t DevAddr, uint16_t MemAddSize, uint16_t Reg,
-                            uint8_t *pData, uint16_t Length);
+			    uint8_t *pData, uint16_t Length);
 
 static void I2C1_MspInit(I2C_HandleTypeDef *hi2c);
 static void I2C1_MspDeInit(I2C_HandleTypeDef *hi2c);
 static int32_t I2C1_WriteReg(uint16_t DevAddr, uint16_t MemAddSize,
-                             uint16_t Reg, uint8_t *pData, uint16_t Length);
+			     uint16_t Reg, uint8_t *pData, uint16_t Length);
 static int32_t I2C1_ReadReg(uint16_t DevAddr, uint16_t MemAddSize, uint16_t Reg,
-                            uint8_t *pData, uint16_t Length);
+			    uint8_t *pData, uint16_t Length);
 
 #if 0
 /* Currently not used */
@@ -245,27 +245,28 @@ static uint32_t I2C_GetTiming(uint32_t clock_src_hz, uint32_t i2cfreq_hz);
  */
 int32_t BSP_I2C5_Init(void)
 {
-   hbus_i2c5.Instance = BUS_I2C5_INSTANCE;
+	hbus_i2c5.Instance = BUS_I2C5_INSTANCE;
 
-   if (HAL_I2C_GetState(&hbus_i2c5) == HAL_I2C_STATE_RESET) {
+	if (HAL_I2C_GetState(&hbus_i2c5) == HAL_I2C_STATE_RESET) {
 #if (USE_HAL_I2C_REGISTER_CALLBACKS == 0)
-      /* Init the I2C Msp */
-      I2C5_MspInit(&hbus_i2c5);
+		/* Init the I2C Msp */
+		I2C5_MspInit(&hbus_i2c5);
 #else
-      if (IsI2c5MspCbValid == 0U) {
-         if (BSP_I2C5_RegisterDefaultMspCallbacks() != BSP_ERROR_NONE) {
-            return BSP_ERROR_MSP_FAILURE;
-         }
-      }
+		if (IsI2c5MspCbValid == 0U) {
+			if (BSP_I2C5_RegisterDefaultMspCallbacks() !=
+			    BSP_ERROR_NONE) {
+				return BSP_ERROR_MSP_FAILURE;
+			}
+		}
 #endif
 
-      if (MX_I2C5_Init(&hbus_i2c5) != HAL_OK)
+		if (MX_I2C5_Init(&hbus_i2c5) != HAL_OK)
 
-      {
-         return BSP_ERROR_BUS_FAILURE;
-      }
-   }
-   return BSP_ERROR_NONE;
+		{
+			return BSP_ERROR_BUS_FAILURE;
+		}
+	}
+	return BSP_ERROR_NONE;
 }
 
 /**
@@ -275,15 +276,15 @@ int32_t BSP_I2C5_Init(void)
 int32_t BSP_I2C5_DeInit(void)
 {
 #if (USE_HAL_I2C_REGISTER_CALLBACKS == 0)
-   I2C5_MspDeInit(&hbus_i2c5);
+	I2C5_MspDeInit(&hbus_i2c5);
 #endif /* (USE_HAL_I2C_REGISTER_CALLBACKS == 0) */
 
-   /* Init the I2C */
-   if (HAL_I2C_DeInit(&hbus_i2c5) != HAL_OK) {
-      return BSP_ERROR_PERIPH_FAILURE;
-   }
+	/* Init the I2C */
+	if (HAL_I2C_DeInit(&hbus_i2c5) != HAL_OK) {
+		return BSP_ERROR_PERIPH_FAILURE;
+	}
 
-   return BSP_ERROR_NONE;
+	return BSP_ERROR_NONE;
 }
 
 /**
@@ -293,16 +294,16 @@ int32_t BSP_I2C5_DeInit(void)
  */
 __weak HAL_StatusTypeDef MX_I2C5_Init(I2C_HandleTypeDef *phi2c)
 {
-   phi2c->Init.Timing           = BUS_I2Cx_TIMING;
-   phi2c->Init.OwnAddress1      = 0x33U;
-   phi2c->Init.AddressingMode   = I2C_ADDRESSINGMODE_7BIT;
-   phi2c->Init.DualAddressMode  = I2C_DUALADDRESS_DISABLE;
-   phi2c->Init.OwnAddress2      = 0U;
-   phi2c->Init.OwnAddress2Masks = I2C_OA2_NOMASK;
-   phi2c->Init.GeneralCallMode  = I2C_GENERALCALL_DISABLE;
-   phi2c->Init.NoStretchMode    = I2C_NOSTRETCH_DISABLE;
+	phi2c->Init.Timing = BUS_I2Cx_TIMING;
+	phi2c->Init.OwnAddress1 = 0x33U;
+	phi2c->Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
+	phi2c->Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
+	phi2c->Init.OwnAddress2 = 0U;
+	phi2c->Init.OwnAddress2Masks = I2C_OA2_NOMASK;
+	phi2c->Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
+	phi2c->Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
 
-   return HAL_I2C_Init(phi2c);
+	return HAL_I2C_Init(phi2c);
 }
 
 /**
@@ -314,22 +315,22 @@ __weak HAL_StatusTypeDef MX_I2C5_Init(I2C_HandleTypeDef *phi2c)
  * @retval BSP status
  */
 int32_t BSP_I2C5_WriteReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                          uint16_t Length)
+			  uint16_t Length)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (I2C5_WriteReg(DevAddr, Reg, I2C_MEMADD_SIZE_8BIT, pData, Length) ==
-       (int32_t)HAL_OK) {
-      ret = BSP_ERROR_NONE;
-   } else {
-      if (HAL_I2C_GetError(&hbus_i2c5) == HAL_I2C_ERROR_AF) {
-         ret = BSP_ERROR_BUS_FAILURE;
-      } else {
-         ret = BSP_ERROR_PERIPH_FAILURE;
-      }
-   }
+	if (I2C5_WriteReg(DevAddr, Reg, I2C_MEMADD_SIZE_8BIT, pData, Length) ==
+	    (int32_t)HAL_OK) {
+		ret = BSP_ERROR_NONE;
+	} else {
+		if (HAL_I2C_GetError(&hbus_i2c5) == HAL_I2C_ERROR_AF) {
+			ret = BSP_ERROR_BUS_FAILURE;
+		} else {
+			ret = BSP_ERROR_PERIPH_FAILURE;
+		}
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -341,22 +342,22 @@ int32_t BSP_I2C5_WriteReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
  * @retval BSP status
  */
 int32_t BSP_I2C5_ReadReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                         uint16_t Length)
+			 uint16_t Length)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (I2C5_ReadReg(DevAddr, Reg, I2C_MEMADD_SIZE_8BIT, pData, Length) ==
-       (int32_t)HAL_OK) {
-      ret = BSP_ERROR_NONE;
-   } else {
-      if (HAL_I2C_GetError(&hbus_i2c5) == HAL_I2C_ERROR_AF) {
-         ret = BSP_ERROR_BUS_FAILURE;
-      } else {
-         ret = BSP_ERROR_PERIPH_FAILURE;
-      }
-   }
+	if (I2C5_ReadReg(DevAddr, Reg, I2C_MEMADD_SIZE_8BIT, pData, Length) ==
+	    (int32_t)HAL_OK) {
+		ret = BSP_ERROR_NONE;
+	} else {
+		if (HAL_I2C_GetError(&hbus_i2c5) == HAL_I2C_ERROR_AF) {
+			ret = BSP_ERROR_BUS_FAILURE;
+		} else {
+			ret = BSP_ERROR_PERIPH_FAILURE;
+		}
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -368,22 +369,22 @@ int32_t BSP_I2C5_ReadReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
  * @retval BSP status
  */
 int32_t BSP_I2C5_WriteReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                            uint16_t Length)
+			    uint16_t Length)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (I2C5_WriteReg(DevAddr, Reg, I2C_MEMADD_SIZE_16BIT, pData, Length) ==
-       (int32_t)HAL_OK) {
-      ret = BSP_ERROR_NONE;
-   } else {
-      if (HAL_I2C_GetError(&hbus_i2c5) == HAL_I2C_ERROR_AF) {
-         ret = BSP_ERROR_BUS_FAILURE;
-      } else {
-         ret = BSP_ERROR_PERIPH_FAILURE;
-      }
-   }
+	if (I2C5_WriteReg(DevAddr, Reg, I2C_MEMADD_SIZE_16BIT, pData, Length) ==
+	    (int32_t)HAL_OK) {
+		ret = BSP_ERROR_NONE;
+	} else {
+		if (HAL_I2C_GetError(&hbus_i2c5) == HAL_I2C_ERROR_AF) {
+			ret = BSP_ERROR_BUS_FAILURE;
+		} else {
+			ret = BSP_ERROR_PERIPH_FAILURE;
+		}
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -395,22 +396,22 @@ int32_t BSP_I2C5_WriteReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
  * @retval BSP status
  */
 int32_t BSP_I2C5_ReadReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                           uint16_t Length)
+			   uint16_t Length)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (I2C5_ReadReg(DevAddr, Reg, I2C_MEMADD_SIZE_16BIT, pData, Length) ==
-       (int32_t)HAL_OK) {
-      ret = BSP_ERROR_NONE;
-   } else {
-      if (HAL_I2C_GetError(&hbus_i2c5) == HAL_I2C_ERROR_AF) {
-         ret = BSP_ERROR_BUS_FAILURE;
-      } else {
-         ret = BSP_ERROR_PERIPH_FAILURE;
-      }
-   }
+	if (I2C5_ReadReg(DevAddr, Reg, I2C_MEMADD_SIZE_16BIT, pData, Length) ==
+	    (int32_t)HAL_OK) {
+		ret = BSP_ERROR_NONE;
+	} else {
+		if (HAL_I2C_GetError(&hbus_i2c5) == HAL_I2C_ERROR_AF) {
+			ret = BSP_ERROR_BUS_FAILURE;
+		} else {
+			ret = BSP_ERROR_PERIPH_FAILURE;
+		}
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -422,15 +423,16 @@ int32_t BSP_I2C5_ReadReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
  */
 int32_t BSP_I2C5_IsReady(uint16_t DevAddr, uint32_t Trials)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (HAL_I2C_IsDeviceReady(&hbus_i2c5, DevAddr, Trials, 1000) != HAL_OK) {
-      ret = BSP_ERROR_BUSY;
-   } else {
-      ret = BSP_ERROR_NONE;
-   }
+	if (HAL_I2C_IsDeviceReady(&hbus_i2c5, DevAddr, Trials, 1000) !=
+	    HAL_OK) {
+		ret = BSP_ERROR_BUSY;
+	} else {
+		ret = BSP_ERROR_NONE;
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -439,27 +441,28 @@ int32_t BSP_I2C5_IsReady(uint16_t DevAddr, uint32_t Trials)
  */
 int32_t BSP_I2C4_Init(void)
 {
-   hbus_i2c4.Instance = BUS_I2C4_INSTANCE;
+	hbus_i2c4.Instance = BUS_I2C4_INSTANCE;
 
-   if (HAL_I2C_GetState(&hbus_i2c4) == HAL_I2C_STATE_RESET) {
+	if (HAL_I2C_GetState(&hbus_i2c4) == HAL_I2C_STATE_RESET) {
 #if (USE_HAL_I2C_REGISTER_CALLBACKS == 0)
-      /* Init the I2C Msp */
-      I2C4_MspInit(&hbus_i2c4);
+		/* Init the I2C Msp */
+		I2C4_MspInit(&hbus_i2c4);
 #else
-      if (IsI2c4MspCbValid == 0U) {
-         if (BSP_I2C4_RegisterDefaultMspCallbacks() != BSP_ERROR_NONE) {
-            return BSP_ERROR_MSP_FAILURE;
-         }
-      }
+		if (IsI2c4MspCbValid == 0U) {
+			if (BSP_I2C4_RegisterDefaultMspCallbacks() !=
+			    BSP_ERROR_NONE) {
+				return BSP_ERROR_MSP_FAILURE;
+			}
+		}
 #endif
 
-      if (MX_I2C4_Init(&hbus_i2c4) != HAL_OK)
+		if (MX_I2C4_Init(&hbus_i2c4) != HAL_OK)
 
-      {
-         return BSP_ERROR_BUS_FAILURE;
-      }
-   }
-   return BSP_ERROR_NONE;
+		{
+			return BSP_ERROR_BUS_FAILURE;
+		}
+	}
+	return BSP_ERROR_NONE;
 }
 
 /**
@@ -469,15 +472,15 @@ int32_t BSP_I2C4_Init(void)
 int32_t BSP_I2C4_DeInit(void)
 {
 #if (USE_HAL_I2C_REGISTER_CALLBACKS == 0)
-   I2C4_MspDeInit(&hbus_i2c4);
+	I2C4_MspDeInit(&hbus_i2c4);
 #endif /* (USE_HAL_I2C_REGISTER_CALLBACKS == 0) */
 
-   /* Init the I2C */
-   if (HAL_I2C_DeInit(&hbus_i2c4) != HAL_OK) {
-      return BSP_ERROR_PERIPH_FAILURE;
-   }
+	/* Init the I2C */
+	if (HAL_I2C_DeInit(&hbus_i2c4) != HAL_OK) {
+		return BSP_ERROR_PERIPH_FAILURE;
+	}
 
-   return BSP_ERROR_NONE;
+	return BSP_ERROR_NONE;
 }
 
 /**
@@ -487,16 +490,16 @@ int32_t BSP_I2C4_DeInit(void)
  */
 __weak HAL_StatusTypeDef MX_I2C4_Init(I2C_HandleTypeDef *phi2c)
 {
-   phi2c->Init.Timing           = BUS_I2Cx_TIMING;
-   phi2c->Init.OwnAddress1      = 0x33U; // STPMU1_I2C_ADDRESS
-   phi2c->Init.AddressingMode   = I2C_ADDRESSINGMODE_7BIT;
-   phi2c->Init.DualAddressMode  = I2C_DUALADDRESS_DISABLE;
-   phi2c->Init.OwnAddress2      = 0U;
-   phi2c->Init.OwnAddress2Masks = I2C_OA2_NOMASK;
-   phi2c->Init.GeneralCallMode  = I2C_GENERALCALL_DISABLE;
-   phi2c->Init.NoStretchMode    = I2C_NOSTRETCH_DISABLE;
+	phi2c->Init.Timing = BUS_I2Cx_TIMING;
+	phi2c->Init.OwnAddress1 = 0x33U; // STPMU1_I2C_ADDRESS
+	phi2c->Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
+	phi2c->Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
+	phi2c->Init.OwnAddress2 = 0U;
+	phi2c->Init.OwnAddress2Masks = I2C_OA2_NOMASK;
+	phi2c->Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
+	phi2c->Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
 
-   return HAL_I2C_Init(phi2c);
+	return HAL_I2C_Init(phi2c);
 }
 
 /**
@@ -508,22 +511,22 @@ __weak HAL_StatusTypeDef MX_I2C4_Init(I2C_HandleTypeDef *phi2c)
  * @retval BSP status
  */
 int32_t BSP_I2C4_WriteReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                          uint16_t Length)
+			  uint16_t Length)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (I2C4_WriteReg(DevAddr, Reg, I2C_MEMADD_SIZE_8BIT, pData, Length) ==
-       (int32_t)HAL_OK) {
-      ret = BSP_ERROR_NONE;
-   } else {
-      if (HAL_I2C_GetError(&hbus_i2c4) == HAL_I2C_ERROR_AF) {
-         ret = BSP_ERROR_BUS_FAILURE;
-      } else {
-         ret = BSP_ERROR_PERIPH_FAILURE;
-      }
-   }
+	if (I2C4_WriteReg(DevAddr, Reg, I2C_MEMADD_SIZE_8BIT, pData, Length) ==
+	    (int32_t)HAL_OK) {
+		ret = BSP_ERROR_NONE;
+	} else {
+		if (HAL_I2C_GetError(&hbus_i2c4) == HAL_I2C_ERROR_AF) {
+			ret = BSP_ERROR_BUS_FAILURE;
+		} else {
+			ret = BSP_ERROR_PERIPH_FAILURE;
+		}
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -535,22 +538,22 @@ int32_t BSP_I2C4_WriteReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
  * @retval BSP status
  */
 int32_t BSP_I2C4_ReadReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                         uint16_t Length)
+			 uint16_t Length)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (I2C4_ReadReg(DevAddr, Reg, I2C_MEMADD_SIZE_8BIT, pData, Length) ==
-       (int32_t)HAL_OK) {
-      ret = BSP_ERROR_NONE;
-   } else {
-      if (HAL_I2C_GetError(&hbus_i2c4) == HAL_I2C_ERROR_AF) {
-         ret = BSP_ERROR_BUS_FAILURE;
-      } else {
-         ret = BSP_ERROR_PERIPH_FAILURE;
-      }
-   }
+	if (I2C4_ReadReg(DevAddr, Reg, I2C_MEMADD_SIZE_8BIT, pData, Length) ==
+	    (int32_t)HAL_OK) {
+		ret = BSP_ERROR_NONE;
+	} else {
+		if (HAL_I2C_GetError(&hbus_i2c4) == HAL_I2C_ERROR_AF) {
+			ret = BSP_ERROR_BUS_FAILURE;
+		} else {
+			ret = BSP_ERROR_PERIPH_FAILURE;
+		}
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -562,22 +565,22 @@ int32_t BSP_I2C4_ReadReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
  * @retval BSP status
  */
 int32_t BSP_I2C4_WriteReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                            uint16_t Length)
+			    uint16_t Length)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (I2C4_WriteReg(DevAddr, Reg, I2C_MEMADD_SIZE_16BIT, pData, Length) ==
-       (int32_t)HAL_OK) {
-      ret = BSP_ERROR_NONE;
-   } else {
-      if (HAL_I2C_GetError(&hbus_i2c4) == HAL_I2C_ERROR_AF) {
-         ret = BSP_ERROR_BUS_FAILURE;
-      } else {
-         ret = BSP_ERROR_PERIPH_FAILURE;
-      }
-   }
+	if (I2C4_WriteReg(DevAddr, Reg, I2C_MEMADD_SIZE_16BIT, pData, Length) ==
+	    (int32_t)HAL_OK) {
+		ret = BSP_ERROR_NONE;
+	} else {
+		if (HAL_I2C_GetError(&hbus_i2c4) == HAL_I2C_ERROR_AF) {
+			ret = BSP_ERROR_BUS_FAILURE;
+		} else {
+			ret = BSP_ERROR_PERIPH_FAILURE;
+		}
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -589,22 +592,22 @@ int32_t BSP_I2C4_WriteReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
  * @retval BSP status
  */
 int32_t BSP_I2C4_ReadReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                           uint16_t Length)
+			   uint16_t Length)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (I2C4_ReadReg(DevAddr, Reg, I2C_MEMADD_SIZE_16BIT, pData, Length) ==
-       (int32_t)HAL_OK) {
-      ret = BSP_ERROR_NONE;
-   } else {
-      if (HAL_I2C_GetError(&hbus_i2c4) == HAL_I2C_ERROR_AF) {
-         ret = BSP_ERROR_BUS_FAILURE;
-      } else {
-         ret = BSP_ERROR_PERIPH_FAILURE;
-      }
-   }
+	if (I2C4_ReadReg(DevAddr, Reg, I2C_MEMADD_SIZE_16BIT, pData, Length) ==
+	    (int32_t)HAL_OK) {
+		ret = BSP_ERROR_NONE;
+	} else {
+		if (HAL_I2C_GetError(&hbus_i2c4) == HAL_I2C_ERROR_AF) {
+			ret = BSP_ERROR_BUS_FAILURE;
+		} else {
+			ret = BSP_ERROR_PERIPH_FAILURE;
+		}
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -616,15 +619,16 @@ int32_t BSP_I2C4_ReadReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
  */
 int32_t BSP_I2C4_IsReady(uint16_t DevAddr, uint32_t Trials)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (HAL_I2C_IsDeviceReady(&hbus_i2c4, DevAddr, Trials, 1000) != HAL_OK) {
-      ret = BSP_ERROR_BUSY;
-   } else {
-      ret = BSP_ERROR_NONE;
-   }
+	if (HAL_I2C_IsDeviceReady(&hbus_i2c4, DevAddr, Trials, 1000) !=
+	    HAL_OK) {
+		ret = BSP_ERROR_BUSY;
+	} else {
+		ret = BSP_ERROR_NONE;
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -633,27 +637,28 @@ int32_t BSP_I2C4_IsReady(uint16_t DevAddr, uint32_t Trials)
  */
 int32_t BSP_I2C1_Init(void)
 {
-   hbus_i2c1.Instance = BUS_I2C1_INSTANCE;
+	hbus_i2c1.Instance = BUS_I2C1_INSTANCE;
 
-   if (HAL_I2C_GetState(&hbus_i2c1) == HAL_I2C_STATE_RESET) {
+	if (HAL_I2C_GetState(&hbus_i2c1) == HAL_I2C_STATE_RESET) {
 #if (USE_HAL_I2C_REGISTER_CALLBACKS == 0)
-      /* Init the I2C Msp */
-      I2C1_MspInit(&hbus_i2c1);
+		/* Init the I2C Msp */
+		I2C1_MspInit(&hbus_i2c1);
 #else
-      if (IsI2c1MspCbValid == 0U) {
-         if (BSP_I2C1_RegisterDefaultMspCallbacks() != BSP_ERROR_NONE) {
-            return BSP_ERROR_MSP_FAILURE;
-         }
-      }
+		if (IsI2c1MspCbValid == 0U) {
+			if (BSP_I2C1_RegisterDefaultMspCallbacks() !=
+			    BSP_ERROR_NONE) {
+				return BSP_ERROR_MSP_FAILURE;
+			}
+		}
 #endif
 
-      if (MX_I2C1_Init(&hbus_i2c1) != HAL_OK)
+		if (MX_I2C1_Init(&hbus_i2c1) != HAL_OK)
 
-      {
-         return BSP_ERROR_BUS_FAILURE;
-      }
-   }
-   return BSP_ERROR_NONE;
+		{
+			return BSP_ERROR_BUS_FAILURE;
+		}
+	}
+	return BSP_ERROR_NONE;
 }
 
 /**
@@ -663,15 +668,15 @@ int32_t BSP_I2C1_Init(void)
 int32_t BSP_I2C1_DeInit(void)
 {
 #if (USE_HAL_I2C_REGISTER_CALLBACKS == 0)
-   I2C1_MspDeInit(&hbus_i2c1);
+	I2C1_MspDeInit(&hbus_i2c1);
 #endif /* (USE_HAL_I2C_REGISTER_CALLBACKS == 0) */
 
-   /* Init the I2C */
-   if (HAL_I2C_DeInit(&hbus_i2c1) != HAL_OK) {
-      return BSP_ERROR_PERIPH_FAILURE;
-   }
+	/* Init the I2C */
+	if (HAL_I2C_DeInit(&hbus_i2c1) != HAL_OK) {
+		return BSP_ERROR_PERIPH_FAILURE;
+	}
 
-   return BSP_ERROR_NONE;
+	return BSP_ERROR_NONE;
 }
 
 /**
@@ -681,16 +686,16 @@ int32_t BSP_I2C1_DeInit(void)
  */
 __weak HAL_StatusTypeDef MX_I2C1_Init(I2C_HandleTypeDef *phi2c)
 {
-   phi2c->Init.Timing           = BUS_I2Cx_TIMING;
-   phi2c->Init.OwnAddress1      = 0x33U; // STPMU1_I2C_ADDRESS
-   phi2c->Init.AddressingMode   = I2C_ADDRESSINGMODE_7BIT;
-   phi2c->Init.DualAddressMode  = I2C_DUALADDRESS_DISABLE;
-   phi2c->Init.OwnAddress2      = 0U;
-   phi2c->Init.OwnAddress2Masks = I2C_OA2_NOMASK;
-   phi2c->Init.GeneralCallMode  = I2C_GENERALCALL_DISABLE;
-   phi2c->Init.NoStretchMode    = I2C_NOSTRETCH_DISABLE;
+	phi2c->Init.Timing = BUS_I2Cx_TIMING;
+	phi2c->Init.OwnAddress1 = 0x33U; // STPMU1_I2C_ADDRESS
+	phi2c->Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
+	phi2c->Init.DualAddressMode = I2C_DUALADDRESS_DISABLE;
+	phi2c->Init.OwnAddress2 = 0U;
+	phi2c->Init.OwnAddress2Masks = I2C_OA2_NOMASK;
+	phi2c->Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
+	phi2c->Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
 
-   return HAL_I2C_Init(phi2c);
+	return HAL_I2C_Init(phi2c);
 }
 
 /**
@@ -702,22 +707,22 @@ __weak HAL_StatusTypeDef MX_I2C1_Init(I2C_HandleTypeDef *phi2c)
  * @retval BSP status
  */
 int32_t BSP_I2C1_WriteReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                          uint16_t Length)
+			  uint16_t Length)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (I2C1_WriteReg(DevAddr, Reg, I2C_MEMADD_SIZE_8BIT, pData, Length) ==
-       (int32_t)HAL_OK) {
-      ret = BSP_ERROR_NONE;
-   } else {
-      if (HAL_I2C_GetError(&hbus_i2c1) == HAL_I2C_ERROR_AF) {
-         ret = BSP_ERROR_BUS_FAILURE;
-      } else {
-         ret = BSP_ERROR_PERIPH_FAILURE;
-      }
-   }
+	if (I2C1_WriteReg(DevAddr, Reg, I2C_MEMADD_SIZE_8BIT, pData, Length) ==
+	    (int32_t)HAL_OK) {
+		ret = BSP_ERROR_NONE;
+	} else {
+		if (HAL_I2C_GetError(&hbus_i2c1) == HAL_I2C_ERROR_AF) {
+			ret = BSP_ERROR_BUS_FAILURE;
+		} else {
+			ret = BSP_ERROR_PERIPH_FAILURE;
+		}
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -729,22 +734,22 @@ int32_t BSP_I2C1_WriteReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
  * @retval BSP status
  */
 int32_t BSP_I2C1_ReadReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                         uint16_t Length)
+			 uint16_t Length)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (I2C1_ReadReg(DevAddr, Reg, I2C_MEMADD_SIZE_8BIT, pData, Length) ==
-       (int32_t)HAL_OK) {
-      ret = BSP_ERROR_NONE;
-   } else {
-      if (HAL_I2C_GetError(&hbus_i2c1) == HAL_I2C_ERROR_AF) {
-         ret = BSP_ERROR_BUS_FAILURE;
-      } else {
-         ret = BSP_ERROR_PERIPH_FAILURE;
-      }
-   }
+	if (I2C1_ReadReg(DevAddr, Reg, I2C_MEMADD_SIZE_8BIT, pData, Length) ==
+	    (int32_t)HAL_OK) {
+		ret = BSP_ERROR_NONE;
+	} else {
+		if (HAL_I2C_GetError(&hbus_i2c1) == HAL_I2C_ERROR_AF) {
+			ret = BSP_ERROR_BUS_FAILURE;
+		} else {
+			ret = BSP_ERROR_PERIPH_FAILURE;
+		}
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -756,22 +761,22 @@ int32_t BSP_I2C1_ReadReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
  * @retval BSP status
  */
 int32_t BSP_I2C1_WriteReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                            uint16_t Length)
+			    uint16_t Length)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (I2C1_WriteReg(DevAddr, Reg, I2C_MEMADD_SIZE_16BIT, pData, Length) ==
-       (int32_t)HAL_OK) {
-      ret = BSP_ERROR_NONE;
-   } else {
-      if (HAL_I2C_GetError(&hbus_i2c1) == HAL_I2C_ERROR_AF) {
-         ret = BSP_ERROR_BUS_FAILURE;
-      } else {
-         ret = BSP_ERROR_PERIPH_FAILURE;
-      }
-   }
+	if (I2C1_WriteReg(DevAddr, Reg, I2C_MEMADD_SIZE_16BIT, pData, Length) ==
+	    (int32_t)HAL_OK) {
+		ret = BSP_ERROR_NONE;
+	} else {
+		if (HAL_I2C_GetError(&hbus_i2c1) == HAL_I2C_ERROR_AF) {
+			ret = BSP_ERROR_BUS_FAILURE;
+		} else {
+			ret = BSP_ERROR_PERIPH_FAILURE;
+		}
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -783,22 +788,22 @@ int32_t BSP_I2C1_WriteReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
  * @retval BSP status
  */
 int32_t BSP_I2C1_ReadReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                           uint16_t Length)
+			   uint16_t Length)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (I2C1_ReadReg(DevAddr, Reg, I2C_MEMADD_SIZE_16BIT, pData, Length) ==
-       (int32_t)HAL_OK) {
-      ret = BSP_ERROR_NONE;
-   } else {
-      if (HAL_I2C_GetError(&hbus_i2c1) == HAL_I2C_ERROR_AF) {
-         ret = BSP_ERROR_BUS_FAILURE;
-      } else {
-         ret = BSP_ERROR_PERIPH_FAILURE;
-      }
-   }
+	if (I2C1_ReadReg(DevAddr, Reg, I2C_MEMADD_SIZE_16BIT, pData, Length) ==
+	    (int32_t)HAL_OK) {
+		ret = BSP_ERROR_NONE;
+	} else {
+		if (HAL_I2C_GetError(&hbus_i2c1) == HAL_I2C_ERROR_AF) {
+			ret = BSP_ERROR_BUS_FAILURE;
+		} else {
+			ret = BSP_ERROR_PERIPH_FAILURE;
+		}
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -810,15 +815,16 @@ int32_t BSP_I2C1_ReadReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
  */
 int32_t BSP_I2C1_IsReady(uint16_t DevAddr, uint32_t Trials)
 {
-   int32_t ret;
+	int32_t ret;
 
-   if (HAL_I2C_IsDeviceReady(&hbus_i2c1, DevAddr, Trials, 1000U) != HAL_OK) {
-      ret = BSP_ERROR_BUSY;
-   } else {
-      ret = BSP_ERROR_NONE;
-   }
+	if (HAL_I2C_IsDeviceReady(&hbus_i2c1, DevAddr, Trials, 1000U) !=
+	    HAL_OK) {
+		ret = BSP_ERROR_BUSY;
+	} else {
+		ret = BSP_ERROR_NONE;
+	}
 
-   return ret;
+	return ret;
 }
 
 /**
@@ -827,7 +833,7 @@ int32_t BSP_I2C1_IsReady(uint16_t DevAddr, uint32_t Trials)
  */
 int32_t BSP_GetTick(void)
 {
-   return (int32_t)HAL_GetTick();
+	return (int32_t)HAL_GetTick();
 }
 
 #if (USE_HAL_I2C_REGISTER_CALLBACKS == 1)
@@ -837,23 +843,23 @@ int32_t BSP_GetTick(void)
  */
 int32_t BSP_I2C5_RegisterDefaultMspCallbacks(void)
 {
-   int32_t ret = BSP_ERROR_NONE;
+	int32_t ret = BSP_ERROR_NONE;
 
-   __HAL_I2C_RESET_HANDLE_STATE(&hbus_i2c5);
+	__HAL_I2C_RESET_HANDLE_STATE(&hbus_i2c5);
 
-   /* Register default MspInit/MspDeInit Callback */
-   if (HAL_I2C_RegisterCallback(&hbus_i2c5, HAL_I2C_MSPINIT_CB_ID,
-                                I2C5_MspInit) != HAL_OK) {
-      ret = BSP_ERROR_PERIPH_FAILURE;
-   } else if (HAL_I2C_RegisterCallback(&hbus_i2c5, HAL_I2C_MSPDEINIT_CB_ID,
-                                       I2C5_MspDeInit) != HAL_OK) {
-      ret = BSP_ERROR_PERIPH_FAILURE;
-   } else {
-      IsI2c1MspCbValid = 1U;
-   }
+	/* Register default MspInit/MspDeInit Callback */
+	if (HAL_I2C_RegisterCallback(&hbus_i2c5, HAL_I2C_MSPINIT_CB_ID,
+				     I2C5_MspInit) != HAL_OK) {
+		ret = BSP_ERROR_PERIPH_FAILURE;
+	} else if (HAL_I2C_RegisterCallback(&hbus_i2c5, HAL_I2C_MSPDEINIT_CB_ID,
+					    I2C5_MspDeInit) != HAL_OK) {
+		ret = BSP_ERROR_PERIPH_FAILURE;
+	} else {
+		IsI2c1MspCbValid = 1U;
+	}
 
-   /* BSP status */
-   return ret;
+	/* BSP status */
+	return ret;
 }
 
 /**
@@ -863,23 +869,24 @@ int32_t BSP_I2C5_RegisterDefaultMspCallbacks(void)
  */
 int32_t BSP_I2C5_RegisterMspCallbacks(BSP_I2C_Cb_t *Callback)
 {
-   int32_t ret = BSP_ERROR_NONE;
+	int32_t ret = BSP_ERROR_NONE;
 
-   __HAL_I2C_RESET_HANDLE_STATE(&hbus_i2c5);
+	__HAL_I2C_RESET_HANDLE_STATE(&hbus_i2c5);
 
-   /* Register MspInit/MspDeInit Callbacks */
-   if (HAL_I2C_RegisterCallback(&hbus_i2c5, HAL_I2C_MSPINIT_CB_ID,
-                                Callback->pMspI2cInitCb) != HAL_OK) {
-      ret = BSP_ERROR_PERIPH_FAILURE;
-   } else if (HAL_I2C_RegisterCallback(&hbus_i2c5, HAL_I2C_MSPDEINIT_CB_ID,
-                                       Callback->pMspI2cDeInitCb) != HAL_OK) {
-      ret = BSP_ERROR_PERIPH_FAILURE;
-   } else {
-      IsI2c1MspCbValid = 1U;
-   }
+	/* Register MspInit/MspDeInit Callbacks */
+	if (HAL_I2C_RegisterCallback(&hbus_i2c5, HAL_I2C_MSPINIT_CB_ID,
+				     Callback->pMspI2cInitCb) != HAL_OK) {
+		ret = BSP_ERROR_PERIPH_FAILURE;
+	} else if (HAL_I2C_RegisterCallback(&hbus_i2c5, HAL_I2C_MSPDEINIT_CB_ID,
+					    Callback->pMspI2cDeInitCb) !=
+		   HAL_OK) {
+		ret = BSP_ERROR_PERIPH_FAILURE;
+	} else {
+		IsI2c1MspCbValid = 1U;
+	}
 
-   /* BSP status */
-   return ret;
+	/* BSP status */
+	return ret;
 }
 
 /**
@@ -888,23 +895,23 @@ int32_t BSP_I2C5_RegisterMspCallbacks(BSP_I2C_Cb_t *Callback)
  */
 int32_t BSP_I2C4_RegisterDefaultMspCallbacks(void)
 {
-   int32_t ret = BSP_ERROR_NONE;
+	int32_t ret = BSP_ERROR_NONE;
 
-   __HAL_I2C_RESET_HANDLE_STATE(&hbus_i2c4);
+	__HAL_I2C_RESET_HANDLE_STATE(&hbus_i2c4);
 
-   /* Register default MspInit/MspDeInit Callback */
-   if (HAL_I2C_RegisterCallback(&hbus_i2c4, HAL_I2C_MSPINIT_CB_ID,
-                                I2C4_MspInit) != HAL_OK) {
-      ret = BSP_ERROR_PERIPH_FAILURE;
-   } else if (HAL_I2C_RegisterCallback(&hbus_i2c4, HAL_I2C_MSPDEINIT_CB_ID,
-                                       I2C4_MspDeInit) != HAL_OK) {
-      ret = BSP_ERROR_PERIPH_FAILURE;
-   } else {
-      IsI2c1MspCbValid = 1U;
-   }
+	/* Register default MspInit/MspDeInit Callback */
+	if (HAL_I2C_RegisterCallback(&hbus_i2c4, HAL_I2C_MSPINIT_CB_ID,
+				     I2C4_MspInit) != HAL_OK) {
+		ret = BSP_ERROR_PERIPH_FAILURE;
+	} else if (HAL_I2C_RegisterCallback(&hbus_i2c4, HAL_I2C_MSPDEINIT_CB_ID,
+					    I2C4_MspDeInit) != HAL_OK) {
+		ret = BSP_ERROR_PERIPH_FAILURE;
+	} else {
+		IsI2c1MspCbValid = 1U;
+	}
 
-   /* BSP status */
-   return ret;
+	/* BSP status */
+	return ret;
 }
 
 /**
@@ -914,23 +921,24 @@ int32_t BSP_I2C4_RegisterDefaultMspCallbacks(void)
  */
 int32_t BSP_I2C4_RegisterMspCallbacks(BSP_I2C_Cb_t *Callback)
 {
-   int32_t ret = BSP_ERROR_NONE;
+	int32_t ret = BSP_ERROR_NONE;
 
-   __HAL_I2C_RESET_HANDLE_STATE(&hbus_i2c4);
+	__HAL_I2C_RESET_HANDLE_STATE(&hbus_i2c4);
 
-   /* Register MspInit/MspDeInit Callbacks */
-   if (HAL_I2C_RegisterCallback(&hbus_i2c4, HAL_I2C_MSPINIT_CB_ID,
-                                Callback->pMspI2cInitCb) != HAL_OK) {
-      ret = BSP_ERROR_PERIPH_FAILURE;
-   } else if (HAL_I2C_RegisterCallback(&hbus_i2c4, HAL_I2C_MSPDEINIT_CB_ID,
-                                       Callback->pMspI2cDeInitCb) != HAL_OK) {
-      ret = BSP_ERROR_PERIPH_FAILURE;
-   } else {
-      IsI2c1MspCbValid = 1U;
-   }
+	/* Register MspInit/MspDeInit Callbacks */
+	if (HAL_I2C_RegisterCallback(&hbus_i2c4, HAL_I2C_MSPINIT_CB_ID,
+				     Callback->pMspI2cInitCb) != HAL_OK) {
+		ret = BSP_ERROR_PERIPH_FAILURE;
+	} else if (HAL_I2C_RegisterCallback(&hbus_i2c4, HAL_I2C_MSPDEINIT_CB_ID,
+					    Callback->pMspI2cDeInitCb) !=
+		   HAL_OK) {
+		ret = BSP_ERROR_PERIPH_FAILURE;
+	} else {
+		IsI2c1MspCbValid = 1U;
+	}
 
-   /* BSP status */
-   return ret;
+	/* BSP status */
+	return ret;
 }
 
 /**
@@ -939,23 +947,23 @@ int32_t BSP_I2C4_RegisterMspCallbacks(BSP_I2C_Cb_t *Callback)
  */
 int32_t BSP_I2C1_RegisterDefaultMspCallbacks(void)
 {
-   int32_t ret = BSP_ERROR_NONE;
+	int32_t ret = BSP_ERROR_NONE;
 
-   __HAL_I2C_RESET_HANDLE_STATE(&hbus_i2c1);
+	__HAL_I2C_RESET_HANDLE_STATE(&hbus_i2c1);
 
-   /* Register default MspInit/MspDeInit Callback */
-   if (HAL_I2C_RegisterCallback(&hbus_i2c1, HAL_I2C_MSPINIT_CB_ID,
-                                I2C1_MspInit) != HAL_OK) {
-      ret = BSP_ERROR_PERIPH_FAILURE;
-   } else if (HAL_I2C_RegisterCallback(&hbus_i2c1, HAL_I2C_MSPDEINIT_CB_ID,
-                                       I2C1_MspDeInit) != HAL_OK) {
-      ret = BSP_ERROR_PERIPH_FAILURE;
-   } else {
-      IsI2c1MspCbValid = 1U;
-   }
+	/* Register default MspInit/MspDeInit Callback */
+	if (HAL_I2C_RegisterCallback(&hbus_i2c1, HAL_I2C_MSPINIT_CB_ID,
+				     I2C1_MspInit) != HAL_OK) {
+		ret = BSP_ERROR_PERIPH_FAILURE;
+	} else if (HAL_I2C_RegisterCallback(&hbus_i2c1, HAL_I2C_MSPDEINIT_CB_ID,
+					    I2C1_MspDeInit) != HAL_OK) {
+		ret = BSP_ERROR_PERIPH_FAILURE;
+	} else {
+		IsI2c1MspCbValid = 1U;
+	}
 
-   /* BSP status */
-   return ret;
+	/* BSP status */
+	return ret;
 }
 
 /**
@@ -965,23 +973,24 @@ int32_t BSP_I2C1_RegisterDefaultMspCallbacks(void)
  */
 int32_t BSP_I2C1_RegisterMspCallbacks(BSP_I2C_Cb_t *Callback)
 {
-   int32_t ret = BSP_ERROR_NONE;
+	int32_t ret = BSP_ERROR_NONE;
 
-   __HAL_I2C_RESET_HANDLE_STATE(&hbus_i2c1);
+	__HAL_I2C_RESET_HANDLE_STATE(&hbus_i2c1);
 
-   /* Register MspInit/MspDeInit Callbacks */
-   if (HAL_I2C_RegisterCallback(&hbus_i2c1, HAL_I2C_MSPINIT_CB_ID,
-                                Callback->pMspI2cInitCb) != HAL_OK) {
-      ret = BSP_ERROR_PERIPH_FAILURE;
-   } else if (HAL_I2C_RegisterCallback(&hbus_i2c1, HAL_I2C_MSPDEINIT_CB_ID,
-                                       Callback->pMspI2cDeInitCb) != HAL_OK) {
-      ret = BSP_ERROR_PERIPH_FAILURE;
-   } else {
-      IsI2c1MspCbValid = 1U;
-   }
+	/* Register MspInit/MspDeInit Callbacks */
+	if (HAL_I2C_RegisterCallback(&hbus_i2c1, HAL_I2C_MSPINIT_CB_ID,
+				     Callback->pMspI2cInitCb) != HAL_OK) {
+		ret = BSP_ERROR_PERIPH_FAILURE;
+	} else if (HAL_I2C_RegisterCallback(&hbus_i2c1, HAL_I2C_MSPDEINIT_CB_ID,
+					    Callback->pMspI2cDeInitCb) !=
+		   HAL_OK) {
+		ret = BSP_ERROR_PERIPH_FAILURE;
+	} else {
+		IsI2c1MspCbValid = 1U;
+	}
 
-   /* BSP status */
-   return ret;
+	/* BSP status */
+	return ret;
 }
 #endif /* USE_HAL_I2C_REGISTER_CALLBACKS */
 
@@ -996,46 +1005,46 @@ int32_t BSP_I2C1_RegisterMspCallbacks(BSP_I2C_Cb_t *Callback)
  */
 void I2C5_MspInit(I2C_HandleTypeDef *phi2c)
 {
-   UNUSED(phi2c);
+	UNUSED(phi2c);
 
-   GPIO_InitTypeDef gpio_init_structure;
+	GPIO_InitTypeDef gpio_init_structure;
 
-   /*** Configure the GPIOs ***/
-   /* Enable GPIO clock */
+	/*** Configure the GPIOs ***/
+	/* Enable GPIO clock */
 
-   BUS_I2C5_SCL_GPIO_CLK_ENABLE();
-   BUS_I2C5_SDA_GPIO_CLK_ENABLE();
+	BUS_I2C5_SCL_GPIO_CLK_ENABLE();
+	BUS_I2C5_SDA_GPIO_CLK_ENABLE();
 
-   gpio_init_structure.Mode  = GPIO_MODE_AF_OD;
-   gpio_init_structure.Pull  = GPIO_NOPULL;
-   gpio_init_structure.Speed = GPIO_SPEED_FREQ_HIGH;
+	gpio_init_structure.Mode = GPIO_MODE_AF_OD;
+	gpio_init_structure.Pull = GPIO_NOPULL;
+	gpio_init_structure.Speed = GPIO_SPEED_FREQ_HIGH;
 
-   /* Configure I2C SCL clock as alternate function */
-   gpio_init_structure.Alternate = BUS_I2C5_SCL_AF;
-   gpio_init_structure.Pin       = BUS_I2C5_SCL_PIN;
-   HAL_GPIO_Init(BUS_I2C5_SCL_GPIO_PORT, &gpio_init_structure);
+	/* Configure I2C SCL clock as alternate function */
+	gpio_init_structure.Alternate = BUS_I2C5_SCL_AF;
+	gpio_init_structure.Pin = BUS_I2C5_SCL_PIN;
+	HAL_GPIO_Init(BUS_I2C5_SCL_GPIO_PORT, &gpio_init_structure);
 
-   /* Configure I2C SDA data as alternate function */
-   gpio_init_structure.Alternate = BUS_I2C5_SDA_AF;
-   gpio_init_structure.Pin       = BUS_I2C5_SDA_PIN;
-   HAL_GPIO_Init(BUS_I2C5_SDA_GPIO_PORT, &gpio_init_structure);
+	/* Configure I2C SDA data as alternate function */
+	gpio_init_structure.Alternate = BUS_I2C5_SDA_AF;
+	gpio_init_structure.Pin = BUS_I2C5_SDA_PIN;
+	HAL_GPIO_Init(BUS_I2C5_SDA_GPIO_PORT, &gpio_init_structure);
 
-   /*** Configure the I2C peripheral ***/
-   /* Enable I2C clock */
-   BUS_I2C5_CLK_ENABLE();
+	/*** Configure the I2C peripheral ***/
+	/* Enable I2C clock */
+	BUS_I2C5_CLK_ENABLE();
 
-   /* Force the I2C peripheral clock reset */
-   BUS_I2C5_FORCE_RESET();
+	/* Force the I2C peripheral clock reset */
+	BUS_I2C5_FORCE_RESET();
 
-   /* Release the I2C peripheral clock reset */
-   BUS_I2C5_RELEASE_RESET();
+	/* Release the I2C peripheral clock reset */
+	BUS_I2C5_RELEASE_RESET();
 
-   /* Enable and set I2Cx Interrupt to a lower priority */
+	/* Enable and set I2Cx Interrupt to a lower priority */
 #if defined(CORE_CA7)
-   IRQ_SetPriority((IRQn_ID_t)BUS_I2C5_EV_IRQn, 0);
-   IRQ_Enable((IRQn_ID_t)BUS_I2C5_EV_IRQn);
-   IRQ_SetPriority((IRQn_ID_t)BUS_I2C5_ER_IRQn, 0);
-   IRQ_Enable((IRQn_ID_t)BUS_I2C5_ER_IRQn);
+	IRQ_SetPriority((IRQn_ID_t)BUS_I2C5_EV_IRQn, 0);
+	IRQ_Enable((IRQn_ID_t)BUS_I2C5_EV_IRQn);
+	IRQ_SetPriority((IRQn_ID_t)BUS_I2C5_ER_IRQn, 0);
+	IRQ_Enable((IRQn_ID_t)BUS_I2C5_ER_IRQn);
 #endif
 }
 
@@ -1046,28 +1055,28 @@ void I2C5_MspInit(I2C_HandleTypeDef *phi2c)
  */
 static void I2C5_MspDeInit(I2C_HandleTypeDef *phi2c)
 {
-   GPIO_InitTypeDef gpio_init_structure;
+	GPIO_InitTypeDef gpio_init_structure;
 
-   /* Prevent unused argument(s) compilation warning */
-   UNUSED(phi2c);
+	/* Prevent unused argument(s) compilation warning */
+	UNUSED(phi2c);
 
-   /* Configure I2C Tx, Rx as alternate function */
-   gpio_init_structure.Pin = BUS_I2C5_SCL_PIN;
-   HAL_GPIO_DeInit(BUS_I2C5_SCL_GPIO_PORT, gpio_init_structure.Pin);
-   gpio_init_structure.Pin = BUS_I2C5_SDA_PIN;
-   HAL_GPIO_DeInit(BUS_I2C5_SDA_GPIO_PORT, gpio_init_structure.Pin);
+	/* Configure I2C Tx, Rx as alternate function */
+	gpio_init_structure.Pin = BUS_I2C5_SCL_PIN;
+	HAL_GPIO_DeInit(BUS_I2C5_SCL_GPIO_PORT, gpio_init_structure.Pin);
+	gpio_init_structure.Pin = BUS_I2C5_SDA_PIN;
+	HAL_GPIO_DeInit(BUS_I2C5_SDA_GPIO_PORT, gpio_init_structure.Pin);
 
-   /* Disable GPIO clock */
-   BUS_I2C4_SCL_GPIO_CLK_DISABLE();
-   BUS_I2C4_SDA_GPIO_CLK_DISABLE();
+	/* Disable GPIO clock */
+	BUS_I2C4_SCL_GPIO_CLK_DISABLE();
+	BUS_I2C4_SDA_GPIO_CLK_DISABLE();
 
-   /* Disable I2C clock */
-   BUS_I2C5_CLK_DISABLE();
+	/* Disable I2C clock */
+	BUS_I2C5_CLK_DISABLE();
 
-   /* Disable IRQ for I2C */
+	/* Disable IRQ for I2C */
 #if defined(CORE_CA7)
-   IRQ_Disable((IRQn_ID_t)BUS_I2C5_EV_IRQn);
-   IRQ_Disable((IRQn_ID_t)BUS_I2C5_ER_IRQn);
+	IRQ_Disable((IRQn_ID_t)BUS_I2C5_EV_IRQn);
+	IRQ_Disable((IRQn_ID_t)BUS_I2C5_ER_IRQn);
 #endif
 }
 
@@ -1081,15 +1090,15 @@ static void I2C5_MspDeInit(I2C_HandleTypeDef *phi2c)
  * @retval BSP status
  */
 static int32_t I2C5_WriteReg(uint16_t DevAddr, uint16_t Reg,
-                             uint16_t MemAddSize, uint8_t *pData,
-                             uint16_t Length)
+			     uint16_t MemAddSize, uint8_t *pData,
+			     uint16_t Length)
 {
-   if (HAL_I2C_Mem_Write(&hbus_i2c5, DevAddr, Reg, MemAddSize, pData, Length,
-                         10000) == HAL_OK) {
-      return BSP_ERROR_NONE;
-   }
+	if (HAL_I2C_Mem_Write(&hbus_i2c5, DevAddr, Reg, MemAddSize, pData,
+			      Length, 10000) == HAL_OK) {
+		return BSP_ERROR_NONE;
+	}
 
-   return BSP_ERROR_BUS_FAILURE;
+	return BSP_ERROR_BUS_FAILURE;
 }
 
 /**
@@ -1102,14 +1111,14 @@ static int32_t I2C5_WriteReg(uint16_t DevAddr, uint16_t Reg,
  * @retval BSP status
  */
 static int32_t I2C5_ReadReg(uint16_t DevAddr, uint16_t Reg, uint16_t MemAddSize,
-                            uint8_t *pData, uint16_t Length)
+			    uint8_t *pData, uint16_t Length)
 {
-   if (HAL_I2C_Mem_Read(&hbus_i2c5, DevAddr, Reg, MemAddSize, pData, Length,
-                        10000) == HAL_OK) {
-      return BSP_ERROR_NONE;
-   }
+	if (HAL_I2C_Mem_Read(&hbus_i2c5, DevAddr, Reg, MemAddSize, pData,
+			     Length, 10000) == HAL_OK) {
+		return BSP_ERROR_NONE;
+	}
 
-   return BSP_ERROR_BUS_FAILURE;
+	return BSP_ERROR_BUS_FAILURE;
 }
 
 /**
@@ -1119,46 +1128,46 @@ static int32_t I2C5_ReadReg(uint16_t DevAddr, uint16_t Reg, uint16_t MemAddSize,
  */
 void I2C4_MspInit(I2C_HandleTypeDef *phi2c)
 {
-   UNUSED(phi2c);
+	UNUSED(phi2c);
 
-   GPIO_InitTypeDef gpio_init_structure;
+	GPIO_InitTypeDef gpio_init_structure;
 
-   /*** Configure the GPIOs ***/
-   /* Enable GPIO clock */
+	/*** Configure the GPIOs ***/
+	/* Enable GPIO clock */
 
-   BUS_I2C4_SCL_GPIO_CLK_ENABLE();
-   BUS_I2C4_SDA_GPIO_CLK_ENABLE();
+	BUS_I2C4_SCL_GPIO_CLK_ENABLE();
+	BUS_I2C4_SDA_GPIO_CLK_ENABLE();
 
-   gpio_init_structure.Mode  = GPIO_MODE_AF_OD;
-   gpio_init_structure.Pull  = GPIO_NOPULL;
-   gpio_init_structure.Speed = GPIO_SPEED_FREQ_HIGH;
+	gpio_init_structure.Mode = GPIO_MODE_AF_OD;
+	gpio_init_structure.Pull = GPIO_NOPULL;
+	gpio_init_structure.Speed = GPIO_SPEED_FREQ_HIGH;
 
-   /* Configure I2C SCL clock as alternate function */
-   gpio_init_structure.Alternate = BUS_I2C4_SCL_AF;
-   gpio_init_structure.Pin       = BUS_I2C4_SCL_PIN;
-   HAL_GPIO_Init(BUS_I2C4_SCL_GPIO_PORT, &gpio_init_structure);
+	/* Configure I2C SCL clock as alternate function */
+	gpio_init_structure.Alternate = BUS_I2C4_SCL_AF;
+	gpio_init_structure.Pin = BUS_I2C4_SCL_PIN;
+	HAL_GPIO_Init(BUS_I2C4_SCL_GPIO_PORT, &gpio_init_structure);
 
-   /* Configure I2C SDA data as alternate function */
-   gpio_init_structure.Alternate = BUS_I2C4_SDA_AF;
-   gpio_init_structure.Pin       = BUS_I2C4_SDA_PIN;
-   HAL_GPIO_Init(BUS_I2C4_SDA_GPIO_PORT, &gpio_init_structure);
+	/* Configure I2C SDA data as alternate function */
+	gpio_init_structure.Alternate = BUS_I2C4_SDA_AF;
+	gpio_init_structure.Pin = BUS_I2C4_SDA_PIN;
+	HAL_GPIO_Init(BUS_I2C4_SDA_GPIO_PORT, &gpio_init_structure);
 
-   /*** Configure the I2C peripheral ***/
-   /* Enable I2C clock */
-   BUS_I2C4_CLK_ENABLE();
+	/*** Configure the I2C peripheral ***/
+	/* Enable I2C clock */
+	BUS_I2C4_CLK_ENABLE();
 
-   /* Force the I2C peripheral clock reset */
-   BUS_I2C4_FORCE_RESET();
+	/* Force the I2C peripheral clock reset */
+	BUS_I2C4_FORCE_RESET();
 
-   /* Release the I2C peripheral clock reset */
-   BUS_I2C4_RELEASE_RESET();
+	/* Release the I2C peripheral clock reset */
+	BUS_I2C4_RELEASE_RESET();
 
-   /* Enable and set I2Cx Interrupt to a lower priority */
+	/* Enable and set I2Cx Interrupt to a lower priority */
 #if defined(CORE_CA7)
-   IRQ_SetPriority((IRQn_ID_t)BUS_I2C4_EV_IRQn, 0);
-   IRQ_Enable((IRQn_ID_t)BUS_I2C4_EV_IRQn);
-   IRQ_SetPriority((IRQn_ID_t)BUS_I2C4_ER_IRQn, 0);
-   IRQ_Enable((IRQn_ID_t)BUS_I2C4_ER_IRQn);
+	IRQ_SetPriority((IRQn_ID_t)BUS_I2C4_EV_IRQn, 0);
+	IRQ_Enable((IRQn_ID_t)BUS_I2C4_EV_IRQn);
+	IRQ_SetPriority((IRQn_ID_t)BUS_I2C4_ER_IRQn, 0);
+	IRQ_Enable((IRQn_ID_t)BUS_I2C4_ER_IRQn);
 #endif
 }
 
@@ -1169,28 +1178,28 @@ void I2C4_MspInit(I2C_HandleTypeDef *phi2c)
  */
 static void I2C4_MspDeInit(I2C_HandleTypeDef *phi2c)
 {
-   GPIO_InitTypeDef gpio_init_structure;
+	GPIO_InitTypeDef gpio_init_structure;
 
-   /* Prevent unused argument(s) compilation warning */
-   UNUSED(phi2c);
+	/* Prevent unused argument(s) compilation warning */
+	UNUSED(phi2c);
 
-   /* Configure I2C Tx, Rx as alternate function */
-   gpio_init_structure.Pin = BUS_I2C4_SCL_PIN;
-   HAL_GPIO_DeInit(BUS_I2C4_SCL_GPIO_PORT, gpio_init_structure.Pin);
-   gpio_init_structure.Pin = BUS_I2C4_SDA_PIN;
-   HAL_GPIO_DeInit(BUS_I2C4_SDA_GPIO_PORT, gpio_init_structure.Pin);
+	/* Configure I2C Tx, Rx as alternate function */
+	gpio_init_structure.Pin = BUS_I2C4_SCL_PIN;
+	HAL_GPIO_DeInit(BUS_I2C4_SCL_GPIO_PORT, gpio_init_structure.Pin);
+	gpio_init_structure.Pin = BUS_I2C4_SDA_PIN;
+	HAL_GPIO_DeInit(BUS_I2C4_SDA_GPIO_PORT, gpio_init_structure.Pin);
 
-   /* Disable GPIO clock */
-   BUS_I2C4_SCL_GPIO_CLK_DISABLE();
-   BUS_I2C4_SDA_GPIO_CLK_DISABLE();
+	/* Disable GPIO clock */
+	BUS_I2C4_SCL_GPIO_CLK_DISABLE();
+	BUS_I2C4_SDA_GPIO_CLK_DISABLE();
 
-   /* Disable I2C clock */
-   BUS_I2C4_CLK_DISABLE();
+	/* Disable I2C clock */
+	BUS_I2C4_CLK_DISABLE();
 
-   /* Disable IRQ for I2C */
+	/* Disable IRQ for I2C */
 #if defined(CORE_CA7)
-   IRQ_Disable((IRQn_ID_t)BUS_I2C4_EV_IRQn);
-   IRQ_Disable((IRQn_ID_t)BUS_I2C4_ER_IRQn);
+	IRQ_Disable((IRQn_ID_t)BUS_I2C4_EV_IRQn);
+	IRQ_Disable((IRQn_ID_t)BUS_I2C4_ER_IRQn);
 #endif
 }
 
@@ -1204,15 +1213,15 @@ static void I2C4_MspDeInit(I2C_HandleTypeDef *phi2c)
  * @retval BSP status
  */
 static int32_t I2C4_WriteReg(uint16_t DevAddr, uint16_t Reg,
-                             uint16_t MemAddSize, uint8_t *pData,
-                             uint16_t Length)
+			     uint16_t MemAddSize, uint8_t *pData,
+			     uint16_t Length)
 {
-   if (HAL_I2C_Mem_Write(&hbus_i2c4, DevAddr, Reg, MemAddSize, pData, Length,
-                         10000) == HAL_OK) {
-      return BSP_ERROR_NONE;
-   }
+	if (HAL_I2C_Mem_Write(&hbus_i2c4, DevAddr, Reg, MemAddSize, pData,
+			      Length, 10000) == HAL_OK) {
+		return BSP_ERROR_NONE;
+	}
 
-   return BSP_ERROR_BUS_FAILURE;
+	return BSP_ERROR_BUS_FAILURE;
 }
 
 /**
@@ -1225,14 +1234,14 @@ static int32_t I2C4_WriteReg(uint16_t DevAddr, uint16_t Reg,
  * @retval BSP status
  */
 static int32_t I2C4_ReadReg(uint16_t DevAddr, uint16_t Reg, uint16_t MemAddSize,
-                            uint8_t *pData, uint16_t Length)
+			    uint8_t *pData, uint16_t Length)
 {
-   if (HAL_I2C_Mem_Read(&hbus_i2c4, DevAddr, Reg, MemAddSize, pData, Length,
-                        10000) == HAL_OK) {
-      return BSP_ERROR_NONE;
-   }
+	if (HAL_I2C_Mem_Read(&hbus_i2c4, DevAddr, Reg, MemAddSize, pData,
+			     Length, 10000) == HAL_OK) {
+		return BSP_ERROR_NONE;
+	}
 
-   return BSP_ERROR_BUS_FAILURE;
+	return BSP_ERROR_BUS_FAILURE;
 }
 
 /**
@@ -1242,46 +1251,46 @@ static int32_t I2C4_ReadReg(uint16_t DevAddr, uint16_t Reg, uint16_t MemAddSize,
  */
 void I2C1_MspInit(I2C_HandleTypeDef *phi2c)
 {
-   UNUSED(phi2c);
+	UNUSED(phi2c);
 
-   GPIO_InitTypeDef gpio_init_structure;
+	GPIO_InitTypeDef gpio_init_structure;
 
-   /*** Configure the GPIOs ***/
-   /* Enable GPIO clock */
+	/*** Configure the GPIOs ***/
+	/* Enable GPIO clock */
 
-   BUS_I2C1_SCL_GPIO_CLK_ENABLE();
-   BUS_I2C1_SDA_GPIO_CLK_ENABLE();
+	BUS_I2C1_SCL_GPIO_CLK_ENABLE();
+	BUS_I2C1_SDA_GPIO_CLK_ENABLE();
 
-   gpio_init_structure.Mode  = GPIO_MODE_AF_OD;
-   gpio_init_structure.Pull  = GPIO_NOPULL;
-   gpio_init_structure.Speed = GPIO_SPEED_FREQ_HIGH;
+	gpio_init_structure.Mode = GPIO_MODE_AF_OD;
+	gpio_init_structure.Pull = GPIO_NOPULL;
+	gpio_init_structure.Speed = GPIO_SPEED_FREQ_HIGH;
 
-   /* Configure I2C SCL clock as alternate function */
-   gpio_init_structure.Alternate = BUS_I2C1_SCL_AF;
-   gpio_init_structure.Pin       = BUS_I2C1_SCL_PIN;
-   HAL_GPIO_Init(BUS_I2C1_SCL_GPIO_PORT, &gpio_init_structure);
+	/* Configure I2C SCL clock as alternate function */
+	gpio_init_structure.Alternate = BUS_I2C1_SCL_AF;
+	gpio_init_structure.Pin = BUS_I2C1_SCL_PIN;
+	HAL_GPIO_Init(BUS_I2C1_SCL_GPIO_PORT, &gpio_init_structure);
 
-   /* Configure I2C SDA data as alternate function */
-   gpio_init_structure.Alternate = BUS_I2C1_SDA_AF;
-   gpio_init_structure.Pin       = BUS_I2C1_SDA_PIN;
-   HAL_GPIO_Init(BUS_I2C1_SDA_GPIO_PORT, &gpio_init_structure);
+	/* Configure I2C SDA data as alternate function */
+	gpio_init_structure.Alternate = BUS_I2C1_SDA_AF;
+	gpio_init_structure.Pin = BUS_I2C1_SDA_PIN;
+	HAL_GPIO_Init(BUS_I2C1_SDA_GPIO_PORT, &gpio_init_structure);
 
-   /*** Configure the I2C peripheral ***/
-   /* Enable I2C clock */
-   BUS_I2C1_CLK_ENABLE();
+	/*** Configure the I2C peripheral ***/
+	/* Enable I2C clock */
+	BUS_I2C1_CLK_ENABLE();
 
-   /* Force the I2C peripheral clock reset */
-   BUS_I2C1_FORCE_RESET();
+	/* Force the I2C peripheral clock reset */
+	BUS_I2C1_FORCE_RESET();
 
-   /* Release the I2C peripheral clock reset */
-   BUS_I2C1_RELEASE_RESET();
+	/* Release the I2C peripheral clock reset */
+	BUS_I2C1_RELEASE_RESET();
 
-   /* Enable and set I2Cx Interrupt to a lower priority */
+	/* Enable and set I2Cx Interrupt to a lower priority */
 #if defined(CORE_CA7)
-   IRQ_SetPriority((IRQn_ID_t)BUS_I2C1_EV_IRQn, 0);
-   IRQ_Enable((IRQn_ID_t)BUS_I2C1_EV_IRQn);
-   IRQ_SetPriority((IRQn_ID_t)BUS_I2C1_ER_IRQn, 0);
-   IRQ_Enable((IRQn_ID_t)BUS_I2C1_ER_IRQn);
+	IRQ_SetPriority((IRQn_ID_t)BUS_I2C1_EV_IRQn, 0);
+	IRQ_Enable((IRQn_ID_t)BUS_I2C1_EV_IRQn);
+	IRQ_SetPriority((IRQn_ID_t)BUS_I2C1_ER_IRQn, 0);
+	IRQ_Enable((IRQn_ID_t)BUS_I2C1_ER_IRQn);
 #endif
 }
 
@@ -1292,28 +1301,28 @@ void I2C1_MspInit(I2C_HandleTypeDef *phi2c)
  */
 static void I2C1_MspDeInit(I2C_HandleTypeDef *phi2c)
 {
-   GPIO_InitTypeDef gpio_init_structure;
+	GPIO_InitTypeDef gpio_init_structure;
 
-   /* Prevent unused argument(s) compilation warning */
-   UNUSED(phi2c);
+	/* Prevent unused argument(s) compilation warning */
+	UNUSED(phi2c);
 
-   /* Configure I2C Tx, Rx as alternate function */
-   gpio_init_structure.Pin = BUS_I2C1_SCL_PIN;
-   HAL_GPIO_DeInit(BUS_I2C1_SCL_GPIO_PORT, gpio_init_structure.Pin);
-   gpio_init_structure.Pin = BUS_I2C1_SDA_PIN;
-   HAL_GPIO_DeInit(BUS_I2C1_SDA_GPIO_PORT, gpio_init_structure.Pin);
+	/* Configure I2C Tx, Rx as alternate function */
+	gpio_init_structure.Pin = BUS_I2C1_SCL_PIN;
+	HAL_GPIO_DeInit(BUS_I2C1_SCL_GPIO_PORT, gpio_init_structure.Pin);
+	gpio_init_structure.Pin = BUS_I2C1_SDA_PIN;
+	HAL_GPIO_DeInit(BUS_I2C1_SDA_GPIO_PORT, gpio_init_structure.Pin);
 
-   /* Disable GPIO clock */
-   BUS_I2C1_SCL_GPIO_CLK_DISABLE();
-   BUS_I2C1_SDA_GPIO_CLK_DISABLE();
+	/* Disable GPIO clock */
+	BUS_I2C1_SCL_GPIO_CLK_DISABLE();
+	BUS_I2C1_SDA_GPIO_CLK_DISABLE();
 
-   /* Disable I2C clock */
-   BUS_I2C1_CLK_DISABLE();
+	/* Disable I2C clock */
+	BUS_I2C1_CLK_DISABLE();
 
-   /* Disable IRQ for I2C */
+	/* Disable IRQ for I2C */
 #if defined(CORE_CA7)
-   IRQ_Disable((IRQn_ID_t)BUS_I2C1_EV_IRQn);
-   IRQ_Disable((IRQn_ID_t)BUS_I2C1_ER_IRQn);
+	IRQ_Disable((IRQn_ID_t)BUS_I2C1_EV_IRQn);
+	IRQ_Disable((IRQn_ID_t)BUS_I2C1_ER_IRQn);
 #endif
 }
 
@@ -1327,15 +1336,15 @@ static void I2C1_MspDeInit(I2C_HandleTypeDef *phi2c)
  * @retval BSP status
  */
 static int32_t I2C1_WriteReg(uint16_t DevAddr, uint16_t Reg,
-                             uint16_t MemAddSize, uint8_t *pData,
-                             uint16_t Length)
+			     uint16_t MemAddSize, uint8_t *pData,
+			     uint16_t Length)
 {
-   if (HAL_I2C_Mem_Write(&hbus_i2c1, DevAddr, Reg, MemAddSize, pData, Length,
-                         10000) == HAL_OK) {
-      return BSP_ERROR_NONE;
-   }
+	if (HAL_I2C_Mem_Write(&hbus_i2c1, DevAddr, Reg, MemAddSize, pData,
+			      Length, 10000) == HAL_OK) {
+		return BSP_ERROR_NONE;
+	}
 
-   return BSP_ERROR_BUS_FAILURE;
+	return BSP_ERROR_BUS_FAILURE;
 }
 
 /**
@@ -1348,14 +1357,14 @@ static int32_t I2C1_WriteReg(uint16_t DevAddr, uint16_t Reg,
  * @retval BSP status
  */
 static int32_t I2C1_ReadReg(uint16_t DevAddr, uint16_t Reg, uint16_t MemAddSize,
-                            uint8_t *pData, uint16_t Length)
+			    uint8_t *pData, uint16_t Length)
 {
-   if (HAL_I2C_Mem_Read(&hbus_i2c1, DevAddr, Reg, MemAddSize, pData, Length,
-                        10000) == HAL_OK) {
-      return BSP_ERROR_NONE;
-   }
+	if (HAL_I2C_Mem_Read(&hbus_i2c1, DevAddr, Reg, MemAddSize, pData,
+			     Length, 10000) == HAL_OK) {
+		return BSP_ERROR_NONE;
+	}
 
-   return BSP_ERROR_BUS_FAILURE;
+	return BSP_ERROR_BUS_FAILURE;
 }
 
 /**

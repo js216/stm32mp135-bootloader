@@ -64,24 +64,24 @@ extern "C" {
 #endif /* I2C_SPEED */
 
 /* Definition for I2C5 clock resources */
-#define BUS_I2C5_INSTANCE               I2C5
-#define BUS_I2C5_CLK_ENABLE()           __HAL_RCC_I2C5_CLK_ENABLE()
-#define BUS_I2C5_CLK_DISABLE()          __HAL_RCC_I2C5_CLK_DISABLE()
-#define BUS_I2C5_SCL_GPIO_CLK_ENABLE()  __HAL_RCC_GPIOD_CLK_ENABLE()
+#define BUS_I2C5_INSTANCE I2C5
+#define BUS_I2C5_CLK_ENABLE() __HAL_RCC_I2C5_CLK_ENABLE()
+#define BUS_I2C5_CLK_DISABLE() __HAL_RCC_I2C5_CLK_DISABLE()
+#define BUS_I2C5_SCL_GPIO_CLK_ENABLE() __HAL_RCC_GPIOD_CLK_ENABLE()
 #define BUS_I2C5_SCL_GPIO_CLK_DISABLE() __HAL_RCC_GPIOD_CLK_DISABLE()
-#define BUS_I2C5_SDA_GPIO_CLK_ENABLE()  __HAL_RCC_GPIOH_CLK_ENABLE()
+#define BUS_I2C5_SDA_GPIO_CLK_ENABLE() __HAL_RCC_GPIOH_CLK_ENABLE()
 #define BUS_I2C5_SDA_GPIO_CLK_DISABLE() __HAL_RCC_GPIOH_CLK_DISABLE()
 
-#define BUS_I2C5_FORCE_RESET()   __HAL_RCC_I2C5_FORCE_RESET()
+#define BUS_I2C5_FORCE_RESET() __HAL_RCC_I2C5_FORCE_RESET()
 #define BUS_I2C5_RELEASE_RESET() __HAL_RCC_I2C5_RELEASE_RESET()
 
 /* Definition for I2C5 Pins */
-#define BUS_I2C5_SCL_PIN       GPIO_PIN_1
-#define BUS_I2C5_SDA_PIN       GPIO_PIN_6
+#define BUS_I2C5_SCL_PIN GPIO_PIN_1
+#define BUS_I2C5_SDA_PIN GPIO_PIN_6
 #define BUS_I2C5_SCL_GPIO_PORT GPIOD
 #define BUS_I2C5_SDA_GPIO_PORT GPIOH
-#define BUS_I2C5_SCL_AF        GPIO_AF4_I2C5
-#define BUS_I2C5_SDA_AF        GPIO_AF4_I2C5
+#define BUS_I2C5_SCL_AF GPIO_AF4_I2C5
+#define BUS_I2C5_SDA_AF GPIO_AF4_I2C5
 
 /* I2C interrupt requests */
 #define BUS_I2C5_EV_IRQn I2C5_EV_IRQn
@@ -92,24 +92,24 @@ extern "C" {
 #endif
 
 /* Definition for I2C4 clock resources */
-#define BUS_I2C4_INSTANCE               I2C4
-#define BUS_I2C4_CLK_ENABLE()           __HAL_RCC_I2C4_CLK_ENABLE()
-#define BUS_I2C4_CLK_DISABLE()          __HAL_RCC_I2C4_CLK_DISABLE()
-#define BUS_I2C4_SCL_GPIO_CLK_ENABLE()  __HAL_RCC_GPIOE_CLK_ENABLE()
+#define BUS_I2C4_INSTANCE I2C4
+#define BUS_I2C4_CLK_ENABLE() __HAL_RCC_I2C4_CLK_ENABLE()
+#define BUS_I2C4_CLK_DISABLE() __HAL_RCC_I2C4_CLK_DISABLE()
+#define BUS_I2C4_SCL_GPIO_CLK_ENABLE() __HAL_RCC_GPIOE_CLK_ENABLE()
 #define BUS_I2C4_SCL_GPIO_CLK_DISABLE() __HAL_RCC_GPIOE_CLK_DISABLE()
-#define BUS_I2C4_SDA_GPIO_CLK_ENABLE()  __HAL_RCC_GPIOB_CLK_ENABLE()
+#define BUS_I2C4_SDA_GPIO_CLK_ENABLE() __HAL_RCC_GPIOB_CLK_ENABLE()
 #define BUS_I2C4_SDA_GPIO_CLK_DISABLE() __HAL_RCC_GPIOB_CLK_DISABLE()
 
-#define BUS_I2C4_FORCE_RESET()   __HAL_RCC_I2C4_FORCE_RESET()
+#define BUS_I2C4_FORCE_RESET() __HAL_RCC_I2C4_FORCE_RESET()
 #define BUS_I2C4_RELEASE_RESET() __HAL_RCC_I2C4_RELEASE_RESET()
 
 /* Definition for I2Cx Pins */
-#define BUS_I2C4_SCL_PIN       GPIO_PIN_15
+#define BUS_I2C4_SCL_PIN GPIO_PIN_15
 #define BUS_I2C4_SCL_GPIO_PORT GPIOE
-#define BUS_I2C4_SDA_PIN       GPIO_PIN_9
+#define BUS_I2C4_SDA_PIN GPIO_PIN_9
 #define BUS_I2C4_SDA_GPIO_PORT GPIOB
-#define BUS_I2C4_SCL_AF        GPIO_AF6_I2C4
-#define BUS_I2C4_SDA_AF        GPIO_AF6_I2C4
+#define BUS_I2C4_SCL_AF GPIO_AF6_I2C4
+#define BUS_I2C4_SDA_AF GPIO_AF6_I2C4
 
 /* I2C interrupt requests */
 #define BUS_I2C4_EV_IRQn I2C4_EV_IRQn
@@ -123,24 +123,24 @@ extern "C" {
 #endif /* BUS_I2Cx_TIMING */
 
 /* Definition for I2C1 clock resources */
-#define BUS_I2C1_INSTANCE               I2C1
-#define BUS_I2C1_CLK_ENABLE()           __HAL_RCC_I2C1_CLK_ENABLE()
-#define BUS_I2C1_CLK_DISABLE()          __HAL_RCC_I2C1_CLK_DISABLE()
-#define BUS_I2C1_SCL_GPIO_CLK_ENABLE()  __HAL_RCC_GPIOD_CLK_ENABLE()
+#define BUS_I2C1_INSTANCE I2C1
+#define BUS_I2C1_CLK_ENABLE() __HAL_RCC_I2C1_CLK_ENABLE()
+#define BUS_I2C1_CLK_DISABLE() __HAL_RCC_I2C1_CLK_DISABLE()
+#define BUS_I2C1_SCL_GPIO_CLK_ENABLE() __HAL_RCC_GPIOD_CLK_ENABLE()
 #define BUS_I2C1_SCL_GPIO_CLK_DISABLE() __HAL_RCC_GPIOD_CLK_DISABLE()
-#define BUS_I2C1_SDA_GPIO_CLK_ENABLE()  __HAL_RCC_GPIOE_CLK_ENABLE()
+#define BUS_I2C1_SDA_GPIO_CLK_ENABLE() __HAL_RCC_GPIOE_CLK_ENABLE()
 #define BUS_I2C1_SDA_GPIO_CLK_DISABLE() __HAL_RCC_GPIOE_CLK_DISABLE()
 
-#define BUS_I2C1_FORCE_RESET()   __HAL_RCC_I2C1_FORCE_RESET()
+#define BUS_I2C1_FORCE_RESET() __HAL_RCC_I2C1_FORCE_RESET()
 #define BUS_I2C1_RELEASE_RESET() __HAL_RCC_I2C1_RELEASE_RESET()
 
 /* Definition for I2Cx Pins */
-#define BUS_I2C1_SCL_PIN       GPIO_PIN_12
+#define BUS_I2C1_SCL_PIN GPIO_PIN_12
 #define BUS_I2C1_SCL_GPIO_PORT GPIOD
-#define BUS_I2C1_SDA_PIN       GPIO_PIN_8
+#define BUS_I2C1_SDA_PIN GPIO_PIN_8
 #define BUS_I2C1_SDA_GPIO_PORT GPIOE
-#define BUS_I2C1_SCL_AF        GPIO_AF5_I2C1
-#define BUS_I2C1_SDA_AF        GPIO_AF5_I2C1
+#define BUS_I2C1_SCL_AF GPIO_AF5_I2C1
+#define BUS_I2C1_SDA_AF GPIO_AF5_I2C1
 
 /* I2C interrupt requests */
 #define BUS_I2C1_EV_IRQn I2C1_EV_IRQn
@@ -155,8 +155,8 @@ extern "C" {
  */
 #if (USE_HAL_I2C_REGISTER_CALLBACKS == 1)
 typedef struct {
-   pI2C_CallbackTypeDef pMspI2cInitCb;
-   pI2C_CallbackTypeDef pMspI2cDeInitCb;
+	pI2C_CallbackTypeDef pMspI2cInitCb;
+	pI2C_CallbackTypeDef pMspI2cDeInitCb;
 } BSP_I2C_Cb_t;
 #endif /* (USE_HAL_I2C_REGISTER_CALLBACKS == 1) */
 
@@ -178,49 +178,49 @@ extern I2C_HandleTypeDef hbus_i2c2;
 int32_t BSP_I2C5_Init(void);
 int32_t BSP_I2C5_DeInit(void);
 int32_t BSP_I2C5_WriteReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                          uint16_t Length);
+			  uint16_t Length);
 int32_t BSP_I2C5_ReadReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                         uint16_t Length);
+			 uint16_t Length);
 int32_t BSP_I2C5_WriteReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                            uint16_t Length);
+			    uint16_t Length);
 int32_t BSP_I2C5_ReadReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                           uint16_t Length);
+			   uint16_t Length);
 int32_t BSP_I2C5_Recv(uint16_t DevAddr, uint16_t Reg, uint16_t MemAddSize,
-                      uint8_t *pData, uint16_t Length);
+		      uint8_t *pData, uint16_t Length);
 int32_t BSP_I2C5_Send(uint16_t DevAddr, uint16_t Reg, uint16_t MemAddSize,
-                      uint8_t *pData, uint16_t Length);
+		      uint8_t *pData, uint16_t Length);
 int32_t BSP_I2C5_IsReady(uint16_t DevAddr, uint32_t Trials);
 
 int32_t BSP_I2C4_Init(void);
 int32_t BSP_I2C4_DeInit(void);
 int32_t BSP_I2C4_WriteReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                          uint16_t Length);
+			  uint16_t Length);
 int32_t BSP_I2C4_ReadReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                         uint16_t Length);
+			 uint16_t Length);
 int32_t BSP_I2C4_WriteReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                            uint16_t Length);
+			    uint16_t Length);
 int32_t BSP_I2C4_ReadReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                           uint16_t Length);
+			   uint16_t Length);
 int32_t BSP_I2C4_Recv(uint16_t DevAddr, uint16_t Reg, uint16_t MemAddSize,
-                      uint8_t *pData, uint16_t Length);
+		      uint8_t *pData, uint16_t Length);
 int32_t BSP_I2C4_Send(uint16_t DevAddr, uint16_t Reg, uint16_t MemAddSize,
-                      uint8_t *pData, uint16_t Length);
+		      uint8_t *pData, uint16_t Length);
 int32_t BSP_I2C4_IsReady(uint16_t DevAddr, uint32_t Trials);
 
 int32_t BSP_I2C1_Init(void);
 int32_t BSP_I2C1_DeInit(void);
 int32_t BSP_I2C1_WriteReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                          uint16_t Length);
+			  uint16_t Length);
 int32_t BSP_I2C1_ReadReg(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                         uint16_t Length);
+			 uint16_t Length);
 int32_t BSP_I2C1_WriteReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                            uint16_t Length);
+			    uint16_t Length);
 int32_t BSP_I2C1_ReadReg16(uint16_t DevAddr, uint16_t Reg, uint8_t *pData,
-                           uint16_t Length);
+			   uint16_t Length);
 int32_t BSP_I2C1_Recv(uint16_t DevAddr, uint16_t Reg, uint16_t MemAddSize,
-                      uint8_t *pData, uint16_t Length);
+		      uint8_t *pData, uint16_t Length);
 int32_t BSP_I2C1_Send(uint16_t DevAddr, uint16_t Reg, uint16_t MemAddSize,
-                      uint8_t *pData, uint16_t Length);
+		      uint8_t *pData, uint16_t Length);
 int32_t BSP_I2C1_IsReady(uint16_t DevAddr, uint32_t Trials);
 
 int32_t BSP_GetTick(void);

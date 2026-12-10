@@ -12,8 +12,8 @@
 #include "debug.h"
 
 void __assert_fail(const char *expr, const char *file, int line,
-                   const char *func)
+		   const char *func)
 {
-   (void)func;
-   error_msg(file, line, expr);
+	(void)func;
+	error_msg(file, line, expr);
 }

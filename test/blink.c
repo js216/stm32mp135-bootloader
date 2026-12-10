@@ -19,47 +19,47 @@
 
 static void uart_write_char(char ch)
 {
-   while (!(UART4->ISR & USART_ISR_TXE))
-      ;
-   UART4->TDR = (uint8_t)ch;
-   while (!(UART4->ISR & USART_ISR_TC))
-      ;
+	while (!(UART4->ISR & USART_ISR_TXE))
+		;
+	UART4->TDR = (uint8_t)ch;
+	while (!(UART4->ISR & USART_ISR_TC))
+		;
 }
 
 static uint32_t get_tick(void)
 {
-   const uint64_t pl1 = PL1_GetCurrentPhysicalValue();
-   if ((RCC->STGENCKSELR & RCC_STGENCKSELR_STGENSRC) ==
-       RCC_STGENCKSELR_STGENSRC_0) {
-      return (uint32_t)(pl1 / (HSE_VALUE / 1000UL));
-   } else {
-      return (uint32_t)(pl1 / (HSI_VALUE / 1000UL));
-   }
+	const uint64_t pl1 = PL1_GetCurrentPhysicalValue();
+	if ((RCC->STGENCKSELR & RCC_STGENCKSELR_STGENSRC) ==
+	    RCC_STGENCKSELR_STGENSRC_0) {
+		return (uint32_t)(pl1 / (HSE_VALUE / 1000UL));
+	} else {
+		return (uint32_t)(pl1 / (HSI_VALUE / 1000UL));
+	}
 }
 
 static void toggle_pin(GPIO_TypeDef *GPIOx, uint16_t GPIO_Pin)
 {
-   const uint32_t odr = GPIOx->ODR;
-   GPIOx->BSRR        = ((odr & GPIO_Pin) << 16) | (~odr & GPIO_Pin);
+	const uint32_t odr = GPIOx->ODR;
+	GPIOx->BSRR = ((odr & GPIO_Pin) << 16) | (~odr & GPIO_Pin);
 }
 
 static void blink(void)
 {
-   static uint32_t last_blink = 0;
-   uint32_t now               = get_tick();
-   if (now - last_blink >= 500) {
-      last_blink = now;
-      toggle_pin(GPIOA, 1 << 13U);
-      my_printf(".");
-   }
+	static uint32_t last_blink = 0;
+	uint32_t now = get_tick();
+	if (now - last_blink >= 500) {
+		last_blink = now;
+		toggle_pin(GPIOA, 1 << 13U);
+		my_printf(".");
+	}
 }
 
 int main(void)
 {
-   printf_set_output(uart_write_char);
-   my_printf("Blinking: ");
-   while (1)
-      blink();
+	printf_set_output(uart_write_char);
+	my_printf("Blinking: ");
+	while (1)
+		blink();
 }
 
 // end file blink.c

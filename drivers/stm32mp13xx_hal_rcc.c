@@ -66,8 +66,8 @@
 /* Private typedef -----------------------------------------------------------*/
 /* Private define ------------------------------------------------------------*/
 #define LSE_MASK (RCC_BDCR_LSEON | RCC_BDCR_LSEBYP | RCC_BDCR_DIGBYP)
-#define HSE_MASK                                                               \
-   (RCC_OCENSETR_HSEON | RCC_OCENSETR_HSEBYP | RCC_OCENSETR_DIGBYP)
+#define HSE_MASK \
+	(RCC_OCENSETR_HSEON | RCC_OCENSETR_HSEBYP | RCC_OCENSETR_DIGBYP)
 /* Private macro -------------------------------------------------------------*/
 /* Private variables ---------------------------------------------------------*/
 /* Private function prototypes -----------------------------------------------*/
@@ -202,269 +202,271 @@ Similar implementation is available for APB2 and APB3.
  */
 HAL_StatusTypeDef HAL_RCC_DeInit(void)
 {
-   uint32_t tickstart;
+	uint32_t tickstart;
 
-   /* Set HSION bit to enable HSI oscillator */
-   SET_BIT(RCC->OCENSETR, RCC_OCENSETR_HSION);
+	/* Set HSION bit to enable HSI oscillator */
+	SET_BIT(RCC->OCENSETR, RCC_OCENSETR_HSION);
 
-   /* Get Start Tick*/
-   tickstart = HAL_GetTick();
+	/* Get Start Tick*/
+	tickstart = HAL_GetTick();
 
-   /* Wait till HSI is ready */
-   while ((RCC->OCRDYR & RCC_OCRDYR_HSIRDY) == 0U) {
-      if ((HAL_GetTick() - tickstart) > HSI_TIMEOUT_VALUE) {
-         return HAL_TIMEOUT;
-      }
-   }
+	/* Wait till HSI is ready */
+	while ((RCC->OCRDYR & RCC_OCRDYR_HSIRDY) == 0U) {
+		if ((HAL_GetTick() - tickstart) > HSI_TIMEOUT_VALUE) {
+			return HAL_TIMEOUT;
+		}
+	}
 
-   /* Reset MCO1 Configuration Register */
-   CLEAR_REG(RCC->MCO1CFGR);
+	/* Reset MCO1 Configuration Register */
+	CLEAR_REG(RCC->MCO1CFGR);
 
-   /* Reset MCO2 Configuration Register */
-   CLEAR_REG(RCC->MCO2CFGR);
+	/* Reset MCO2 Configuration Register */
+	CLEAR_REG(RCC->MCO2CFGR);
 
-   /* Reset MPU Clock Selection Register */
-   MODIFY_REG(RCC->MPCKSELR, (RCC_MPCKSELR_MPUSRC), 0U);
+	/* Reset MPU Clock Selection Register */
+	MODIFY_REG(RCC->MPCKSELR, (RCC_MPCKSELR_MPUSRC), 0U);
 
-   /* Reset AXI Sub-System Clock Selection Register */
-   MODIFY_REG(RCC->ASSCKSELR, (RCC_ASSCKSELR_AXISSRC), 0U);
+	/* Reset AXI Sub-System Clock Selection Register */
+	MODIFY_REG(RCC->ASSCKSELR, (RCC_ASSCKSELR_AXISSRC), 0U);
 
 #if defined(RCC_MSSCKSELR_MLAHBSSRC)
-   /* Reset MLAHB Sub-System Clock Selection Register */
-   MODIFY_REG(RCC->MSSCKSELR, (RCC_MSSCKSELR_MLAHBSSRC), 0U);
+	/* Reset MLAHB Sub-System Clock Selection Register */
+	MODIFY_REG(RCC->MSSCKSELR, (RCC_MSSCKSELR_MLAHBSSRC), 0U);
 #endif /* RCC_MSSCKSELR_MLAHBSSRC */
 
-   /* Reset RCC MPU Clock Divider Register */
-   MODIFY_REG(RCC->MPCKDIVR, (RCC_MPCKDIVR_MPUDIV), RCC_MPCKDIVR_MPUDIV_0);
+	/* Reset RCC MPU Clock Divider Register */
+	MODIFY_REG(RCC->MPCKDIVR, (RCC_MPCKDIVR_MPUDIV), RCC_MPCKDIVR_MPUDIV_0);
 
-   /* Reset RCC AXI Clock Divider Register */
-   MODIFY_REG(RCC->AXIDIVR, (RCC_AXIDIVR_AXIDIV), 0U);
+	/* Reset RCC AXI Clock Divider Register */
+	MODIFY_REG(RCC->AXIDIVR, (RCC_AXIDIVR_AXIDIV), 0U);
 
-   /* Reset RCC APB4 Clock Divider Register */
-   MODIFY_REG(RCC->APB4DIVR, (RCC_APB4DIVR_APB4DIV), 0U);
+	/* Reset RCC APB4 Clock Divider Register */
+	MODIFY_REG(RCC->APB4DIVR, (RCC_APB4DIVR_APB4DIV), 0U);
 
-   /* Reset RCC APB5 Clock Divider Register */
-   MODIFY_REG(RCC->APB5DIVR, (RCC_APB5DIVR_APB5DIV), 0U);
+	/* Reset RCC APB5 Clock Divider Register */
+	MODIFY_REG(RCC->APB5DIVR, (RCC_APB5DIVR_APB5DIV), 0U);
 
 #if defined(RCC_MLAHBDIVR_MLAHBDIV)
-   /* Reset RCC MLAHB Clock Divider Register */
-   MODIFY_REG(RCC->MLAHBDIVR, (RCC_MLAHBDIVR_MLAHBDIV), 0U);
+	/* Reset RCC MLAHB Clock Divider Register */
+	MODIFY_REG(RCC->MLAHBDIVR, (RCC_MLAHBDIVR_MLAHBDIV), 0U);
 #endif /* RCC_MLAHBDIVR_MLAHBDIV */
 
-   /* Reset RCC APB1 Clock Divider Register */
-   MODIFY_REG(RCC->APB1DIVR, (RCC_APB1DIVR_APB1DIV), 0U);
+	/* Reset RCC APB1 Clock Divider Register */
+	MODIFY_REG(RCC->APB1DIVR, (RCC_APB1DIVR_APB1DIV), 0U);
 
-   /* Reset RCC APB2 Clock Divider Register */
-   MODIFY_REG(RCC->APB2DIVR, (RCC_APB2DIVR_APB2DIV), 0U);
+	/* Reset RCC APB2 Clock Divider Register */
+	MODIFY_REG(RCC->APB2DIVR, (RCC_APB2DIVR_APB2DIV), 0U);
 
-   /* Reset RCC APB3 Clock Divider Register */
-   MODIFY_REG(RCC->APB3DIVR, (RCC_APB3DIVR_APB3DIV), 0U);
+	/* Reset RCC APB3 Clock Divider Register */
+	MODIFY_REG(RCC->APB3DIVR, (RCC_APB3DIVR_APB3DIV), 0U);
 
 #if defined(RCC_APB6DIVR_APB6DIV)
-   /* Reset RCC APB6 Clock Divider Register */
-   MODIFY_REG(RCC->APB6DIVR, (RCC_APB6DIVR_APB6DIV), 0U);
+	/* Reset RCC APB6 Clock Divider Register */
+	MODIFY_REG(RCC->APB6DIVR, (RCC_APB6DIVR_APB6DIV), 0U);
 #endif /* RCC_APB6DIVR_APB6DIV */
 
-   /* Disable PLL1 outputs */
-   CLEAR_BIT(RCC->PLL1CR,
-             RCC_PLL1CR_DIVPEN | RCC_PLL1CR_DIVQEN | RCC_PLL1CR_DIVREN);
+	/* Disable PLL1 outputs */
+	CLEAR_BIT(RCC->PLL1CR,
+		  RCC_PLL1CR_DIVPEN | RCC_PLL1CR_DIVQEN | RCC_PLL1CR_DIVREN);
 
-   /* Get Start Tick*/
-   tickstart = HAL_GetTick();
+	/* Get Start Tick*/
+	tickstart = HAL_GetTick();
 
-   /* Disable PLL1 */
-   CLEAR_BIT(RCC->PLL1CR, RCC_PLL1CR_PLLON);
+	/* Disable PLL1 */
+	CLEAR_BIT(RCC->PLL1CR, RCC_PLL1CR_PLLON);
 
-   /* Wait till PLL is disabled */
-   while ((RCC->PLL1CR & RCC_PLL1CR_PLL1RDY) != 0U) {
-      if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE) {
-         return HAL_TIMEOUT;
-      }
-   }
+	/* Wait till PLL is disabled */
+	while ((RCC->PLL1CR & RCC_PLL1CR_PLL1RDY) != 0U) {
+		if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE) {
+			return HAL_TIMEOUT;
+		}
+	}
 
-   /* Clear remaining SSCG_CTRL bit */
-   CLEAR_BIT(RCC->PLL1CR, RCC_PLL1CR_SSCG_CTRL);
+	/* Clear remaining SSCG_CTRL bit */
+	CLEAR_BIT(RCC->PLL1CR, RCC_PLL1CR_SSCG_CTRL);
 
-   /* Disable PLL2 outputs */
-   CLEAR_BIT(RCC->PLL2CR,
-             RCC_PLL2CR_DIVPEN | RCC_PLL2CR_DIVQEN | RCC_PLL2CR_DIVREN);
+	/* Disable PLL2 outputs */
+	CLEAR_BIT(RCC->PLL2CR,
+		  RCC_PLL2CR_DIVPEN | RCC_PLL2CR_DIVQEN | RCC_PLL2CR_DIVREN);
 
-   /* Get Start Tick*/
-   tickstart = HAL_GetTick();
+	/* Get Start Tick*/
+	tickstart = HAL_GetTick();
 
-   /* Disable PLL2 */
-   CLEAR_BIT(RCC->PLL2CR, RCC_PLL2CR_PLLON);
+	/* Disable PLL2 */
+	CLEAR_BIT(RCC->PLL2CR, RCC_PLL2CR_PLLON);
 
-   /* Wait till PLL is disabled */
-   while ((RCC->PLL2CR & RCC_PLL2CR_PLL2RDY) != 0U) {
-      if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE) {
-         return HAL_TIMEOUT;
-      }
-   }
+	/* Wait till PLL is disabled */
+	while ((RCC->PLL2CR & RCC_PLL2CR_PLL2RDY) != 0U) {
+		if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE) {
+			return HAL_TIMEOUT;
+		}
+	}
 
-   /* Clear remaining SSCG_CTRL bit */
-   CLEAR_BIT(RCC->PLL2CR, RCC_PLL2CR_SSCG_CTRL);
+	/* Clear remaining SSCG_CTRL bit */
+	CLEAR_BIT(RCC->PLL2CR, RCC_PLL2CR_SSCG_CTRL);
 
-   /* Disable PLL3 outputs */
-   CLEAR_BIT(RCC->PLL3CR,
-             RCC_PLL3CR_DIVPEN | RCC_PLL3CR_DIVQEN | RCC_PLL3CR_DIVREN);
+	/* Disable PLL3 outputs */
+	CLEAR_BIT(RCC->PLL3CR,
+		  RCC_PLL3CR_DIVPEN | RCC_PLL3CR_DIVQEN | RCC_PLL3CR_DIVREN);
 
-   /* Get Start Tick*/
-   tickstart = HAL_GetTick();
+	/* Get Start Tick*/
+	tickstart = HAL_GetTick();
 
-   /* Disable PLL3 */
-   CLEAR_BIT(RCC->PLL3CR, RCC_PLL3CR_PLLON);
+	/* Disable PLL3 */
+	CLEAR_BIT(RCC->PLL3CR, RCC_PLL3CR_PLLON);
 
-   /* Wait till PLL is disabled */
-   while ((RCC->PLL3CR & RCC_PLL3CR_PLL3RDY) != 0U) {
-      if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE) {
-         return HAL_TIMEOUT;
-      }
-   }
+	/* Wait till PLL is disabled */
+	while ((RCC->PLL3CR & RCC_PLL3CR_PLL3RDY) != 0U) {
+		if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE) {
+			return HAL_TIMEOUT;
+		}
+	}
 
-   /* Clear remaining SSCG_CTRL bit */
-   CLEAR_BIT(RCC->PLL3CR, RCC_PLL3CR_SSCG_CTRL);
+	/* Clear remaining SSCG_CTRL bit */
+	CLEAR_BIT(RCC->PLL3CR, RCC_PLL3CR_SSCG_CTRL);
 
-   /* Disable PLL4 outputs */
-   CLEAR_BIT(RCC->PLL4CR,
-             RCC_PLL4CR_DIVPEN | RCC_PLL4CR_DIVQEN | RCC_PLL4CR_DIVREN);
+	/* Disable PLL4 outputs */
+	CLEAR_BIT(RCC->PLL4CR,
+		  RCC_PLL4CR_DIVPEN | RCC_PLL4CR_DIVQEN | RCC_PLL4CR_DIVREN);
 
-   /* Get Start Tick*/
-   tickstart = HAL_GetTick();
+	/* Get Start Tick*/
+	tickstart = HAL_GetTick();
 
-   /* Disable PLL4 */
-   CLEAR_BIT(RCC->PLL4CR, RCC_PLL4CR_PLLON);
+	/* Disable PLL4 */
+	CLEAR_BIT(RCC->PLL4CR, RCC_PLL4CR_PLLON);
 
-   /* Wait till PLL is disabled */
-   while ((RCC->PLL4CR & RCC_PLL4CR_PLL4RDY) != 0U) {
-      if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE) {
-         return HAL_TIMEOUT;
-      }
-   }
+	/* Wait till PLL is disabled */
+	while ((RCC->PLL4CR & RCC_PLL4CR_PLL4RDY) != 0U) {
+		if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE) {
+			return HAL_TIMEOUT;
+		}
+	}
 
-   /* Clear remaining SSCG_CTRL bit */
-   CLEAR_BIT(RCC->PLL4CR, RCC_PLL4CR_SSCG_CTRL);
+	/* Clear remaining SSCG_CTRL bit */
+	CLEAR_BIT(RCC->PLL4CR, RCC_PLL4CR_SSCG_CTRL);
 
-   /* Reset PLL 1 and 2 Ref. Clock Selection Register */
-   MODIFY_REG(RCC->RCK12SELR, (RCC_RCK12SELR_PLL12SRC), 0U);
+	/* Reset PLL 1 and 2 Ref. Clock Selection Register */
+	MODIFY_REG(RCC->RCK12SELR, (RCC_RCK12SELR_PLL12SRC), 0U);
 
-   /* Reset RCC PLL 3 Ref. Clock Selection Register */
-   MODIFY_REG(RCC->RCK3SELR, (RCC_RCK3SELR_PLL3SRC), 0U);
+	/* Reset RCC PLL 3 Ref. Clock Selection Register */
+	MODIFY_REG(RCC->RCK3SELR, (RCC_RCK3SELR_PLL3SRC), 0U);
 
-   /* Reset PLL4 Ref. Clock Selection Register */
-   MODIFY_REG(RCC->RCK4SELR, (RCC_RCK4SELR_PLL4SRC), 0U);
+	/* Reset PLL4 Ref. Clock Selection Register */
+	MODIFY_REG(RCC->RCK4SELR, (RCC_RCK4SELR_PLL4SRC), 0U);
 
-   /* Reset RCC PLL1 Configuration Register 1 */
-   WRITE_REG(RCC->PLL1CFGR1, 0x00010031U);
+	/* Reset RCC PLL1 Configuration Register 1 */
+	WRITE_REG(RCC->PLL1CFGR1, 0x00010031U);
 
-   /* Reset RCC PLL1 Configuration Register 2 */
-   WRITE_REG(RCC->PLL1CFGR2, 0x00010100U);
+	/* Reset RCC PLL1 Configuration Register 2 */
+	WRITE_REG(RCC->PLL1CFGR2, 0x00010100U);
 
-   /* Reset RCC PLL1 Fractional Register */
-   CLEAR_REG(RCC->PLL1FRACR);
+	/* Reset RCC PLL1 Fractional Register */
+	CLEAR_REG(RCC->PLL1FRACR);
 
-   /* Reset RCC PLL1 Clock Spreading Generator Register */
-   CLEAR_REG(RCC->PLL1CSGR);
+	/* Reset RCC PLL1 Clock Spreading Generator Register */
+	CLEAR_REG(RCC->PLL1CSGR);
 
-   /* Reset RCC PLL2 Configuration Register 1 */
-   WRITE_REG(RCC->PLL2CFGR1, 0x00010063U);
+	/* Reset RCC PLL2 Configuration Register 1 */
+	WRITE_REG(RCC->PLL2CFGR1, 0x00010063U);
 
-   /* Reset RCC PLL2 Configuration Register 2 */
-   WRITE_REG(RCC->PLL2CFGR2, 0x00010101U);
+	/* Reset RCC PLL2 Configuration Register 2 */
+	WRITE_REG(RCC->PLL2CFGR2, 0x00010101U);
 
-   /* Reset RCC PLL2 Fractional Register */
-   CLEAR_REG(RCC->PLL2FRACR);
+	/* Reset RCC PLL2 Fractional Register */
+	CLEAR_REG(RCC->PLL2FRACR);
 
-   /* Reset RCC PLL2 Clock Spreading Generator Register */
-   CLEAR_REG(RCC->PLL2CSGR);
+	/* Reset RCC PLL2 Clock Spreading Generator Register */
+	CLEAR_REG(RCC->PLL2CSGR);
 
-   /* Reset RCC PLL3 Configuration Register 1 */
-   WRITE_REG(RCC->PLL3CFGR1, 0x00010031U);
+	/* Reset RCC PLL3 Configuration Register 1 */
+	WRITE_REG(RCC->PLL3CFGR1, 0x00010031U);
 
-   /* Reset RCC PLL3 Configuration Register 2 */
-   WRITE_REG(RCC->PLL3CFGR2, 0x00010101U);
+	/* Reset RCC PLL3 Configuration Register 2 */
+	WRITE_REG(RCC->PLL3CFGR2, 0x00010101U);
 
-   /* Reset RCC PLL3 Fractional Register */
-   CLEAR_REG(RCC->PLL3FRACR);
+	/* Reset RCC PLL3 Fractional Register */
+	CLEAR_REG(RCC->PLL3FRACR);
 
-   /* Reset RCC PLL3 Clock Spreading Generator Register */
-   CLEAR_REG(RCC->PLL3CSGR);
+	/* Reset RCC PLL3 Clock Spreading Generator Register */
+	CLEAR_REG(RCC->PLL3CSGR);
 
-   /* Reset RCC PLL4 Configuration Register 1 */
-   WRITE_REG(RCC->PLL4CFGR1, 0x00010031U);
+	/* Reset RCC PLL4 Configuration Register 1 */
+	WRITE_REG(RCC->PLL4CFGR1, 0x00010031U);
 
-   /* Reset RCC PLL4 Configuration Register 2 */
-   WRITE_REG(RCC->PLL4CFGR2, 0x00000000U);
+	/* Reset RCC PLL4 Configuration Register 2 */
+	WRITE_REG(RCC->PLL4CFGR2, 0x00000000U);
 
-   /* Reset RCC PLL4 Fractional Register */
-   CLEAR_REG(RCC->PLL4FRACR);
+	/* Reset RCC PLL4 Fractional Register */
+	CLEAR_REG(RCC->PLL4FRACR);
 
-   /* Reset RCC PLL4 Clock Spreading Generator Register */
-   CLEAR_REG(RCC->PLL4CSGR);
+	/* Reset RCC PLL4 Clock Spreading Generator Register */
+	CLEAR_REG(RCC->PLL4CSGR);
 
-   /* Reset HSIDIV once PLLs are off */
-   CLEAR_BIT(RCC->HSICFGR, RCC_HSICFGR_HSIDIV);
+	/* Reset HSIDIV once PLLs are off */
+	CLEAR_BIT(RCC->HSICFGR, RCC_HSICFGR_HSIDIV);
 
-   /* Get Start Tick*/
-   tickstart = HAL_GetTick();
+	/* Get Start Tick*/
+	tickstart = HAL_GetTick();
 
-   /* Wait till HSIDIV is ready */
-   while ((RCC->OCRDYR & RCC_OCRDYR_HSIDIVRDY) == 0U) {
-      if ((HAL_GetTick() - tickstart) > HSI_TIMEOUT_VALUE) {
-         return HAL_TIMEOUT;
-      }
-   }
+	/* Wait till HSIDIV is ready */
+	while ((RCC->OCRDYR & RCC_OCRDYR_HSIDIVRDY) == 0U) {
+		if ((HAL_GetTick() - tickstart) > HSI_TIMEOUT_VALUE) {
+			return HAL_TIMEOUT;
+		}
+	}
 
-   /* Reset HSITRIM value */
-   CLEAR_BIT(RCC->HSICFGR, RCC_HSICFGR_HSITRIM);
+	/* Reset HSITRIM value */
+	CLEAR_BIT(RCC->HSICFGR, RCC_HSICFGR_HSITRIM);
 
-   /* Reset the Oscillator Enable Control registers */
-   WRITE_REG(RCC->OCENCLRR, RCC_OCENCLRR_HSIKERON | RCC_OCENCLRR_CSION |
-                                RCC_OCENCLRR_CSIKERON | RCC_OCENCLRR_DIGBYP |
-                                RCC_OCENCLRR_HSEON | RCC_OCENCLRR_HSEKERON |
-                                RCC_OCENCLRR_HSEBYP);
+	/* Reset the Oscillator Enable Control registers */
+	WRITE_REG(RCC->OCENCLRR,
+		  RCC_OCENCLRR_HSIKERON | RCC_OCENCLRR_CSION |
+			  RCC_OCENCLRR_CSIKERON | RCC_OCENCLRR_DIGBYP |
+			  RCC_OCENCLRR_HSEON | RCC_OCENCLRR_HSEKERON |
+			  RCC_OCENCLRR_HSEBYP);
 
-   /* Clear LSION bit */
-   CLEAR_BIT(RCC->RDLSICR, RCC_RDLSICR_LSION);
+	/* Clear LSION bit */
+	CLEAR_BIT(RCC->RDLSICR, RCC_RDLSICR_LSION);
 
-   /* Reset CSITRIM value */
-   CLEAR_BIT(RCC->CSICFGR, RCC_CSICFGR_CSITRIM);
+	/* Reset CSITRIM value */
+	CLEAR_BIT(RCC->CSICFGR, RCC_CSICFGR_CSITRIM);
 
 #ifdef CORE_CA7
-   /* Reset RCC Clock Source Interrupt Enable Register */
-   CLEAR_BIT(
-       RCC->MP_CIER,
-       (RCC_MP_CIER_LSIRDYIE | RCC_MP_CIER_LSERDYIE | RCC_MP_CIER_HSIRDYIE |
-        RCC_MP_CIER_HSERDYIE | RCC_MP_CIER_CSIRDYIE | RCC_MP_CIER_PLL1DYIE |
-        RCC_MP_CIER_PLL2DYIE | RCC_MP_CIER_PLL3DYIE | RCC_MP_CIER_PLL4DYIE |
-        RCC_MP_CIER_LSECSSIE | RCC_MP_CIER_WKUPIE));
+	/* Reset RCC Clock Source Interrupt Enable Register */
+	CLEAR_BIT(RCC->MP_CIER, (RCC_MP_CIER_LSIRDYIE | RCC_MP_CIER_LSERDYIE |
+				 RCC_MP_CIER_HSIRDYIE | RCC_MP_CIER_HSERDYIE |
+				 RCC_MP_CIER_CSIRDYIE | RCC_MP_CIER_PLL1DYIE |
+				 RCC_MP_CIER_PLL2DYIE | RCC_MP_CIER_PLL3DYIE |
+				 RCC_MP_CIER_PLL4DYIE | RCC_MP_CIER_LSECSSIE |
+				 RCC_MP_CIER_WKUPIE));
 
-   /* Clear all RCC MPU interrupt flags */
-   SET_BIT(RCC->MP_CIFR,
-           (RCC_MP_CIFR_LSIRDYF | RCC_MP_CIFR_LSERDYF | RCC_MP_CIFR_HSIRDYF |
-            RCC_MP_CIFR_HSERDYF | RCC_MP_CIFR_CSIRDYF | RCC_MP_CIFR_PLL1DYF |
-            RCC_MP_CIFR_PLL2DYF | RCC_MP_CIFR_PLL3DYF | RCC_MP_CIFR_PLL4DYF |
-            RCC_MP_CIFR_LSECSSF | RCC_MP_CIFR_WKUPF));
+	/* Clear all RCC MPU interrupt flags */
+	SET_BIT(RCC->MP_CIFR, (RCC_MP_CIFR_LSIRDYF | RCC_MP_CIFR_LSERDYF |
+			       RCC_MP_CIFR_HSIRDYF | RCC_MP_CIFR_HSERDYF |
+			       RCC_MP_CIFR_CSIRDYF | RCC_MP_CIFR_PLL1DYF |
+			       RCC_MP_CIFR_PLL2DYF | RCC_MP_CIFR_PLL3DYF |
+			       RCC_MP_CIFR_PLL4DYF | RCC_MP_CIFR_LSECSSF |
+			       RCC_MP_CIFR_WKUPF));
 
-   /* Clear all RCC MPU Reset Flags */
-   SET_BIT(RCC->MP_RSTSCLRR,
-           (RCC_MP_RSTSCLRR_CSTDBYRSTF | RCC_MP_RSTSCLRR_STP2RSTF |
-            RCC_MP_RSTSCLRR_STDBYRSTF | RCC_MP_RSTSCLRR_IWDG2RSTF |
-            RCC_MP_RSTSCLRR_IWDG1RSTF | RCC_MP_RSTSCLRR_VCPURSTF |
-            RCC_MP_RSTSCLRR_MPSYSRSTF | RCC_MP_RSTSCLRR_VCORERSTF |
-            RCC_MP_RSTSCLRR_HCSSRSTF | RCC_MP_RSTSCLRR_PADRSTF |
-            RCC_MP_RSTSCLRR_BORRSTF | RCC_MP_RSTSCLRR_PORRSTF));
+	/* Clear all RCC MPU Reset Flags */
+	SET_BIT(RCC->MP_RSTSCLRR,
+		(RCC_MP_RSTSCLRR_CSTDBYRSTF | RCC_MP_RSTSCLRR_STP2RSTF |
+		 RCC_MP_RSTSCLRR_STDBYRSTF | RCC_MP_RSTSCLRR_IWDG2RSTF |
+		 RCC_MP_RSTSCLRR_IWDG1RSTF | RCC_MP_RSTSCLRR_VCPURSTF |
+		 RCC_MP_RSTSCLRR_MPSYSRSTF | RCC_MP_RSTSCLRR_VCORERSTF |
+		 RCC_MP_RSTSCLRR_HCSSRSTF | RCC_MP_RSTSCLRR_PADRSTF |
+		 RCC_MP_RSTSCLRR_BORRSTF | RCC_MP_RSTSCLRR_PORRSTF));
 #endif /* CORE_CA7 */
 
-   /* Update the SystemCoreClock global variable */
-   SystemCoreClock = HSI_VALUE;
+	/* Update the SystemCoreClock global variable */
+	SystemCoreClock = HSI_VALUE;
 
-   /* Adapt Systick interrupt period */
-   if (HAL_InitTick(uwTickPrio) != HAL_OK) {
-      return HAL_ERROR;
-   }
+	/* Adapt Systick interrupt period */
+	if (HAL_InitTick(uwTickPrio) != HAL_OK) {
+		return HAL_ERROR;
+	}
 
-   return HAL_OK;
+	return HAL_OK;
 }
 
 /**
@@ -475,291 +477,316 @@ HAL_StatusTypeDef HAL_RCC_DeInit(void)
  * @note   The PLL is not disabled when used as system clock.
  * @retval HAL status
  */
-__weak HAL_StatusTypeDef
-HAL_RCC_OscConfig(RCC_OscInitTypeDef *RCC_OscInitStruct)
+__weak HAL_StatusTypeDef HAL_RCC_OscConfig(RCC_OscInitTypeDef *RCC_OscInitStruct)
 {
-   uint32_t tickstart;
-   HAL_StatusTypeDef result = HAL_ERROR;
+	uint32_t tickstart;
+	HAL_StatusTypeDef result = HAL_ERROR;
 
-   /* Check Null pointer */
-   if (RCC_OscInitStruct == NULL) {
-      return result;
-   }
+	/* Check Null pointer */
+	if (RCC_OscInitStruct == NULL) {
+		return result;
+	}
 
-   /* Check the parameters */
-   assert_param(IS_RCC_OSCILLATORTYPE(RCC_OscInitStruct->OscillatorType));
-   /*------------------------------- HSE Configuration
+	/* Check the parameters */
+	assert_param(IS_RCC_OSCILLATORTYPE(RCC_OscInitStruct->OscillatorType));
+	/*------------------------------- HSE Configuration
     * ------------------------*/
-   if (((RCC_OscInitStruct->OscillatorType) & RCC_OSCILLATORTYPE_HSE) ==
-       RCC_OSCILLATORTYPE_HSE) {
-      /* Check the parameters */
-      assert_param(IS_RCC_HSE(RCC_OscInitStruct->HSEState));
-      /* When the HSE is used somewhere in the system it will not be disabled */
-      if (IS_HSE_IN_USE() == 1U) {
-         if (RCC_OscInitStruct->HSEState != RCC_HSE_ON) {
-            return HAL_ERROR;
-         }
-      } else {
-         /* Configure HSE oscillator */
-         result = HAL_RCC_HSEConfig(RCC_OscInitStruct->HSEState);
-         if (result != HAL_OK) {
-            return result;
-         }
-      }
-   }
-   /*----------------------------- HSI Configuration
+	if (((RCC_OscInitStruct->OscillatorType) & RCC_OSCILLATORTYPE_HSE) ==
+	    RCC_OSCILLATORTYPE_HSE) {
+		/* Check the parameters */
+		assert_param(IS_RCC_HSE(RCC_OscInitStruct->HSEState));
+		/* When the HSE is used somewhere in the system it will not be disabled */
+		if (IS_HSE_IN_USE() == 1U) {
+			if (RCC_OscInitStruct->HSEState != RCC_HSE_ON) {
+				return HAL_ERROR;
+			}
+		} else {
+			/* Configure HSE oscillator */
+			result = HAL_RCC_HSEConfig(RCC_OscInitStruct->HSEState);
+			if (result != HAL_OK) {
+				return result;
+			}
+		}
+	}
+	/*----------------------------- HSI Configuration
     * --------------------------*/
-   if (((RCC_OscInitStruct->OscillatorType) & RCC_OSCILLATORTYPE_HSI) ==
-       RCC_OSCILLATORTYPE_HSI) {
-      /* Check the parameters */
-      assert_param(IS_RCC_HSI(RCC_OscInitStruct->HSIState));
-      assert_param(
-          IS_RCC_HSICALIBRATION_VALUE(RCC_OscInitStruct->HSICalibrationValue));
-      assert_param(IS_RCC_HSIDIV(RCC_OscInitStruct->HSIDivValue));
+	if (((RCC_OscInitStruct->OscillatorType) & RCC_OSCILLATORTYPE_HSI) ==
+	    RCC_OSCILLATORTYPE_HSI) {
+		/* Check the parameters */
+		assert_param(IS_RCC_HSI(RCC_OscInitStruct->HSIState));
+		assert_param(IS_RCC_HSICALIBRATION_VALUE(
+			RCC_OscInitStruct->HSICalibrationValue));
+		assert_param(IS_RCC_HSIDIV(RCC_OscInitStruct->HSIDivValue));
 
-      /* When the HSI is used as system clock it will not disabled */
-      if (IS_HSI_IN_USE() == 1U) {
-         /* When HSI is used as system clock it will not disabled */
-         if (RCC_OscInitStruct->HSIState != RCC_HSI_ON) {
-            return HAL_ERROR;
-         }
-         /* Otherwise, just the calibration is allowed */
-         else {
-            /* Adjusts the Internal High Speed oscillator (HSI) calibration
+		/* When the HSI is used as system clock it will not disabled */
+		if (IS_HSI_IN_USE() == 1U) {
+			/* When HSI is used as system clock it will not disabled */
+			if (RCC_OscInitStruct->HSIState != RCC_HSI_ON) {
+				return HAL_ERROR;
+			}
+			/* Otherwise, just the calibration is allowed */
+			else {
+				/* Adjusts the Internal High Speed oscillator (HSI) calibration
              * value.*/
-            __HAL_RCC_HSI_CALIBRATIONVALUE_ADJUST(
-                RCC_OscInitStruct->HSICalibrationValue);
+				__HAL_RCC_HSI_CALIBRATIONVALUE_ADJUST(
+					RCC_OscInitStruct->HSICalibrationValue);
 
-            /* It is not allowed to change HSIDIV if HSI is currently used as
+				/* It is not allowed to change HSIDIV if HSI is currently used as
              * reference clock for a PLL
              */
-            if (((__HAL_RCC_GET_PLL12_SOURCE() != RCC_PLL12SOURCE_HSI) ||
-                 ((__HAL_RCC_GET_FLAG(RCC_FLAG_PLL1RDY) == 0U) &&
-                  ((__HAL_RCC_GET_FLAG(RCC_FLAG_PLL2RDY) == 0U)))) &&
-                ((__HAL_RCC_GET_PLL3_SOURCE() != RCC_PLL3SOURCE_HSI) ||
-                 (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL3RDY) == 0U)) &&
-                ((__HAL_RCC_GET_PLL4_SOURCE() != RCC_PLL4SOURCE_HSI) ||
-                 (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL4RDY) == 0U))) {
-               /* Update HSIDIV value */
-               __HAL_RCC_HSI_DIV(RCC_OscInitStruct->HSIDivValue);
+				if (((__HAL_RCC_GET_PLL12_SOURCE() !=
+				      RCC_PLL12SOURCE_HSI) ||
+				     ((__HAL_RCC_GET_FLAG(RCC_FLAG_PLL1RDY) ==
+				       0U) &&
+				      ((__HAL_RCC_GET_FLAG(RCC_FLAG_PLL2RDY) ==
+					0U)))) &&
+				    ((__HAL_RCC_GET_PLL3_SOURCE() !=
+				      RCC_PLL3SOURCE_HSI) ||
+				     (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL3RDY) ==
+				      0U)) &&
+				    ((__HAL_RCC_GET_PLL4_SOURCE() !=
+				      RCC_PLL4SOURCE_HSI) ||
+				     (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL4RDY) ==
+				      0U))) {
+					/* Update HSIDIV value */
+					__HAL_RCC_HSI_DIV(
+						RCC_OscInitStruct->HSIDivValue);
 
-               /* Get Start Tick*/
-               tickstart = HAL_GetTick();
+					/* Get Start Tick*/
+					tickstart = HAL_GetTick();
 
-               /* Wait till HSIDIV is ready */
-               while (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) == 0U) {
-                  if ((HAL_GetTick() - tickstart) > HSI_TIMEOUT_VALUE) {
-                     return HAL_TIMEOUT;
-                  }
-               }
-            }
+					/* Wait till HSIDIV is ready */
+					while (__HAL_RCC_GET_FLAG(
+						       RCC_FLAG_HSIDIVRDY) ==
+					       0U) {
+						if ((HAL_GetTick() -
+						     tickstart) >
+						    HSI_TIMEOUT_VALUE) {
+							return HAL_TIMEOUT;
+						}
+					}
+				}
 
-            /* Update the SystemCoreClock global variable */
-            SystemCoreClock = HAL_RCC_GetSystemCoreClockFreq();
+				/* Update the SystemCoreClock global variable */
+				SystemCoreClock =
+					HAL_RCC_GetSystemCoreClockFreq();
 
-            /* Adapt Systick interrupt period */
-            if (HAL_InitTick(uwTickPrio) != HAL_OK) {
-               return HAL_ERROR;
-            }
-         }
-      } else {
-         /* Check the HSI State */
-         if ((RCC_OscInitStruct->HSIState) != RCC_HSI_OFF) {
-            /* Enable the Internal High Speed oscillator (HSI). */
-            __HAL_RCC_HSI_ENABLE();
+				/* Adapt Systick interrupt period */
+				if (HAL_InitTick(uwTickPrio) != HAL_OK) {
+					return HAL_ERROR;
+				}
+			}
+		} else {
+			/* Check the HSI State */
+			if ((RCC_OscInitStruct->HSIState) != RCC_HSI_OFF) {
+				/* Enable the Internal High Speed oscillator (HSI). */
+				__HAL_RCC_HSI_ENABLE();
 
-            /* Get Start Tick*/
-            tickstart = HAL_GetTick();
+				/* Get Start Tick*/
+				tickstart = HAL_GetTick();
 
-            /* Wait till HSI is ready */
-            while (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIRDY) == 0U) {
-               if ((HAL_GetTick() - tickstart) > HSI_TIMEOUT_VALUE) {
-                  return HAL_TIMEOUT;
-               }
-            }
+				/* Wait till HSI is ready */
+				while (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIRDY) ==
+				       0U) {
+					if ((HAL_GetTick() - tickstart) >
+					    HSI_TIMEOUT_VALUE) {
+						return HAL_TIMEOUT;
+					}
+				}
 
-            /* Update HSIDIV value */
-            __HAL_RCC_HSI_DIV(RCC_OscInitStruct->HSIDivValue);
+				/* Update HSIDIV value */
+				__HAL_RCC_HSI_DIV(
+					RCC_OscInitStruct->HSIDivValue);
 
-            /* Get Start Tick*/
-            tickstart = HAL_GetTick();
+				/* Get Start Tick*/
+				tickstart = HAL_GetTick();
 
-            /* Wait till HSIDIV is ready */
-            while (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) == 0U) {
-               if ((HAL_GetTick() - tickstart) > HSI_TIMEOUT_VALUE) {
-                  return HAL_TIMEOUT;
-               }
-            }
+				/* Wait till HSIDIV is ready */
+				while (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) ==
+				       0U) {
+					if ((HAL_GetTick() - tickstart) >
+					    HSI_TIMEOUT_VALUE) {
+						return HAL_TIMEOUT;
+					}
+				}
 
-            /* Adjusts the Internal High Speed oscillator (HSI) calibration
+				/* Adjusts the Internal High Speed oscillator (HSI) calibration
              * value.*/
-            __HAL_RCC_HSI_CALIBRATIONVALUE_ADJUST(
-                RCC_OscInitStruct->HSICalibrationValue);
-         } else {
-            /* Disable the Internal High Speed oscillator (HSI). */
-            __HAL_RCC_HSI_DISABLE();
+				__HAL_RCC_HSI_CALIBRATIONVALUE_ADJUST(
+					RCC_OscInitStruct->HSICalibrationValue);
+			} else {
+				/* Disable the Internal High Speed oscillator (HSI). */
+				__HAL_RCC_HSI_DISABLE();
 
-            /* Get Start Tick*/
-            tickstart = HAL_GetTick();
+				/* Get Start Tick*/
+				tickstart = HAL_GetTick();
 
-            /* Wait till HSI is ready */
-            while (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIRDY) != 0U) {
-               if ((HAL_GetTick() - tickstart) > HSI_TIMEOUT_VALUE) {
-                  return HAL_TIMEOUT;
-               }
-            }
-         }
-      }
-   }
-   /*----------------------------- CSI Configuration
+				/* Wait till HSI is ready */
+				while (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIRDY) !=
+				       0U) {
+					if ((HAL_GetTick() - tickstart) >
+					    HSI_TIMEOUT_VALUE) {
+						return HAL_TIMEOUT;
+					}
+				}
+			}
+		}
+	}
+	/*----------------------------- CSI Configuration
     * --------------------------*/
-   if (((RCC_OscInitStruct->OscillatorType) & RCC_OSCILLATORTYPE_CSI) ==
-       RCC_OSCILLATORTYPE_CSI) {
-      /* Check the parameters */
-      assert_param(IS_RCC_CSI(RCC_OscInitStruct->CSIState));
-      assert_param(
-          IS_RCC_CSICALIBRATION_VALUE(RCC_OscInitStruct->CSICalibrationValue));
+	if (((RCC_OscInitStruct->OscillatorType) & RCC_OSCILLATORTYPE_CSI) ==
+	    RCC_OSCILLATORTYPE_CSI) {
+		/* Check the parameters */
+		assert_param(IS_RCC_CSI(RCC_OscInitStruct->CSIState));
+		assert_param(IS_RCC_CSICALIBRATION_VALUE(
+			RCC_OscInitStruct->CSICalibrationValue));
 
-      /* When the CSI is used as system clock it will not disabled */
-      if (IS_CSI_IN_USE() == 1U) {
-         /* When CSI is used as system clock it will not disabled */
-         if (RCC_OscInitStruct->CSIState != RCC_CSI_ON) {
-            return HAL_ERROR;
-         }
-         /* Otherwise, just the calibration is allowed */
-         else {
-            /* Adjusts the Internal High Speed oscillator (CSI) calibration
+		/* When the CSI is used as system clock it will not disabled */
+		if (IS_CSI_IN_USE() == 1U) {
+			/* When CSI is used as system clock it will not disabled */
+			if (RCC_OscInitStruct->CSIState != RCC_CSI_ON) {
+				return HAL_ERROR;
+			}
+			/* Otherwise, just the calibration is allowed */
+			else {
+				/* Adjusts the Internal High Speed oscillator (CSI) calibration
              * value.*/
-            __HAL_RCC_CSI_CALIBRATIONVALUE_ADJUST(
-                RCC_OscInitStruct->CSICalibrationValue);
-         }
-      } else {
-         /* Check the CSI State */
-         if ((RCC_OscInitStruct->CSIState) != RCC_CSI_OFF) {
-            /* Enable the Internal High Speed oscillator (CSI). */
-            __HAL_RCC_CSI_ENABLE();
+				__HAL_RCC_CSI_CALIBRATIONVALUE_ADJUST(
+					RCC_OscInitStruct->CSICalibrationValue);
+			}
+		} else {
+			/* Check the CSI State */
+			if ((RCC_OscInitStruct->CSIState) != RCC_CSI_OFF) {
+				/* Enable the Internal High Speed oscillator (CSI). */
+				__HAL_RCC_CSI_ENABLE();
 
-            /* Get Start Tick*/
-            tickstart = HAL_GetTick();
+				/* Get Start Tick*/
+				tickstart = HAL_GetTick();
 
-            /* Wait till CSI is ready */
-            while (__HAL_RCC_GET_FLAG(RCC_FLAG_CSIRDY) == 0U) {
-               if ((HAL_GetTick() - tickstart) > CSI_TIMEOUT_VALUE) {
-                  return HAL_TIMEOUT;
-               }
-            }
+				/* Wait till CSI is ready */
+				while (__HAL_RCC_GET_FLAG(RCC_FLAG_CSIRDY) ==
+				       0U) {
+					if ((HAL_GetTick() - tickstart) >
+					    CSI_TIMEOUT_VALUE) {
+						return HAL_TIMEOUT;
+					}
+				}
 
-            /* Adjusts the Internal High Speed oscillator (CSI) calibration
+				/* Adjusts the Internal High Speed oscillator (CSI) calibration
              * value.*/
-            __HAL_RCC_CSI_CALIBRATIONVALUE_ADJUST(
-                RCC_OscInitStruct->CSICalibrationValue);
-         } else {
-            /* Disable the Internal High Speed oscillator (CSI). */
-            __HAL_RCC_CSI_DISABLE();
+				__HAL_RCC_CSI_CALIBRATIONVALUE_ADJUST(
+					RCC_OscInitStruct->CSICalibrationValue);
+			} else {
+				/* Disable the Internal High Speed oscillator (CSI). */
+				__HAL_RCC_CSI_DISABLE();
 
-            /* Get Start Tick*/
-            tickstart = HAL_GetTick();
+				/* Get Start Tick*/
+				tickstart = HAL_GetTick();
 
-            /* Wait till CSI is ready */
-            while (__HAL_RCC_GET_FLAG(RCC_FLAG_CSIRDY) != 0U) {
-               if ((HAL_GetTick() - tickstart) > CSI_TIMEOUT_VALUE) {
-                  return HAL_TIMEOUT;
-               }
-            }
-         }
-      }
-   }
-   /*------------------------------ LSI Configuration
+				/* Wait till CSI is ready */
+				while (__HAL_RCC_GET_FLAG(RCC_FLAG_CSIRDY) !=
+				       0U) {
+					if ((HAL_GetTick() - tickstart) >
+					    CSI_TIMEOUT_VALUE) {
+						return HAL_TIMEOUT;
+					}
+				}
+			}
+		}
+	}
+	/*------------------------------ LSI Configuration
     * -------------------------*/
-   if (((RCC_OscInitStruct->OscillatorType) & RCC_OSCILLATORTYPE_LSI) ==
-       RCC_OSCILLATORTYPE_LSI) {
-      /* Check the parameters */
-      assert_param(IS_RCC_LSI(RCC_OscInitStruct->LSIState));
+	if (((RCC_OscInitStruct->OscillatorType) & RCC_OSCILLATORTYPE_LSI) ==
+	    RCC_OSCILLATORTYPE_LSI) {
+		/* Check the parameters */
+		assert_param(IS_RCC_LSI(RCC_OscInitStruct->LSIState));
 
-      /* Check the LSI State */
-      if ((RCC_OscInitStruct->LSIState) != RCC_LSI_OFF) {
-         /* Enable the Internal Low Speed oscillator (LSI). */
-         __HAL_RCC_LSI_ENABLE();
+		/* Check the LSI State */
+		if ((RCC_OscInitStruct->LSIState) != RCC_LSI_OFF) {
+			/* Enable the Internal Low Speed oscillator (LSI). */
+			__HAL_RCC_LSI_ENABLE();
 
-         /* Get Start Tick*/
-         tickstart = HAL_GetTick();
+			/* Get Start Tick*/
+			tickstart = HAL_GetTick();
 
-         /* Wait till LSI is ready */
-         while (__HAL_RCC_GET_FLAG(RCC_FLAG_LSIRDY) == 0U) {
-            if ((HAL_GetTick() - tickstart) > LSI_TIMEOUT_VALUE) {
-               return HAL_TIMEOUT;
-            }
-         }
-      } else {
-         /* Disable the Internal Low Speed oscillator (LSI). */
-         __HAL_RCC_LSI_DISABLE();
+			/* Wait till LSI is ready */
+			while (__HAL_RCC_GET_FLAG(RCC_FLAG_LSIRDY) == 0U) {
+				if ((HAL_GetTick() - tickstart) >
+				    LSI_TIMEOUT_VALUE) {
+					return HAL_TIMEOUT;
+				}
+			}
+		} else {
+			/* Disable the Internal Low Speed oscillator (LSI). */
+			__HAL_RCC_LSI_DISABLE();
 
-         /* Get Start Tick*/
-         tickstart = HAL_GetTick();
+			/* Get Start Tick*/
+			tickstart = HAL_GetTick();
 
-         /* Wait till LSI is ready */
-         while (__HAL_RCC_GET_FLAG(RCC_FLAG_LSIRDY) != 0U) {
-            if ((HAL_GetTick() - tickstart) > LSI_TIMEOUT_VALUE) {
-               return HAL_TIMEOUT;
-            }
-         }
-      }
-   }
+			/* Wait till LSI is ready */
+			while (__HAL_RCC_GET_FLAG(RCC_FLAG_LSIRDY) != 0U) {
+				if ((HAL_GetTick() - tickstart) >
+				    LSI_TIMEOUT_VALUE) {
+					return HAL_TIMEOUT;
+				}
+			}
+		}
+	}
 
-   /*------------------------------ LSE Configuration
+	/*------------------------------ LSE Configuration
     * -------------------------*/
-   if (((RCC_OscInitStruct->OscillatorType) & RCC_OSCILLATORTYPE_LSE) ==
-       RCC_OSCILLATORTYPE_LSE) {
-      /* Check the parameters */
-      assert_param(IS_RCC_LSE(RCC_OscInitStruct->LSEState));
+	if (((RCC_OscInitStruct->OscillatorType) & RCC_OSCILLATORTYPE_LSE) ==
+	    RCC_OSCILLATORTYPE_LSE) {
+		/* Check the parameters */
+		assert_param(IS_RCC_LSE(RCC_OscInitStruct->LSEState));
 
-      /* Enable write access to Backup domain */
-      SET_BIT(PWR->CR1, PWR_CR1_DBP);
+		/* Enable write access to Backup domain */
+		SET_BIT(PWR->CR1, PWR_CR1_DBP);
 
-      /* Wait for Backup domain Write protection disable */
-      tickstart = HAL_GetTick();
+		/* Wait for Backup domain Write protection disable */
+		tickstart = HAL_GetTick();
 
-      while ((PWR->CR1 & PWR_CR1_DBP) == 0U) {
-         if ((HAL_GetTick() - tickstart) > DBP_TIMEOUT_VALUE) {
-            return HAL_TIMEOUT;
-         }
-      }
+		while ((PWR->CR1 & PWR_CR1_DBP) == 0U) {
+			if ((HAL_GetTick() - tickstart) > DBP_TIMEOUT_VALUE) {
+				return HAL_TIMEOUT;
+			}
+		}
 
-      result = HAL_RCC_LSEConfig(RCC_OscInitStruct->LSEState);
-      if (result != HAL_OK) {
-         return result;
-      }
+		result = HAL_RCC_LSEConfig(RCC_OscInitStruct->LSEState);
+		if (result != HAL_OK) {
+			return result;
+		}
 
-   } /* Close LSE Configuration */
+	} /* Close LSE Configuration */
 
-   /*-------------------------------- PLL Configuration
+	/*-------------------------------- PLL Configuration
     * -----------------------*/
 
-   /* Configure PLL1 */
-   result = RCC_PLL1_Config(&(RCC_OscInitStruct->PLL));
-   if (result != HAL_OK) {
-      return result;
-   }
+	/* Configure PLL1 */
+	result = RCC_PLL1_Config(&(RCC_OscInitStruct->PLL));
+	if (result != HAL_OK) {
+		return result;
+	}
 
-   /* Configure PLL2 */
-   result = RCCEx_PLL2_Config(&(RCC_OscInitStruct->PLL2));
-   if (result != HAL_OK) {
-      return result;
-   }
+	/* Configure PLL2 */
+	result = RCCEx_PLL2_Config(&(RCC_OscInitStruct->PLL2));
+	if (result != HAL_OK) {
+		return result;
+	}
 
-   /* Configure PLL3 */
-   result = RCCEx_PLL3_Config(&(RCC_OscInitStruct->PLL3));
-   if (result != HAL_OK) {
-      return result;
-   }
+	/* Configure PLL3 */
+	result = RCCEx_PLL3_Config(&(RCC_OscInitStruct->PLL3));
+	if (result != HAL_OK) {
+		return result;
+	}
 
-   /* Configure PLL4 */
-   result = RCCEx_PLL4_Config(&(RCC_OscInitStruct->PLL4));
-   if (result != HAL_OK) {
-      return result;
-   }
+	/* Configure PLL4 */
+	result = RCCEx_PLL4_Config(&(RCC_OscInitStruct->PLL4));
+	if (result != HAL_OK) {
+		return result;
+	}
 
-   return HAL_OK;
+	return HAL_OK;
 }
 
 /**
@@ -785,52 +812,52 @@ HAL_RCC_OscConfig(RCC_OscInitTypeDef *RCC_OscInitStruct)
  */
 HAL_StatusTypeDef HAL_RCC_HSEConfig(uint32_t State)
 {
-   uint32_t tickstart;
+	uint32_t tickstart;
 
-   /* Check parameter */
-   assert_param(IS_RCC_HSE(State));
+	/* Check parameter */
+	assert_param(IS_RCC_HSE(State));
 
-   /* Disable HSEON before configuring the HSE --------------*/
-   WRITE_REG(RCC->OCENCLRR, RCC_OCENCLRR_HSEON);
+	/* Disable HSEON before configuring the HSE --------------*/
+	WRITE_REG(RCC->OCENCLRR, RCC_OCENCLRR_HSEON);
 
-   /* Get Start Tick*/
-   tickstart = HAL_GetTick();
+	/* Get Start Tick*/
+	tickstart = HAL_GetTick();
 
-   /* Wait till HSE is disabled */
-   while (__HAL_RCC_GET_FLAG(RCC_FLAG_HSERDY) != 0U) {
-      if ((HAL_GetTick() - tickstart) > HSE_TIMEOUT_VALUE) {
-         return HAL_TIMEOUT;
-      }
-   }
+	/* Wait till HSE is disabled */
+	while (__HAL_RCC_GET_FLAG(RCC_FLAG_HSERDY) != 0U) {
+		if ((HAL_GetTick() - tickstart) > HSE_TIMEOUT_VALUE) {
+			return HAL_TIMEOUT;
+		}
+	}
 
-   /* Clear remaining bits */
-   WRITE_REG(RCC->OCENCLRR, (RCC_OCENCLRR_DIGBYP | RCC_OCENSETR_HSEBYP));
+	/* Clear remaining bits */
+	WRITE_REG(RCC->OCENCLRR, (RCC_OCENCLRR_DIGBYP | RCC_OCENSETR_HSEBYP));
 
-   /* Enable HSE if needed ---------------------------------------*/
-   if (State != RCC_HSE_OFF) {
-      if (State == RCC_HSE_BYPASS) {
-         SET_BIT(RCC->OCENSETR, RCC_OCENSETR_HSEBYP);
-      } else if (State == RCC_HSE_BYPASS_DIG) {
-         SET_BIT(RCC->OCENSETR, RCC_OCENCLRR_DIGBYP);
-         SET_BIT(RCC->OCENSETR, RCC_OCENSETR_HSEBYP);
-      } else {
-         /* Do Nothing */
-      }
-      /* Enable oscillator */
-      SET_BIT(RCC->OCENSETR, RCC_OCENSETR_HSEON);
+	/* Enable HSE if needed ---------------------------------------*/
+	if (State != RCC_HSE_OFF) {
+		if (State == RCC_HSE_BYPASS) {
+			SET_BIT(RCC->OCENSETR, RCC_OCENSETR_HSEBYP);
+		} else if (State == RCC_HSE_BYPASS_DIG) {
+			SET_BIT(RCC->OCENSETR, RCC_OCENCLRR_DIGBYP);
+			SET_BIT(RCC->OCENSETR, RCC_OCENSETR_HSEBYP);
+		} else {
+			/* Do Nothing */
+		}
+		/* Enable oscillator */
+		SET_BIT(RCC->OCENSETR, RCC_OCENSETR_HSEON);
 
-      /* Get Start Tick*/
-      tickstart = HAL_GetTick();
+		/* Get Start Tick*/
+		tickstart = HAL_GetTick();
 
-      /* Wait till HSE is ready */
-      while (__HAL_RCC_GET_FLAG(RCC_FLAG_HSERDY) == 0U) {
-         if ((HAL_GetTick() - tickstart) > HSE_TIMEOUT_VALUE) {
-            return HAL_TIMEOUT;
-         }
-      }
-   }
+		/* Wait till HSE is ready */
+		while (__HAL_RCC_GET_FLAG(RCC_FLAG_HSERDY) == 0U) {
+			if ((HAL_GetTick() - tickstart) > HSE_TIMEOUT_VALUE) {
+				return HAL_TIMEOUT;
+			}
+		}
+	}
 
-   return HAL_OK;
+	return HAL_OK;
 }
 
 /**
@@ -856,95 +883,101 @@ HAL_StatusTypeDef HAL_RCC_HSEConfig(uint32_t State)
  */
 HAL_StatusTypeDef HAL_RCC_LSEConfig(uint32_t State)
 {
-   uint32_t tickstart;
+	uint32_t tickstart;
 
-   /* Check parameter */
-   assert_param(IS_RCC_LSE(State));
+	/* Check parameter */
+	assert_param(IS_RCC_LSE(State));
 
-   /* Turning LSE off is needed before configuring */
-   CLEAR_BIT(RCC->BDCR, RCC_BDCR_LSEON);
+	/* Turning LSE off is needed before configuring */
+	CLEAR_BIT(RCC->BDCR, RCC_BDCR_LSEON);
 
-   /* Get Start Tick*/
-   tickstart = HAL_GetTick();
+	/* Get Start Tick*/
+	tickstart = HAL_GetTick();
 
-   /* Wait till LSE is disabled */
-   while (__HAL_RCC_GET_FLAG(RCC_FLAG_LSERDY) != 0U) {
-      if ((HAL_GetTick() - tickstart) > LSE_TIMEOUT_VALUE) {
-         return HAL_TIMEOUT;
-      }
-   }
+	/* Wait till LSE is disabled */
+	while (__HAL_RCC_GET_FLAG(RCC_FLAG_LSERDY) != 0U) {
+		if ((HAL_GetTick() - tickstart) > LSE_TIMEOUT_VALUE) {
+			return HAL_TIMEOUT;
+		}
+	}
 
-   /* Clear remaining bits */
-   CLEAR_BIT(RCC->BDCR, (RCC_BDCR_LSEBYP | RCC_BDCR_DIGBYP));
+	/* Clear remaining bits */
+	CLEAR_BIT(RCC->BDCR, (RCC_BDCR_LSEBYP | RCC_BDCR_DIGBYP));
 
-   /* Enable LSE if needed */
-   if (State != RCC_LSE_OFF) {
-      if (State == RCC_LSE_BYPASS) {
-         SET_BIT(RCC->BDCR, RCC_BDCR_LSEBYP);
-      } else if (State == RCC_LSE_BYPASS_DIG) {
-         SET_BIT(RCC->BDCR, RCC_BDCR_DIGBYP);
-         SET_BIT(RCC->BDCR, RCC_BDCR_LSEBYP);
-      } else {
-         /* Do Nothing*/
-      }
-      /* Enable oscillator */
-      SET_BIT(RCC->BDCR, RCC_BDCR_LSEON);
+	/* Enable LSE if needed */
+	if (State != RCC_LSE_OFF) {
+		if (State == RCC_LSE_BYPASS) {
+			SET_BIT(RCC->BDCR, RCC_BDCR_LSEBYP);
+		} else if (State == RCC_LSE_BYPASS_DIG) {
+			SET_BIT(RCC->BDCR, RCC_BDCR_DIGBYP);
+			SET_BIT(RCC->BDCR, RCC_BDCR_LSEBYP);
+		} else {
+			/* Do Nothing*/
+		}
+		/* Enable oscillator */
+		SET_BIT(RCC->BDCR, RCC_BDCR_LSEON);
 
-      /* Get Start Tick*/
-      tickstart = HAL_GetTick();
+		/* Get Start Tick*/
+		tickstart = HAL_GetTick();
 
-      /* Wait till LSE is ready */
-      while (__HAL_RCC_GET_FLAG(RCC_FLAG_LSERDY) == 0U) {
-         if ((HAL_GetTick() - tickstart) > LSE_TIMEOUT_VALUE) {
-            return HAL_TIMEOUT;
-         }
-      }
-   } /* Enable LSE if needed */
+		/* Wait till LSE is ready */
+		while (__HAL_RCC_GET_FLAG(RCC_FLAG_LSERDY) == 0U) {
+			if ((HAL_GetTick() - tickstart) > LSE_TIMEOUT_VALUE) {
+				return HAL_TIMEOUT;
+			}
+		}
+	} /* Enable LSE if needed */
 
-   return HAL_OK;
+	return HAL_OK;
 }
 
 HAL_StatusTypeDef RCC_PLL1_Config(const RCC_PLLInitTypeDef *pll1)
 {
-   uint32_t tickstart;
+	uint32_t tickstart;
 
-   /* Check the parameters */
-   assert_param(IS_RCC_PLL(pll1->PLLState));
-   if ((pll1->PLLState) != RCC_PLL_NONE) {
-      /* Check if the PLL is used as system clock or not (MPU, MLAHB, AXISS)*/
-      if (__IS_PLL1_IN_USE() == 0U) /* If not used then */
-      {
-         if ((pll1->PLLState) == RCC_PLL_ON) {
-            /* Check the parameters */
-            assert_param(IS_RCC_PLLMODE(pll1->PLLMODE));
-            assert_param(IS_RCC_PLL12SOURCE(pll1->PLLSource));
-            assert_param(IS_RCC_PLLM1_VALUE(pll1->PLLM));
-            if (pll1->PLLMODE == RCC_PLL_FRACTIONAL) {
-               assert_param(IS_RCC_PLLN1_FRAC_VALUE(pll1->PLLN));
-            } else {
-               assert_param(IS_RCC_PLLN1_INT_VALUE(pll1->PLLN));
-            }
-            assert_param(IS_RCC_PLLP1_VALUE(pll1->PLLP));
-            assert_param(IS_RCC_PLLQ1_VALUE(pll1->PLLQ));
-            assert_param(IS_RCC_PLLR1_VALUE(pll1->PLLR));
+	/* Check the parameters */
+	assert_param(IS_RCC_PLL(pll1->PLLState));
+	if ((pll1->PLLState) != RCC_PLL_NONE) {
+		/* Check if the PLL is used as system clock or not (MPU, MLAHB, AXISS)*/
+		if (__IS_PLL1_IN_USE() == 0U) /* If not used then */
+		{
+			if ((pll1->PLLState) == RCC_PLL_ON) {
+				/* Check the parameters */
+				assert_param(IS_RCC_PLLMODE(pll1->PLLMODE));
+				assert_param(
+					IS_RCC_PLL12SOURCE(pll1->PLLSource));
+				assert_param(IS_RCC_PLLM1_VALUE(pll1->PLLM));
+				if (pll1->PLLMODE == RCC_PLL_FRACTIONAL) {
+					assert_param(IS_RCC_PLLN1_FRAC_VALUE(
+						pll1->PLLN));
+				} else {
+					assert_param(IS_RCC_PLLN1_INT_VALUE(
+						pll1->PLLN));
+				}
+				assert_param(IS_RCC_PLLP1_VALUE(pll1->PLLP));
+				assert_param(IS_RCC_PLLQ1_VALUE(pll1->PLLQ));
+				assert_param(IS_RCC_PLLR1_VALUE(pll1->PLLR));
 
-            /*Disable the post-dividers*/
-            __HAL_RCC_PLL1CLKOUT_DISABLE(RCC_PLL1_DIVP | RCC_PLL1_DIVQ |
-                                         RCC_PLL1_DIVR);
-            /* Disable the main PLL. */
-            __HAL_RCC_PLL1_DISABLE();
+				/*Disable the post-dividers*/
+				__HAL_RCC_PLL1CLKOUT_DISABLE(RCC_PLL1_DIVP |
+							     RCC_PLL1_DIVQ |
+							     RCC_PLL1_DIVR);
+				/* Disable the main PLL. */
+				__HAL_RCC_PLL1_DISABLE();
 
-            /* Get Start Tick*/
-            tickstart = HAL_GetTick();
+				/* Get Start Tick*/
+				tickstart = HAL_GetTick();
 
-            /* Wait till PLL is ready */
-            while (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL1RDY) != 0U) {
-               if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE) {
-                  return HAL_TIMEOUT;
-               }
-            }
+				/* Wait till PLL is ready */
+				while (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL1RDY) !=
+				       0U) {
+					if ((HAL_GetTick() - tickstart) >
+					    PLL_TIMEOUT_VALUE) {
+						return HAL_TIMEOUT;
+					}
+				}
 
-            /*The PLL configuration below must be done before enabling the PLL:
+				/*The PLL configuration below must be done before enabling the PLL:
             -Selection of PLL clock entry (HSI or HSE)
             -Frequency input range (PLLxRGE)
             -Division factors (DIVMx, DIVNx, DIVPx, DIVQx & DIVRx)
@@ -956,95 +989,115 @@ HAL_StatusTypeDef RCC_PLL1_Config(const RCC_PLLInitTypeDef *pll1)
             DIVRxEN) -Fractional Division Enable (PLLxFRACNEN) -Fractional
             Division factor (FRACNx)*/
 
-            /* Do not change pll src if already in use */
-            if (__IS_PLL2_IN_USE() == 1U) {
-               if (pll1->PLLSource != __HAL_RCC_GET_PLL12_SOURCE()) {
-                  return HAL_ERROR;
-               }
-            } else {
-               /* Configure PLL1 and PLL2 clock source */
-               __HAL_RCC_PLL12_SOURCE(pll1->PLLSource);
-            }
+				/* Do not change pll src if already in use */
+				if (__IS_PLL2_IN_USE() == 1U) {
+					if (pll1->PLLSource !=
+					    __HAL_RCC_GET_PLL12_SOURCE()) {
+						return HAL_ERROR;
+					}
+				} else {
+					/* Configure PLL1 and PLL2 clock source */
+					__HAL_RCC_PLL12_SOURCE(pll1->PLLSource);
+				}
 
-            /* Wait till PLL SOURCE is ready */
-            while (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL12SRCRDY) == 0U) {
-               if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE) {
-                  return HAL_TIMEOUT;
-               }
-            }
+				/* Wait till PLL SOURCE is ready */
+				while (__HAL_RCC_GET_FLAG(
+					       RCC_FLAG_PLL12SRCRDY) == 0U) {
+					if ((HAL_GetTick() - tickstart) >
+					    PLL_TIMEOUT_VALUE) {
+						return HAL_TIMEOUT;
+					}
+				}
 
-            /* Configure the PLL1 multiplication and division factors. */
-            __HAL_RCC_PLL1_CONFIG(pll1->PLLM, pll1->PLLN, pll1->PLLP,
-                                  pll1->PLLQ, pll1->PLLR);
+				/* Configure the PLL1 multiplication and division factors. */
+				__HAL_RCC_PLL1_CONFIG(pll1->PLLM, pll1->PLLN,
+						      pll1->PLLP, pll1->PLLQ,
+						      pll1->PLLR);
 
-            /* Configure the Fractional Divider */
-            __HAL_RCC_PLL1FRACV_DISABLE(); /*Set FRACLE to '0' */
-            /* In integer or clock spreading mode the application shall ensure
+				/* Configure the Fractional Divider */
+				__HAL_RCC_PLL1FRACV_DISABLE(); /*Set FRACLE to '0' */
+				/* In integer or clock spreading mode the application shall ensure
              * that a 0 is loaded into the SDM */
-            if ((pll1->PLLMODE == RCC_PLL_SPREAD_SPECTRUM) ||
-                (pll1->PLLMODE == RCC_PLL_INTEGER)) {
-               /* Do not use the fractional divider */
-               __HAL_RCC_PLL1FRACV_CONFIG(0U); /* Set FRACV to '0' */
-            } else {
-               /* Configure PLL  PLL1FRACV  in fractional mode*/
-               __HAL_RCC_PLL1FRACV_CONFIG(pll1->PLLFRACV);
-            }
-            __HAL_RCC_PLL1FRACV_ENABLE(); /* Set FRACLE to 1 */
+				if ((pll1->PLLMODE ==
+				     RCC_PLL_SPREAD_SPECTRUM) ||
+				    (pll1->PLLMODE == RCC_PLL_INTEGER)) {
+					/* Do not use the fractional divider */
+					__HAL_RCC_PLL1FRACV_CONFIG(
+						0U); /* Set FRACV to '0' */
+				} else {
+					/* Configure PLL  PLL1FRACV  in fractional mode*/
+					__HAL_RCC_PLL1FRACV_CONFIG(
+						pll1->PLLFRACV);
+				}
+				__HAL_RCC_PLL1FRACV_ENABLE(); /* Set FRACLE to 1 */
 
-            /* Configure the Spread Control */
-            if (pll1->PLLMODE == RCC_PLL_SPREAD_SPECTRUM) {
-               assert_param(IS_RCC_INC_STEP(pll1->INC_STEP));
-               assert_param(IS_RCC_SSCG_MODE(pll1->SSCG_MODE));
-               assert_param(IS_RCC_RPDFN_DIS(pll1->RPDFN_DIS));
-               assert_param(IS_RCC_TPDFN_DIS(pll1->TPDFN_DIS));
-               assert_param(IS_RCC_MOD_PER(pll1->MOD_PER));
+				/* Configure the Spread Control */
+				if (pll1->PLLMODE == RCC_PLL_SPREAD_SPECTRUM) {
+					assert_param(IS_RCC_INC_STEP(
+						pll1->INC_STEP));
+					assert_param(IS_RCC_SSCG_MODE(
+						pll1->SSCG_MODE));
+					assert_param(IS_RCC_RPDFN_DIS(
+						pll1->RPDFN_DIS));
+					assert_param(IS_RCC_TPDFN_DIS(
+						pll1->TPDFN_DIS));
+					assert_param(
+						IS_RCC_MOD_PER(pll1->MOD_PER));
 
-               __HAL_RCC_PLL1CSGCONFIG(pll1->MOD_PER, pll1->TPDFN_DIS,
-                                       pll1->RPDFN_DIS, pll1->SSCG_MODE,
-                                       pll1->INC_STEP);
+					__HAL_RCC_PLL1CSGCONFIG(pll1->MOD_PER,
+								pll1->TPDFN_DIS,
+								pll1->RPDFN_DIS,
+								pll1->SSCG_MODE,
+								pll1->INC_STEP);
 
-               __HAL_RCC_PLL1_SSMODE_ENABLE();
-            } else {
-               __HAL_RCC_PLL1_SSMODE_DISABLE();
-            }
+					__HAL_RCC_PLL1_SSMODE_ENABLE();
+				} else {
+					__HAL_RCC_PLL1_SSMODE_DISABLE();
+				}
 
-            /* Enable the PLL1. */
-            __HAL_RCC_PLL1_ENABLE();
+				/* Enable the PLL1. */
+				__HAL_RCC_PLL1_ENABLE();
 
-            /* Get Start Tick*/
-            tickstart = HAL_GetTick();
+				/* Get Start Tick*/
+				tickstart = HAL_GetTick();
 
-            /* Wait till PLL is ready */
-            while (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL1RDY) == 0U) {
-               if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE) {
-                  return HAL_TIMEOUT;
-               }
-            }
-            /* Enable post-dividers */
-            __HAL_RCC_PLL1CLKOUT_ENABLE(RCC_PLL1_DIVP | RCC_PLL1_DIVQ |
-                                        RCC_PLL1_DIVR);
-         } else {
-            /*Disable the post-dividers*/
-            __HAL_RCC_PLL1CLKOUT_DISABLE(RCC_PLL1_DIVP | RCC_PLL1_DIVQ |
-                                         RCC_PLL1_DIVR);
-            /* Disable the PLL1. */
-            __HAL_RCC_PLL1_DISABLE();
+				/* Wait till PLL is ready */
+				while (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL1RDY) ==
+				       0U) {
+					if ((HAL_GetTick() - tickstart) >
+					    PLL_TIMEOUT_VALUE) {
+						return HAL_TIMEOUT;
+					}
+				}
+				/* Enable post-dividers */
+				__HAL_RCC_PLL1CLKOUT_ENABLE(RCC_PLL1_DIVP |
+							    RCC_PLL1_DIVQ |
+							    RCC_PLL1_DIVR);
+			} else {
+				/*Disable the post-dividers*/
+				__HAL_RCC_PLL1CLKOUT_DISABLE(RCC_PLL1_DIVP |
+							     RCC_PLL1_DIVQ |
+							     RCC_PLL1_DIVR);
+				/* Disable the PLL1. */
+				__HAL_RCC_PLL1_DISABLE();
 
-            /* Get Start Tick*/
-            tickstart = HAL_GetTick();
+				/* Get Start Tick*/
+				tickstart = HAL_GetTick();
 
-            /* Wait till PLL is ready */
-            while (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL1RDY) != 0U) {
-               if ((HAL_GetTick() - tickstart) > PLL_TIMEOUT_VALUE) {
-                  return HAL_TIMEOUT;
-               }
-            }
-         }
-      } else {
-         return HAL_ERROR;
-      }
-   }
-   return HAL_OK;
+				/* Wait till PLL is ready */
+				while (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL1RDY) !=
+				       0U) {
+					if ((HAL_GetTick() - tickstart) >
+					    PLL_TIMEOUT_VALUE) {
+						return HAL_TIMEOUT;
+					}
+				}
+			}
+		} else {
+			return HAL_ERROR;
+		}
+	}
+	return HAL_OK;
 }
 
 /**
@@ -1076,382 +1129,391 @@ HAL_StatusTypeDef RCC_PLL1_Config(const RCC_PLLInitTypeDef *pll1)
 HAL_StatusTypeDef
 HAL_RCC_ClockConfig(const RCC_ClkInitTypeDef *RCC_ClkInitStruct)
 {
+	HAL_StatusTypeDef status;
+	uint32_t tickstart;
 
-   HAL_StatusTypeDef status;
-   uint32_t tickstart;
+	/* Check Null pointer */
+	if (RCC_ClkInitStruct == NULL) {
+		return HAL_ERROR;
+	}
 
-   /* Check Null pointer */
-   if (RCC_ClkInitStruct == NULL) {
-      return HAL_ERROR;
-   }
+	assert_param(IS_RCC_CLOCKTYPETYPE(RCC_ClkInitStruct->ClockType));
 
-   assert_param(IS_RCC_CLOCKTYPETYPE(RCC_ClkInitStruct->ClockType));
+	/* Configure MPU block if needed */
+	if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_MPU) ==
+	    RCC_CLOCKTYPE_MPU) {
+		status = RCC_MPUConfig(&(RCC_ClkInitStruct->MPUInit));
+		if (status != HAL_OK) {
+			return status;
+		}
+	}
 
-   /* Configure MPU block if needed */
-   if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_MPU) ==
-       RCC_CLOCKTYPE_MPU) {
-      status = RCC_MPUConfig(&(RCC_ClkInitStruct->MPUInit));
-      if (status != HAL_OK) {
-         return status;
-      }
-   }
+	/* Configure AXISS block if needed */
+	if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_ACLK) ==
+	    RCC_CLOCKTYPE_ACLK) {
+		status = RCC_AXISSConfig(&(RCC_ClkInitStruct->AXISSInit));
+		if (status != HAL_OK) {
+			return status;
+		}
+	}
 
-   /* Configure AXISS block if needed */
-   if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_ACLK) ==
-       RCC_CLOCKTYPE_ACLK) {
-      status = RCC_AXISSConfig(&(RCC_ClkInitStruct->AXISSInit));
-      if (status != HAL_OK) {
-         return status;
-      }
-   }
+	/* Configure MLAHB block if needed */
+	if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_HCLK) ==
+	    RCC_CLOCKTYPE_HCLK) {
+		status = RCC_MLAHBConfig(&(RCC_ClkInitStruct->MLAHBInit));
+		if (status != HAL_OK) {
+			return status;
+		}
+	}
 
-   /* Configure MLAHB block if needed */
-   if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_HCLK) ==
-       RCC_CLOCKTYPE_HCLK) {
-      status = RCC_MLAHBConfig(&(RCC_ClkInitStruct->MLAHBInit));
-      if (status != HAL_OK) {
-         return status;
-      }
-   }
+	/* Configure APB4 divisor if needed */
+	if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_PCLK4) ==
+	    RCC_CLOCKTYPE_PCLK4) {
+		assert_param(IS_RCC_APB4DIV(RCC_ClkInitStruct->APB4_Div));
+		/* Set APB4 division factor */
+		__HAL_RCC_APB4_DIV(RCC_ClkInitStruct->APB4_Div);
 
-   /* Configure APB4 divisor if needed */
-   if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_PCLK4) ==
-       RCC_CLOCKTYPE_PCLK4) {
-      assert_param(IS_RCC_APB4DIV(RCC_ClkInitStruct->APB4_Div));
-      /* Set APB4 division factor */
-      __HAL_RCC_APB4_DIV(RCC_ClkInitStruct->APB4_Div);
+		/* Get Start Tick*/
+		tickstart = HAL_GetTick();
 
-      /* Get Start Tick*/
-      tickstart = HAL_GetTick();
+		/* Wait till APB4 is ready */
+		while (__HAL_RCC_GET_FLAG(RCC_FLAG_APB4DIVRDY) == 0U) {
+			if ((HAL_GetTick() - tickstart) >
+			    CLOCKSWITCH_TIMEOUT_VALUE) {
+				return HAL_TIMEOUT;
+			}
+		}
+	}
 
-      /* Wait till APB4 is ready */
-      while (__HAL_RCC_GET_FLAG(RCC_FLAG_APB4DIVRDY) == 0U) {
-         if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
-            return HAL_TIMEOUT;
-         }
-      }
-   }
+	/* Configure APB5 divisor if needed */
+	if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_PCLK5) ==
+	    RCC_CLOCKTYPE_PCLK5) {
+		assert_param(IS_RCC_APB5DIV(RCC_ClkInitStruct->APB5_Div));
+		/* Set APB5 division factor */
+		__HAL_RCC_APB5_DIV(RCC_ClkInitStruct->APB5_Div);
 
-   /* Configure APB5 divisor if needed */
-   if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_PCLK5) ==
-       RCC_CLOCKTYPE_PCLK5) {
-      assert_param(IS_RCC_APB5DIV(RCC_ClkInitStruct->APB5_Div));
-      /* Set APB5 division factor */
-      __HAL_RCC_APB5_DIV(RCC_ClkInitStruct->APB5_Div);
+		/* Get Start Tick*/
+		tickstart = HAL_GetTick();
 
-      /* Get Start Tick*/
-      tickstart = HAL_GetTick();
+		/* Wait till APB5 is ready */
+		while (__HAL_RCC_GET_FLAG(RCC_FLAG_APB5DIVRDY) == 0U) {
+			if ((HAL_GetTick() - tickstart) >
+			    CLOCKSWITCH_TIMEOUT_VALUE) {
+				return HAL_TIMEOUT;
+			}
+		}
+	}
 
-      /* Wait till APB5 is ready */
-      while (__HAL_RCC_GET_FLAG(RCC_FLAG_APB5DIVRDY) == 0U) {
-         if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
-            return HAL_TIMEOUT;
-         }
-      }
-   }
+	/* Configure APB1 divisor if needed */
+	if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_PCLK1) ==
+	    RCC_CLOCKTYPE_PCLK1) {
+		assert_param(IS_RCC_APB1DIV(RCC_ClkInitStruct->APB1_Div));
+		/* Set APB1 division factor */
+		__HAL_RCC_APB1_DIV(RCC_ClkInitStruct->APB1_Div);
 
-   /* Configure APB1 divisor if needed */
-   if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_PCLK1) ==
-       RCC_CLOCKTYPE_PCLK1) {
-      assert_param(IS_RCC_APB1DIV(RCC_ClkInitStruct->APB1_Div));
-      /* Set APB1 division factor */
-      __HAL_RCC_APB1_DIV(RCC_ClkInitStruct->APB1_Div);
+		/* Get Start Tick*/
+		tickstart = HAL_GetTick();
 
-      /* Get Start Tick*/
-      tickstart = HAL_GetTick();
+		/* Wait till APB1 is ready */
+		while (__HAL_RCC_GET_FLAG(RCC_FLAG_APB1DIVRDY) == 0U) {
+			if ((HAL_GetTick() - tickstart) >
+			    CLOCKSWITCH_TIMEOUT_VALUE) {
+				return HAL_TIMEOUT;
+			}
+		}
+	}
 
-      /* Wait till APB1 is ready */
-      while (__HAL_RCC_GET_FLAG(RCC_FLAG_APB1DIVRDY) == 0U) {
-         if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
-            return HAL_TIMEOUT;
-         }
-      }
-   }
+	/* Configure APB2 divisor if needed */
+	if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_PCLK2) ==
+	    RCC_CLOCKTYPE_PCLK2) {
+		assert_param(IS_RCC_APB2DIV(RCC_ClkInitStruct->APB2_Div));
+		/* Set APB2 division factor */
+		__HAL_RCC_APB2_DIV(RCC_ClkInitStruct->APB2_Div);
 
-   /* Configure APB2 divisor if needed */
-   if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_PCLK2) ==
-       RCC_CLOCKTYPE_PCLK2) {
-      assert_param(IS_RCC_APB2DIV(RCC_ClkInitStruct->APB2_Div));
-      /* Set APB2 division factor */
-      __HAL_RCC_APB2_DIV(RCC_ClkInitStruct->APB2_Div);
+		/* Get Start Tick*/
+		tickstart = HAL_GetTick();
 
-      /* Get Start Tick*/
-      tickstart = HAL_GetTick();
+		/* Wait till APB2 is ready */
+		while (__HAL_RCC_GET_FLAG(RCC_FLAG_APB2DIVRDY) == 0U) {
+			if ((HAL_GetTick() - tickstart) >
+			    CLOCKSWITCH_TIMEOUT_VALUE) {
+				return HAL_TIMEOUT;
+			}
+		}
+	}
 
-      /* Wait till APB2 is ready */
-      while (__HAL_RCC_GET_FLAG(RCC_FLAG_APB2DIVRDY) == 0U) {
-         if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
-            return HAL_TIMEOUT;
-         }
-      }
-   }
+	/* Configure APB3 divisor if needed */
+	if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_PCLK3) ==
+	    RCC_CLOCKTYPE_PCLK3) {
+		assert_param(IS_RCC_APB3DIV(RCC_ClkInitStruct->APB3_Div));
+		/* Set APB3 division factor */
+		__HAL_RCC_APB3_DIV(RCC_ClkInitStruct->APB3_Div);
 
-   /* Configure APB3 divisor if needed */
-   if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_PCLK3) ==
-       RCC_CLOCKTYPE_PCLK3) {
-      assert_param(IS_RCC_APB3DIV(RCC_ClkInitStruct->APB3_Div));
-      /* Set APB3 division factor */
-      __HAL_RCC_APB3_DIV(RCC_ClkInitStruct->APB3_Div);
+		/* Get Start Tick*/
+		tickstart = HAL_GetTick();
 
-      /* Get Start Tick*/
-      tickstart = HAL_GetTick();
-
-      /* Wait till APB3 is ready */
-      while (__HAL_RCC_GET_FLAG(RCC_FLAG_APB3DIVRDY) == 0U) {
-         if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
-            return HAL_TIMEOUT;
-         }
-      }
-   }
+		/* Wait till APB3 is ready */
+		while (__HAL_RCC_GET_FLAG(RCC_FLAG_APB3DIVRDY) == 0U) {
+			if ((HAL_GetTick() - tickstart) >
+			    CLOCKSWITCH_TIMEOUT_VALUE) {
+				return HAL_TIMEOUT;
+			}
+		}
+	}
 
 #if defined(RCC_APB6DIVR_APB6DIV)
-   /* Configure APB6 divisor if needed */
-   if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_PCLK6) ==
-       RCC_CLOCKTYPE_PCLK6) {
-      assert_param(IS_RCC_APB6DIV(RCC_ClkInitStruct->APB6_Div));
-      /* Set APB6 division factor */
-      __HAL_RCC_APB6_DIV(RCC_ClkInitStruct->APB6_Div);
+	/* Configure APB6 divisor if needed */
+	if ((RCC_ClkInitStruct->ClockType & RCC_CLOCKTYPE_PCLK6) ==
+	    RCC_CLOCKTYPE_PCLK6) {
+		assert_param(IS_RCC_APB6DIV(RCC_ClkInitStruct->APB6_Div));
+		/* Set APB6 division factor */
+		__HAL_RCC_APB6_DIV(RCC_ClkInitStruct->APB6_Div);
 
-      /* Get Start Tick*/
-      tickstart = HAL_GetTick();
+		/* Get Start Tick*/
+		tickstart = HAL_GetTick();
 
-      /* Wait till APB6 is ready */
-      while (__HAL_RCC_GET_FLAG(RCC_FLAG_APB6DIVRDY) == 0U) {
-         if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
-            return HAL_TIMEOUT;
-         }
-      }
-   }
+		/* Wait till APB6 is ready */
+		while (__HAL_RCC_GET_FLAG(RCC_FLAG_APB6DIVRDY) == 0U) {
+			if ((HAL_GetTick() - tickstart) >
+			    CLOCKSWITCH_TIMEOUT_VALUE) {
+				return HAL_TIMEOUT;
+			}
+		}
+	}
 #endif /* RCC_APB6DIVR_APB6DIV */
-   return HAL_OK;
+	return HAL_OK;
 }
 
 HAL_StatusTypeDef RCC_MPUConfig(const RCC_MPUInitTypeDef *RCC_MPUInitStruct)
 {
-   uint32_t tickstart;
+	uint32_t tickstart;
 
-   assert_param(IS_RCC_MPUSOURCE(RCC_MPUInitStruct->MPU_Clock));
+	assert_param(IS_RCC_MPUSOURCE(RCC_MPUInitStruct->MPU_Clock));
 
-   /* Ensure clock source is ready*/
-   switch (RCC_MPUInitStruct->MPU_Clock) {
-      case (RCC_MPUSOURCE_HSI): {
-         /* Check the HSI ready flag */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIRDY) == 0U) {
-            return HAL_ERROR;
-         }
-         break;
-      }
+	/* Ensure clock source is ready*/
+	switch (RCC_MPUInitStruct->MPU_Clock) {
+	case (RCC_MPUSOURCE_HSI): {
+		/* Check the HSI ready flag */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIRDY) == 0U) {
+			return HAL_ERROR;
+		}
+		break;
+	}
 
-      case (RCC_MPUSOURCE_HSE): {
-         /* Check the HSE ready flag */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSERDY) == 0U) {
-            return HAL_ERROR;
-         }
-         break;
-      }
+	case (RCC_MPUSOURCE_HSE): {
+		/* Check the HSE ready flag */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSERDY) == 0U) {
+			return HAL_ERROR;
+		}
+		break;
+	}
 
-      case (RCC_MPUSOURCE_PLL1): {
-         /* Check the PLL1 ready flag */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL1RDY) == 0U) {
-            return HAL_ERROR;
-         }
-         break;
-      }
+	case (RCC_MPUSOURCE_PLL1): {
+		/* Check the PLL1 ready flag */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL1RDY) == 0U) {
+			return HAL_ERROR;
+		}
+		break;
+	}
 
-      case (RCC_MPUSOURCE_MPUDIV): {
-         assert_param(IS_RCC_MPUDIV(RCC_MPUInitStruct->MPU_Div));
+	case (RCC_MPUSOURCE_MPUDIV): {
+		assert_param(IS_RCC_MPUDIV(RCC_MPUInitStruct->MPU_Div));
 
-         /* Check the PLL1 ready flag (as PLL1_P is the MPUDIV source */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL1RDY) == 0U) {
-            return HAL_ERROR;
-         }
+		/* Check the PLL1 ready flag (as PLL1_P is the MPUDIV source */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL1RDY) == 0U) {
+			return HAL_ERROR;
+		}
 
-         /* Set MPU division factor */
-         __HAL_RCC_MPU_DIV(RCC_MPUInitStruct->MPU_Div);
+		/* Set MPU division factor */
+		__HAL_RCC_MPU_DIV(RCC_MPUInitStruct->MPU_Div);
 
-         break;
-      }
+		break;
+	}
 
-      default:
-         /* This case is impossible */
-         return HAL_ERROR;
-         break;
-   }
+	default:
+		/* This case is impossible */
+		return HAL_ERROR;
+		break;
+	}
 
-   /* Set MPU clock source */
-   __HAL_RCC_MPU_SOURCE(RCC_MPUInitStruct->MPU_Clock);
+	/* Set MPU clock source */
+	__HAL_RCC_MPU_SOURCE(RCC_MPUInitStruct->MPU_Clock);
 
-   /* Get Start Tick*/
-   tickstart = HAL_GetTick();
+	/* Get Start Tick*/
+	tickstart = HAL_GetTick();
 
-   /* Wait till MPU is ready */
-   while (__HAL_RCC_GET_FLAG(RCC_FLAG_MPUSRCRDY) == 0U) {
-      if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
-         return HAL_TIMEOUT;
-      }
-   }
+	/* Wait till MPU is ready */
+	while (__HAL_RCC_GET_FLAG(RCC_FLAG_MPUSRCRDY) == 0U) {
+		if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
+			return HAL_TIMEOUT;
+		}
+	}
 #ifdef CORE_CA7
-   /* Update the SystemCoreClock global variable */
-   SystemCoreClock = HAL_RCC_GetSystemCoreClockFreq();
+	/* Update the SystemCoreClock global variable */
+	SystemCoreClock = HAL_RCC_GetSystemCoreClockFreq();
 
-   /* Configure the source of time base considering new system clocks settings*/
-   return HAL_InitTick(uwTickPrio);
+	/* Configure the source of time base considering new system clocks settings*/
+	return HAL_InitTick(uwTickPrio);
 #endif /* CORE_CA7 */
 
-   return HAL_OK;
+	return HAL_OK;
 }
 
 HAL_StatusTypeDef
 RCC_AXISSConfig(const RCC_AXISSInitTypeDef *RCC_AXISSInitStruct)
 {
-   uint32_t tickstart;
+	uint32_t tickstart;
 
-   assert_param(IS_RCC_AXISSOURCE(RCC_AXISSInitStruct->AXI_Clock));
-   assert_param(IS_RCC_AXIDIV(RCC_AXISSInitStruct->AXI_Div));
+	assert_param(IS_RCC_AXISSOURCE(RCC_AXISSInitStruct->AXI_Clock));
+	assert_param(IS_RCC_AXIDIV(RCC_AXISSInitStruct->AXI_Div));
 
-   /* Ensure clock source is ready*/
-   switch (RCC_AXISSInitStruct->AXI_Clock) {
-      case (RCC_AXISSOURCE_HSI): {
-         /* Check the HSI ready flag */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIRDY) == 0U) {
-            return HAL_ERROR;
-         }
-         break;
-      }
+	/* Ensure clock source is ready*/
+	switch (RCC_AXISSInitStruct->AXI_Clock) {
+	case (RCC_AXISSOURCE_HSI): {
+		/* Check the HSI ready flag */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIRDY) == 0U) {
+			return HAL_ERROR;
+		}
+		break;
+	}
 
-      case (RCC_AXISSOURCE_HSE): {
-         /* Check the HSI ready flag */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSERDY) == 0U) {
-            return HAL_ERROR;
-         }
-         break;
-      }
+	case (RCC_AXISSOURCE_HSE): {
+		/* Check the HSI ready flag */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSERDY) == 0U) {
+			return HAL_ERROR;
+		}
+		break;
+	}
 
-      case (RCC_AXISSOURCE_PLL2): {
-         /* Check the HSI ready flag */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL2RDY) == 0U) {
-            return HAL_ERROR;
-         }
-         break;
-      }
+	case (RCC_AXISSOURCE_PLL2): {
+		/* Check the HSI ready flag */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL2RDY) == 0U) {
+			return HAL_ERROR;
+		}
+		break;
+	}
 
-      default: break;
-   }
+	default:
+		break;
+	}
 
-   /* Set AXISS clock source */
-   __HAL_RCC_AXISS_SOURCE(RCC_AXISSInitStruct->AXI_Clock);
+	/* Set AXISS clock source */
+	__HAL_RCC_AXISS_SOURCE(RCC_AXISSInitStruct->AXI_Clock);
 
-   if (RCC_AXISSInitStruct->AXI_Clock != RCC_AXISSOURCE_OFF) {
-      /* Get Start Tick*/
-      tickstart = HAL_GetTick();
+	if (RCC_AXISSInitStruct->AXI_Clock != RCC_AXISSOURCE_OFF) {
+		/* Get Start Tick*/
+		tickstart = HAL_GetTick();
 
-      /* Wait till AXISS is ready */
-      while (__HAL_RCC_GET_FLAG(RCC_FLAG_AXISSRCRDY) == 0U) {
-         if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
-            return HAL_TIMEOUT;
-         }
-      }
-   } else {
-      /* RCC_AXISSOURCE_OFF case */
-      /* Get Start Tick*/
-      tickstart = HAL_GetTick();
+		/* Wait till AXISS is ready */
+		while (__HAL_RCC_GET_FLAG(RCC_FLAG_AXISSRCRDY) == 0U) {
+			if ((HAL_GetTick() - tickstart) >
+			    CLOCKSWITCH_TIMEOUT_VALUE) {
+				return HAL_TIMEOUT;
+			}
+		}
+	} else {
+		/* RCC_AXISSOURCE_OFF case */
+		/* Get Start Tick*/
+		tickstart = HAL_GetTick();
 
-      /* Wait till AXISS is ready */
-      while (__HAL_RCC_GET_FLAG(RCC_FLAG_AXISSRCRDY) != 0U) {
-         if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
-            return HAL_TIMEOUT;
-         }
-      }
-   }
+		/* Wait till AXISS is ready */
+		while (__HAL_RCC_GET_FLAG(RCC_FLAG_AXISSRCRDY) != 0U) {
+			if ((HAL_GetTick() - tickstart) >
+			    CLOCKSWITCH_TIMEOUT_VALUE) {
+				return HAL_TIMEOUT;
+			}
+		}
+	}
 
-   /* Set AXISS division factor */
-   __HAL_RCC_AXI_DIV(RCC_AXISSInitStruct->AXI_Div);
+	/* Set AXISS division factor */
+	__HAL_RCC_AXI_DIV(RCC_AXISSInitStruct->AXI_Div);
 
-   /* Get Start Tick*/
-   tickstart = HAL_GetTick();
+	/* Get Start Tick*/
+	tickstart = HAL_GetTick();
 
-   /* Wait till AXISS is ready */
-   while (__HAL_RCC_GET_FLAG(RCC_FLAG_AXIDIVRDY) == 0U) {
-      if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
-         return HAL_TIMEOUT;
-      }
-   }
+	/* Wait till AXISS is ready */
+	while (__HAL_RCC_GET_FLAG(RCC_FLAG_AXIDIVRDY) == 0U) {
+		if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
+			return HAL_TIMEOUT;
+		}
+	}
 
-   return HAL_OK;
+	return HAL_OK;
 }
 
 HAL_StatusTypeDef RCC_MLAHBConfig(const RCC_MLAHBInitTypeDef *MLAHBInitStruct)
 {
-   uint32_t tickstart;
+	uint32_t tickstart;
 
-   assert_param(IS_RCC_MLAHBSSOURCE(MLAHBInitStruct->MLAHB_Clock));
-   assert_param(IS_RCC_MLAHBDIV(MLAHBInitStruct->MLAHB_Div));
+	assert_param(IS_RCC_MLAHBSSOURCE(MLAHBInitStruct->MLAHB_Clock));
+	assert_param(IS_RCC_MLAHBDIV(MLAHBInitStruct->MLAHB_Div));
 
-   /* Ensure clock source is ready*/
-   switch (MLAHBInitStruct->MLAHB_Clock) {
-      case (RCC_MLAHBSSOURCE_HSI): {
-         /* Check the HSI ready flag */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIRDY) == 0U) {
-            return HAL_ERROR;
-         }
-         break;
-      }
+	/* Ensure clock source is ready*/
+	switch (MLAHBInitStruct->MLAHB_Clock) {
+	case (RCC_MLAHBSSOURCE_HSI): {
+		/* Check the HSI ready flag */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIRDY) == 0U) {
+			return HAL_ERROR;
+		}
+		break;
+	}
 
-      case (RCC_MLAHBSSOURCE_HSE): {
-         /* Check the HSE ready flag */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSERDY) == 0U) {
-            return HAL_ERROR;
-         }
-         break;
-      }
+	case (RCC_MLAHBSSOURCE_HSE): {
+		/* Check the HSE ready flag */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSERDY) == 0U) {
+			return HAL_ERROR;
+		}
+		break;
+	}
 
-      case (RCC_MLAHBSSOURCE_CSI): {
-         /* Check the HSI ready flag */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_CSIRDY) == 0U) {
-            return HAL_ERROR;
-         }
-         break;
-      }
+	case (RCC_MLAHBSSOURCE_CSI): {
+		/* Check the HSI ready flag */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_CSIRDY) == 0U) {
+			return HAL_ERROR;
+		}
+		break;
+	}
 
-      case (RCC_MLAHBSSOURCE_PLL3): {
-         /* Check the HSI ready flag */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL3RDY) == 0U) {
-            return HAL_ERROR;
-         }
-         break;
-      }
+	case (RCC_MLAHBSSOURCE_PLL3): {
+		/* Check the HSI ready flag */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_PLL3RDY) == 0U) {
+			return HAL_ERROR;
+		}
+		break;
+	}
 
-      default: break;
-   }
+	default:
+		break;
+	}
 
-   /* Set MLAHB clock source */
-   __HAL_RCC_MLAHB_SOURCE(MLAHBInitStruct->MLAHB_Clock);
+	/* Set MLAHB clock source */
+	__HAL_RCC_MLAHB_SOURCE(MLAHBInitStruct->MLAHB_Clock);
 
-   /* Get Start Tick*/
-   tickstart = HAL_GetTick();
+	/* Get Start Tick*/
+	tickstart = HAL_GetTick();
 
-   /* Wait till MLAHB is ready */
+	/* Wait till MLAHB is ready */
 
-   while (__HAL_RCC_GET_FLAG(RCC_FLAG_MLAHBSSRCRDY) == 0U) {
-      if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
-         return HAL_TIMEOUT;
-      }
-   }
+	while (__HAL_RCC_GET_FLAG(RCC_FLAG_MLAHBSSRCRDY) == 0U) {
+		if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
+			return HAL_TIMEOUT;
+		}
+	}
 
-   /* Set MLAHB division factor */
-   __HAL_RCC_MLAHB_DIV(MLAHBInitStruct->MLAHB_Div);
+	/* Set MLAHB division factor */
+	__HAL_RCC_MLAHB_DIV(MLAHBInitStruct->MLAHB_Div);
 
-   /* Get Start Tick*/
-   tickstart = HAL_GetTick();
+	/* Get Start Tick*/
+	tickstart = HAL_GetTick();
 
-   /* Wait till MLAHB is ready */
-   while (__HAL_RCC_GET_FLAG(RCC_FLAG_MLAHBDIVRDY) == 0U) {
-      if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
-         return HAL_TIMEOUT;
-      }
-   }
+	/* Wait till MLAHB is ready */
+	while (__HAL_RCC_GET_FLAG(RCC_FLAG_MLAHBDIVRDY) == 0U) {
+		if ((HAL_GetTick() - tickstart) > CLOCKSWITCH_TIMEOUT_VALUE) {
+			return HAL_TIMEOUT;
+		}
+	}
 
-   return HAL_OK;
+	return HAL_OK;
 }
 
 /**
@@ -1502,29 +1564,29 @@ HAL_StatusTypeDef RCC_MLAHBConfig(const RCC_MLAHBInitTypeDef *MLAHBInitStruct)
  * @retval None
  */
 void HAL_RCC_MCOConfig(uint32_t RCC_MCOx, uint32_t RCC_MCOSource,
-                       uint32_t RCC_MCODiv)
+		       uint32_t RCC_MCODiv)
 {
-   /* Check the parameters */
-   assert_param(IS_RCC_MCO(RCC_MCOx));
-   assert_param(IS_RCC_MCODIV(RCC_MCODiv));
-   /* RCC_MCO1 */
-   if (RCC_MCOx == RCC_MCO1) {
-      assert_param(IS_RCC_MCO1SOURCE(RCC_MCOSource));
+	/* Check the parameters */
+	assert_param(IS_RCC_MCO(RCC_MCOx));
+	assert_param(IS_RCC_MCODIV(RCC_MCODiv));
+	/* RCC_MCO1 */
+	if (RCC_MCOx == RCC_MCO1) {
+		assert_param(IS_RCC_MCO1SOURCE(RCC_MCOSource));
 
-      /* Configure MCO1 */
-      __HAL_RCC_MCO1_CONFIGURE(RCC_MCOSource, RCC_MCODiv);
+		/* Configure MCO1 */
+		__HAL_RCC_MCO1_CONFIGURE(RCC_MCOSource, RCC_MCODiv);
 
-      /* Enable MCO1 output */
-      __HAL_RCC_MCO1_ENABLE();
-   } else {
-      assert_param(IS_RCC_MCO2SOURCE(RCC_MCOSource));
+		/* Enable MCO1 output */
+		__HAL_RCC_MCO1_ENABLE();
+	} else {
+		assert_param(IS_RCC_MCO2SOURCE(RCC_MCOSource));
 
-      /* Configure MCO2 */
-      __HAL_RCC_MCO2_CONFIGURE(RCC_MCOSource, RCC_MCODiv);
+		/* Configure MCO2 */
+		__HAL_RCC_MCO2_CONFIGURE(RCC_MCOSource, RCC_MCODiv);
 
-      /* Enable MCO2 output */
-      __HAL_RCC_MCO2_ENABLE();
-   }
+		/* Enable MCO2 output */
+		__HAL_RCC_MCO2_ENABLE();
+	}
 }
 
 /**
@@ -1554,7 +1616,7 @@ void HAL_RCC_MCOConfig(uint32_t RCC_MCOx, uint32_t RCC_MCOSource,
   */
 void HAL_RCC_EnableHSECSS(void)
 {
-   SET_BIT(RCC->OCENSETR, RCC_OCENSETR_HSECSSON);
+	SET_BIT(RCC->OCENSETR, RCC_OCENSETR_HSECSSON);
 }
 
 /**
@@ -1566,301 +1628,310 @@ void HAL_RCC_EnableHSECSS(void)
  */
 void HAL_RCC_GetOscConfig(RCC_OscInitTypeDef *RCC_OscInitStruct)
 {
-   uint32_t regval;
+	uint32_t regval;
 
-   /* Set all possible values for the Oscillator type parameter
+	/* Set all possible values for the Oscillator type parameter
     * ---------------*/
-   RCC_OscInitStruct->OscillatorType =
-       RCC_OSCILLATORTYPE_HSE | RCC_OSCILLATORTYPE_HSI |
-       RCC_OSCILLATORTYPE_CSI | RCC_OSCILLATORTYPE_LSE | RCC_OSCILLATORTYPE_LSI;
+	RCC_OscInitStruct->OscillatorType =
+		RCC_OSCILLATORTYPE_HSE | RCC_OSCILLATORTYPE_HSI |
+		RCC_OSCILLATORTYPE_CSI | RCC_OSCILLATORTYPE_LSE |
+		RCC_OSCILLATORTYPE_LSI;
 
-   regval = RCC->OCENSETR;
+	regval = RCC->OCENSETR;
 
-   /* Get the HSE configuration
+	/* Get the HSE configuration
     * -----------------------------------------------*/
-   if ((regval & RCC_OCENSETR_HSEBYP) == RCC_OCENSETR_HSEBYP) {
-      RCC_OscInitStruct->HSEState = RCC_HSE_BYPASS;
-   } else if ((regval & RCC_OCENSETR_HSEON) == RCC_OCENSETR_HSEON) {
-      RCC_OscInitStruct->HSEState = RCC_HSE_ON;
-   } else {
-      RCC_OscInitStruct->HSEState = RCC_HSE_OFF;
-   }
+	if ((regval & RCC_OCENSETR_HSEBYP) == RCC_OCENSETR_HSEBYP) {
+		RCC_OscInitStruct->HSEState = RCC_HSE_BYPASS;
+	} else if ((regval & RCC_OCENSETR_HSEON) == RCC_OCENSETR_HSEON) {
+		RCC_OscInitStruct->HSEState = RCC_HSE_ON;
+	} else {
+		RCC_OscInitStruct->HSEState = RCC_HSE_OFF;
+	}
 
-   /* Get the CSI configuration
+	/* Get the CSI configuration
     * -----------------------------------------------*/
-   if ((regval & RCC_OCENSETR_CSION) == RCC_OCENSETR_CSION) {
-      RCC_OscInitStruct->CSIState = RCC_CSI_ON;
-   } else {
-      RCC_OscInitStruct->CSIState = RCC_CSI_OFF;
-   }
+	if ((regval & RCC_OCENSETR_CSION) == RCC_OCENSETR_CSION) {
+		RCC_OscInitStruct->CSIState = RCC_CSI_ON;
+	} else {
+		RCC_OscInitStruct->CSIState = RCC_CSI_OFF;
+	}
 
-   RCC_OscInitStruct->CSICalibrationValue =
-       (uint32_t)((RCC->CSICFGR & RCC_CSICFGR_CSITRIM) >>
-                  RCC_CSICFGR_CSITRIM_Pos);
+	RCC_OscInitStruct->CSICalibrationValue =
+		(uint32_t)((RCC->CSICFGR & RCC_CSICFGR_CSITRIM) >>
+			   RCC_CSICFGR_CSITRIM_Pos);
 
-   /* Get the HSI configuration
+	/* Get the HSI configuration
     * -----------------------------------------------*/
-   if ((regval & RCC_OCENSETR_HSION) == RCC_OCENSETR_HSION) {
-      RCC_OscInitStruct->HSIState = RCC_HSI_ON;
-   } else {
-      RCC_OscInitStruct->HSIState = RCC_HSI_OFF;
-   }
+	if ((regval & RCC_OCENSETR_HSION) == RCC_OCENSETR_HSION) {
+		RCC_OscInitStruct->HSIState = RCC_HSI_ON;
+	} else {
+		RCC_OscInitStruct->HSIState = RCC_HSI_OFF;
+	}
 
-   RCC_OscInitStruct->HSICalibrationValue =
-       (uint32_t)((RCC->HSICFGR & RCC_HSICFGR_HSITRIM) >>
-                  RCC_HSICFGR_HSITRIM_Pos);
+	RCC_OscInitStruct->HSICalibrationValue =
+		(uint32_t)((RCC->HSICFGR & RCC_HSICFGR_HSITRIM) >>
+			   RCC_HSICFGR_HSITRIM_Pos);
 
-   regval = RCC->BDCR;
+	regval = RCC->BDCR;
 
-   /* Get the LSE configuration
+	/* Get the LSE configuration
     * -----------------------------------------------*/
-   if ((regval & RCC_BDCR_LSEBYP) == RCC_BDCR_LSEBYP) {
-      RCC_OscInitStruct->LSEState = RCC_LSE_BYPASS;
-   } else if ((regval & RCC_BDCR_LSEON) == RCC_BDCR_LSEON) {
-      RCC_OscInitStruct->LSEState = RCC_LSE_ON;
-   } else {
-      RCC_OscInitStruct->LSEState = RCC_LSE_OFF;
-   }
+	if ((regval & RCC_BDCR_LSEBYP) == RCC_BDCR_LSEBYP) {
+		RCC_OscInitStruct->LSEState = RCC_LSE_BYPASS;
+	} else if ((regval & RCC_BDCR_LSEON) == RCC_BDCR_LSEON) {
+		RCC_OscInitStruct->LSEState = RCC_LSE_ON;
+	} else {
+		RCC_OscInitStruct->LSEState = RCC_LSE_OFF;
+	}
 
-   /* Get the LSI configuration
+	/* Get the LSI configuration
     * -----------------------------------------------*/
-   if ((RCC->RDLSICR & RCC_RDLSICR_LSION) == RCC_RDLSICR_LSION) {
-      RCC_OscInitStruct->LSIState = RCC_LSI_ON;
-   } else {
-      RCC_OscInitStruct->LSIState = RCC_LSI_OFF;
-   }
+	if ((RCC->RDLSICR & RCC_RDLSICR_LSION) == RCC_RDLSICR_LSION) {
+		RCC_OscInitStruct->LSIState = RCC_LSI_ON;
+	} else {
+		RCC_OscInitStruct->LSIState = RCC_LSI_OFF;
+	}
 
-   /* Get the PLL1 configuration
+	/* Get the PLL1 configuration
     * -----------------------------------------------*/
-   if ((RCC->PLL1CR & RCC_PLL1CR_PLLON) == RCC_PLL1CR_PLLON) {
-      RCC_OscInitStruct->PLL.PLLState = RCC_PLL_ON;
-   } else {
-      RCC_OscInitStruct->PLL.PLLState = RCC_PLL_OFF;
-   }
+	if ((RCC->PLL1CR & RCC_PLL1CR_PLLON) == RCC_PLL1CR_PLLON) {
+		RCC_OscInitStruct->PLL.PLLState = RCC_PLL_ON;
+	} else {
+		RCC_OscInitStruct->PLL.PLLState = RCC_PLL_OFF;
+	}
 
-   RCC_OscInitStruct->PLL.PLLSource =
-       (uint32_t)(RCC->RCK12SELR & RCC_RCK12SELR_PLL12SRC);
-   RCC_OscInitStruct->PLL.PLLM =
-       (uint32_t)((RCC->PLL1CFGR1 & RCC_PLL1CFGR1_DIVM1) >>
-                  RCC_PLL1CFGR1_DIVM1_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL.PLLN =
-       (uint32_t)((RCC->PLL1CFGR1 & RCC_PLL1CFGR1_DIVN) >>
-                  RCC_PLL1CFGR1_DIVN_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL.PLLR =
-       (uint32_t)((RCC->PLL1CFGR2 & RCC_PLL1CFGR2_DIVR) >>
-                  RCC_PLL1CFGR2_DIVR_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL.PLLP =
-       (uint32_t)((RCC->PLL1CFGR2 & RCC_PLL1CFGR2_DIVP) >>
-                  RCC_PLL1CFGR2_DIVP_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL.PLLQ =
-       (uint32_t)((RCC->PLL1CFGR2 & RCC_PLL1CFGR2_DIVQ) >>
-                  RCC_PLL1CFGR2_DIVQ_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL.PLLFRACV =
-       (uint32_t)((RCC->PLL1FRACR & RCC_PLL1FRACR_FRACV) >>
-                  RCC_PLL1FRACR_FRACV_Pos);
+	RCC_OscInitStruct->PLL.PLLSource =
+		(uint32_t)(RCC->RCK12SELR & RCC_RCK12SELR_PLL12SRC);
+	RCC_OscInitStruct->PLL.PLLM =
+		(uint32_t)((RCC->PLL1CFGR1 & RCC_PLL1CFGR1_DIVM1) >>
+			   RCC_PLL1CFGR1_DIVM1_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL.PLLN =
+		(uint32_t)((RCC->PLL1CFGR1 & RCC_PLL1CFGR1_DIVN) >>
+			   RCC_PLL1CFGR1_DIVN_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL.PLLR =
+		(uint32_t)((RCC->PLL1CFGR2 & RCC_PLL1CFGR2_DIVR) >>
+			   RCC_PLL1CFGR2_DIVR_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL.PLLP =
+		(uint32_t)((RCC->PLL1CFGR2 & RCC_PLL1CFGR2_DIVP) >>
+			   RCC_PLL1CFGR2_DIVP_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL.PLLQ =
+		(uint32_t)((RCC->PLL1CFGR2 & RCC_PLL1CFGR2_DIVQ) >>
+			   RCC_PLL1CFGR2_DIVQ_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL.PLLFRACV =
+		(uint32_t)((RCC->PLL1FRACR & RCC_PLL1FRACR_FRACV) >>
+			   RCC_PLL1FRACR_FRACV_Pos);
 
-   if ((RCC->PLL1FRACR & RCC_PLL1FRACR_FRACV) == 0U) {
-      if ((RCC->PLL1CR & RCC_PLL1CR_SSCG_CTRL) == RCC_PLL1CR_SSCG_CTRL) {
-         /*SSMODE enabled*/
-         RCC_OscInitStruct->PLL.PLLMODE = RCC_PLL_SPREAD_SPECTRUM;
-      } else {
-         RCC_OscInitStruct->PLL.PLLMODE = RCC_PLL_INTEGER;
-      }
-   } else {
-      RCC_OscInitStruct->PLL.PLLMODE = RCC_PLL_FRACTIONAL;
-   }
+	if ((RCC->PLL1FRACR & RCC_PLL1FRACR_FRACV) == 0U) {
+		if ((RCC->PLL1CR & RCC_PLL1CR_SSCG_CTRL) ==
+		    RCC_PLL1CR_SSCG_CTRL) {
+			/*SSMODE enabled*/
+			RCC_OscInitStruct->PLL.PLLMODE =
+				RCC_PLL_SPREAD_SPECTRUM;
+		} else {
+			RCC_OscInitStruct->PLL.PLLMODE = RCC_PLL_INTEGER;
+		}
+	} else {
+		RCC_OscInitStruct->PLL.PLLMODE = RCC_PLL_FRACTIONAL;
+	}
 
-   RCC_OscInitStruct->PLL.MOD_PER =
-       (uint32_t)(RCC->PLL1CSGR & RCC_PLL1CSGR_MOD_PER);
-   RCC_OscInitStruct->PLL.TPDFN_DIS =
-       (uint32_t)(RCC->PLL1CSGR & RCC_PLL1CSGR_TPDFN_DIS);
-   RCC_OscInitStruct->PLL.RPDFN_DIS =
-       (uint32_t)(RCC->PLL1CSGR & RCC_PLL1CSGR_RPDFN_DIS);
-   RCC_OscInitStruct->PLL.SSCG_MODE =
-       (uint32_t)(RCC->PLL1CSGR & RCC_PLL1CSGR_SSCG_MODE);
-   RCC_OscInitStruct->PLL.INC_STEP =
-       (uint32_t)((RCC->PLL1CSGR & RCC_PLL1CSGR_INC_STEP) >>
-                  RCC_PLL1CSGR_INC_STEP_Pos);
+	RCC_OscInitStruct->PLL.MOD_PER =
+		(uint32_t)(RCC->PLL1CSGR & RCC_PLL1CSGR_MOD_PER);
+	RCC_OscInitStruct->PLL.TPDFN_DIS =
+		(uint32_t)(RCC->PLL1CSGR & RCC_PLL1CSGR_TPDFN_DIS);
+	RCC_OscInitStruct->PLL.RPDFN_DIS =
+		(uint32_t)(RCC->PLL1CSGR & RCC_PLL1CSGR_RPDFN_DIS);
+	RCC_OscInitStruct->PLL.SSCG_MODE =
+		(uint32_t)(RCC->PLL1CSGR & RCC_PLL1CSGR_SSCG_MODE);
+	RCC_OscInitStruct->PLL.INC_STEP =
+		(uint32_t)((RCC->PLL1CSGR & RCC_PLL1CSGR_INC_STEP) >>
+			   RCC_PLL1CSGR_INC_STEP_Pos);
 
-   /* Get the PLL2 configuration
+	/* Get the PLL2 configuration
     * -----------------------------------------------*/
-   if ((RCC->PLL2CR & RCC_PLL2CR_PLLON) == RCC_PLL2CR_PLLON) {
-      RCC_OscInitStruct->PLL2.PLLState = RCC_PLL_ON;
-   } else {
-      RCC_OscInitStruct->PLL2.PLLState = RCC_PLL_OFF;
-   }
+	if ((RCC->PLL2CR & RCC_PLL2CR_PLLON) == RCC_PLL2CR_PLLON) {
+		RCC_OscInitStruct->PLL2.PLLState = RCC_PLL_ON;
+	} else {
+		RCC_OscInitStruct->PLL2.PLLState = RCC_PLL_OFF;
+	}
 
-   RCC_OscInitStruct->PLL2.PLLSource =
-       (uint32_t)(RCC->RCK12SELR & RCC_RCK12SELR_PLL12SRC);
-   RCC_OscInitStruct->PLL2.PLLM =
-       (uint32_t)((RCC->PLL2CFGR1 & RCC_PLL2CFGR1_DIVM2) >>
-                  RCC_PLL2CFGR1_DIVM2_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL2.PLLN =
-       (uint32_t)((RCC->PLL2CFGR1 & RCC_PLL2CFGR1_DIVN) >>
-                  RCC_PLL2CFGR1_DIVN_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL2.PLLR =
-       (uint32_t)((RCC->PLL2CFGR2 & RCC_PLL2CFGR2_DIVR) >>
-                  RCC_PLL2CFGR2_DIVR_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL2.PLLP =
-       (uint32_t)((RCC->PLL2CFGR2 & RCC_PLL2CFGR2_DIVP) >>
-                  RCC_PLL2CFGR2_DIVP_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL2.PLLQ =
-       (uint32_t)((RCC->PLL2CFGR2 & RCC_PLL2CFGR2_DIVQ) >>
-                  RCC_PLL2CFGR2_DIVQ_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL2.PLLFRACV =
-       (uint32_t)((RCC->PLL2FRACR & RCC_PLL2FRACR_FRACV) >>
-                  RCC_PLL2FRACR_FRACV_Pos);
+	RCC_OscInitStruct->PLL2.PLLSource =
+		(uint32_t)(RCC->RCK12SELR & RCC_RCK12SELR_PLL12SRC);
+	RCC_OscInitStruct->PLL2.PLLM =
+		(uint32_t)((RCC->PLL2CFGR1 & RCC_PLL2CFGR1_DIVM2) >>
+			   RCC_PLL2CFGR1_DIVM2_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL2.PLLN =
+		(uint32_t)((RCC->PLL2CFGR1 & RCC_PLL2CFGR1_DIVN) >>
+			   RCC_PLL2CFGR1_DIVN_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL2.PLLR =
+		(uint32_t)((RCC->PLL2CFGR2 & RCC_PLL2CFGR2_DIVR) >>
+			   RCC_PLL2CFGR2_DIVR_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL2.PLLP =
+		(uint32_t)((RCC->PLL2CFGR2 & RCC_PLL2CFGR2_DIVP) >>
+			   RCC_PLL2CFGR2_DIVP_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL2.PLLQ =
+		(uint32_t)((RCC->PLL2CFGR2 & RCC_PLL2CFGR2_DIVQ) >>
+			   RCC_PLL2CFGR2_DIVQ_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL2.PLLFRACV =
+		(uint32_t)((RCC->PLL2FRACR & RCC_PLL2FRACR_FRACV) >>
+			   RCC_PLL2FRACR_FRACV_Pos);
 
-   if ((RCC->PLL2FRACR & RCC_PLL2FRACR_FRACV) == 0U) {
-      if ((RCC->PLL2CR & RCC_PLL2CR_SSCG_CTRL) == RCC_PLL2CR_SSCG_CTRL) {
-         /* SSMODE enabled */
-         RCC_OscInitStruct->PLL2.PLLMODE = RCC_PLL_SPREAD_SPECTRUM;
-      } else {
-         RCC_OscInitStruct->PLL2.PLLMODE = RCC_PLL_INTEGER;
-      }
-   } else {
-      RCC_OscInitStruct->PLL2.PLLMODE = RCC_PLL_FRACTIONAL;
-   }
+	if ((RCC->PLL2FRACR & RCC_PLL2FRACR_FRACV) == 0U) {
+		if ((RCC->PLL2CR & RCC_PLL2CR_SSCG_CTRL) ==
+		    RCC_PLL2CR_SSCG_CTRL) {
+			/* SSMODE enabled */
+			RCC_OscInitStruct->PLL2.PLLMODE =
+				RCC_PLL_SPREAD_SPECTRUM;
+		} else {
+			RCC_OscInitStruct->PLL2.PLLMODE = RCC_PLL_INTEGER;
+		}
+	} else {
+		RCC_OscInitStruct->PLL2.PLLMODE = RCC_PLL_FRACTIONAL;
+	}
 
-   RCC_OscInitStruct->PLL2.MOD_PER =
-       (uint32_t)(RCC->PLL2CSGR & RCC_PLL2CSGR_MOD_PER);
-   RCC_OscInitStruct->PLL2.TPDFN_DIS =
-       (uint32_t)(RCC->PLL2CSGR & RCC_PLL2CSGR_TPDFN_DIS);
-   RCC_OscInitStruct->PLL2.RPDFN_DIS =
-       (uint32_t)(RCC->PLL2CSGR & RCC_PLL2CSGR_RPDFN_DIS);
-   RCC_OscInitStruct->PLL2.SSCG_MODE =
-       (uint32_t)(RCC->PLL2CSGR & RCC_PLL2CSGR_SSCG_MODE);
-   RCC_OscInitStruct->PLL2.INC_STEP =
-       (uint32_t)((RCC->PLL2CSGR & RCC_PLL2CSGR_INC_STEP) >>
-                  RCC_PLL2CSGR_INC_STEP_Pos);
+	RCC_OscInitStruct->PLL2.MOD_PER =
+		(uint32_t)(RCC->PLL2CSGR & RCC_PLL2CSGR_MOD_PER);
+	RCC_OscInitStruct->PLL2.TPDFN_DIS =
+		(uint32_t)(RCC->PLL2CSGR & RCC_PLL2CSGR_TPDFN_DIS);
+	RCC_OscInitStruct->PLL2.RPDFN_DIS =
+		(uint32_t)(RCC->PLL2CSGR & RCC_PLL2CSGR_RPDFN_DIS);
+	RCC_OscInitStruct->PLL2.SSCG_MODE =
+		(uint32_t)(RCC->PLL2CSGR & RCC_PLL2CSGR_SSCG_MODE);
+	RCC_OscInitStruct->PLL2.INC_STEP =
+		(uint32_t)((RCC->PLL2CSGR & RCC_PLL2CSGR_INC_STEP) >>
+			   RCC_PLL2CSGR_INC_STEP_Pos);
 
-   /* Get the PLL3 configuration
+	/* Get the PLL3 configuration
     * -----------------------------------------------*/
-   if ((RCC->PLL3CR & RCC_PLL3CR_PLLON) == RCC_PLL3CR_PLLON) {
-      RCC_OscInitStruct->PLL3.PLLState = RCC_PLL_ON;
-   } else {
-      RCC_OscInitStruct->PLL3.PLLState = RCC_PLL_OFF;
-   }
+	if ((RCC->PLL3CR & RCC_PLL3CR_PLLON) == RCC_PLL3CR_PLLON) {
+		RCC_OscInitStruct->PLL3.PLLState = RCC_PLL_ON;
+	} else {
+		RCC_OscInitStruct->PLL3.PLLState = RCC_PLL_OFF;
+	}
 
-   RCC_OscInitStruct->PLL3.PLLSource =
-       (uint32_t)(RCC->RCK3SELR & RCC_RCK3SELR_PLL3SRC);
-   RCC_OscInitStruct->PLL3.PLLM =
-       (uint32_t)((RCC->PLL3CFGR1 & RCC_PLL3CFGR1_DIVM3) >>
-                  RCC_PLL3CFGR1_DIVM3_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL3.PLLN =
-       (uint32_t)((RCC->PLL3CFGR1 & RCC_PLL3CFGR1_DIVN) >>
-                  RCC_PLL3CFGR1_DIVN_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL3.PLLR =
-       (uint32_t)((RCC->PLL3CFGR2 & RCC_PLL3CFGR2_DIVR) >>
-                  RCC_PLL3CFGR2_DIVR_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL3.PLLP =
-       (uint32_t)((RCC->PLL3CFGR2 & RCC_PLL3CFGR2_DIVP) >>
-                  RCC_PLL3CFGR2_DIVP_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL3.PLLQ =
-       (uint32_t)((RCC->PLL3CFGR2 & RCC_PLL3CFGR2_DIVQ) >>
-                  RCC_PLL3CFGR2_DIVQ_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL3.PLLRGE =
-       (uint32_t)(RCC->PLL3CFGR1 & RCC_PLL3CFGR1_IFRGE);
-   RCC_OscInitStruct->PLL3.PLLFRACV =
-       (uint32_t)((RCC->PLL3FRACR & RCC_PLL3FRACR_FRACV) >>
-                  RCC_PLL3FRACR_FRACV_Pos);
+	RCC_OscInitStruct->PLL3.PLLSource =
+		(uint32_t)(RCC->RCK3SELR & RCC_RCK3SELR_PLL3SRC);
+	RCC_OscInitStruct->PLL3.PLLM =
+		(uint32_t)((RCC->PLL3CFGR1 & RCC_PLL3CFGR1_DIVM3) >>
+			   RCC_PLL3CFGR1_DIVM3_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL3.PLLN =
+		(uint32_t)((RCC->PLL3CFGR1 & RCC_PLL3CFGR1_DIVN) >>
+			   RCC_PLL3CFGR1_DIVN_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL3.PLLR =
+		(uint32_t)((RCC->PLL3CFGR2 & RCC_PLL3CFGR2_DIVR) >>
+			   RCC_PLL3CFGR2_DIVR_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL3.PLLP =
+		(uint32_t)((RCC->PLL3CFGR2 & RCC_PLL3CFGR2_DIVP) >>
+			   RCC_PLL3CFGR2_DIVP_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL3.PLLQ =
+		(uint32_t)((RCC->PLL3CFGR2 & RCC_PLL3CFGR2_DIVQ) >>
+			   RCC_PLL3CFGR2_DIVQ_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL3.PLLRGE =
+		(uint32_t)(RCC->PLL3CFGR1 & RCC_PLL3CFGR1_IFRGE);
+	RCC_OscInitStruct->PLL3.PLLFRACV =
+		(uint32_t)((RCC->PLL3FRACR & RCC_PLL3FRACR_FRACV) >>
+			   RCC_PLL3FRACR_FRACV_Pos);
 
-   if ((RCC->PLL3FRACR & RCC_PLL3FRACR_FRACV) == 0U) {
-      if ((RCC->PLL3CR & RCC_PLL3CR_SSCG_CTRL) == RCC_PLL3CR_SSCG_CTRL) {
-         /* SSMODE enabled */
-         RCC_OscInitStruct->PLL3.PLLMODE = RCC_PLL_SPREAD_SPECTRUM;
-      } else {
-         RCC_OscInitStruct->PLL3.PLLMODE = RCC_PLL_INTEGER;
-      }
-   } else {
-      RCC_OscInitStruct->PLL3.PLLMODE = RCC_PLL_FRACTIONAL;
-   }
+	if ((RCC->PLL3FRACR & RCC_PLL3FRACR_FRACV) == 0U) {
+		if ((RCC->PLL3CR & RCC_PLL3CR_SSCG_CTRL) ==
+		    RCC_PLL3CR_SSCG_CTRL) {
+			/* SSMODE enabled */
+			RCC_OscInitStruct->PLL3.PLLMODE =
+				RCC_PLL_SPREAD_SPECTRUM;
+		} else {
+			RCC_OscInitStruct->PLL3.PLLMODE = RCC_PLL_INTEGER;
+		}
+	} else {
+		RCC_OscInitStruct->PLL3.PLLMODE = RCC_PLL_FRACTIONAL;
+	}
 
-   RCC_OscInitStruct->PLL3.MOD_PER =
-       (uint32_t)(RCC->PLL3CSGR & RCC_PLL3CSGR_MOD_PER);
-   RCC_OscInitStruct->PLL3.TPDFN_DIS =
-       (uint32_t)(RCC->PLL3CSGR & RCC_PLL3CSGR_TPDFN_DIS);
-   RCC_OscInitStruct->PLL3.RPDFN_DIS =
-       (uint32_t)(RCC->PLL3CSGR & RCC_PLL3CSGR_RPDFN_DIS);
-   RCC_OscInitStruct->PLL3.SSCG_MODE =
-       (uint32_t)(RCC->PLL3CSGR & RCC_PLL3CSGR_SSCG_MODE);
-   RCC_OscInitStruct->PLL3.INC_STEP =
-       (uint32_t)((RCC->PLL3CSGR & RCC_PLL3CSGR_INC_STEP) >>
-                  RCC_PLL3CSGR_INC_STEP_Pos);
+	RCC_OscInitStruct->PLL3.MOD_PER =
+		(uint32_t)(RCC->PLL3CSGR & RCC_PLL3CSGR_MOD_PER);
+	RCC_OscInitStruct->PLL3.TPDFN_DIS =
+		(uint32_t)(RCC->PLL3CSGR & RCC_PLL3CSGR_TPDFN_DIS);
+	RCC_OscInitStruct->PLL3.RPDFN_DIS =
+		(uint32_t)(RCC->PLL3CSGR & RCC_PLL3CSGR_RPDFN_DIS);
+	RCC_OscInitStruct->PLL3.SSCG_MODE =
+		(uint32_t)(RCC->PLL3CSGR & RCC_PLL3CSGR_SSCG_MODE);
+	RCC_OscInitStruct->PLL3.INC_STEP =
+		(uint32_t)((RCC->PLL3CSGR & RCC_PLL3CSGR_INC_STEP) >>
+			   RCC_PLL3CSGR_INC_STEP_Pos);
 
-   /* Get the PLL4 configuration
+	/* Get the PLL4 configuration
     * -----------------------------------------------*/
-   if ((RCC->PLL4CR & RCC_PLL4CR_PLLON) == RCC_PLL4CR_PLLON) {
-      RCC_OscInitStruct->PLL4.PLLState = RCC_PLL_ON;
-   } else {
-      RCC_OscInitStruct->PLL4.PLLState = RCC_PLL_OFF;
-   }
+	if ((RCC->PLL4CR & RCC_PLL4CR_PLLON) == RCC_PLL4CR_PLLON) {
+		RCC_OscInitStruct->PLL4.PLLState = RCC_PLL_ON;
+	} else {
+		RCC_OscInitStruct->PLL4.PLLState = RCC_PLL_OFF;
+	}
 
-   RCC_OscInitStruct->PLL4.PLLSource =
-       (uint32_t)(RCC->RCK4SELR & RCC_RCK4SELR_PLL4SRC);
-   RCC_OscInitStruct->PLL4.PLLM =
-       (uint32_t)((RCC->PLL4CFGR1 & RCC_PLL4CFGR1_DIVM4) >>
-                  RCC_PLL4CFGR1_DIVM4_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL4.PLLN =
-       (uint32_t)((RCC->PLL4CFGR1 & RCC_PLL4CFGR1_DIVN) >>
-                  RCC_PLL4CFGR1_DIVN_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL4.PLLR =
-       (uint32_t)((RCC->PLL4CFGR2 & RCC_PLL4CFGR2_DIVR) >>
-                  RCC_PLL4CFGR2_DIVR_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL4.PLLP =
-       (uint32_t)((RCC->PLL4CFGR2 & RCC_PLL4CFGR2_DIVP) >>
-                  RCC_PLL4CFGR2_DIVP_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL4.PLLQ =
-       (uint32_t)((RCC->PLL4CFGR2 & RCC_PLL4CFGR2_DIVQ) >>
-                  RCC_PLL4CFGR2_DIVQ_Pos) +
-       1U;
-   RCC_OscInitStruct->PLL4.PLLRGE =
-       (uint32_t)(RCC->PLL4CFGR1 & RCC_PLL4CFGR1_IFRGE);
-   RCC_OscInitStruct->PLL4.PLLFRACV =
-       (uint32_t)((RCC->PLL4FRACR & RCC_PLL4FRACR_FRACV) >>
-                  RCC_PLL4FRACR_FRACV_Pos);
+	RCC_OscInitStruct->PLL4.PLLSource =
+		(uint32_t)(RCC->RCK4SELR & RCC_RCK4SELR_PLL4SRC);
+	RCC_OscInitStruct->PLL4.PLLM =
+		(uint32_t)((RCC->PLL4CFGR1 & RCC_PLL4CFGR1_DIVM4) >>
+			   RCC_PLL4CFGR1_DIVM4_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL4.PLLN =
+		(uint32_t)((RCC->PLL4CFGR1 & RCC_PLL4CFGR1_DIVN) >>
+			   RCC_PLL4CFGR1_DIVN_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL4.PLLR =
+		(uint32_t)((RCC->PLL4CFGR2 & RCC_PLL4CFGR2_DIVR) >>
+			   RCC_PLL4CFGR2_DIVR_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL4.PLLP =
+		(uint32_t)((RCC->PLL4CFGR2 & RCC_PLL4CFGR2_DIVP) >>
+			   RCC_PLL4CFGR2_DIVP_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL4.PLLQ =
+		(uint32_t)((RCC->PLL4CFGR2 & RCC_PLL4CFGR2_DIVQ) >>
+			   RCC_PLL4CFGR2_DIVQ_Pos) +
+		1U;
+	RCC_OscInitStruct->PLL4.PLLRGE =
+		(uint32_t)(RCC->PLL4CFGR1 & RCC_PLL4CFGR1_IFRGE);
+	RCC_OscInitStruct->PLL4.PLLFRACV =
+		(uint32_t)((RCC->PLL4FRACR & RCC_PLL4FRACR_FRACV) >>
+			   RCC_PLL4FRACR_FRACV_Pos);
 
-   if ((RCC->PLL4FRACR & RCC_PLL4FRACR_FRACV) == 0U) {
-      if ((RCC->PLL4CR & RCC_PLL4CR_SSCG_CTRL) == RCC_PLL4CR_SSCG_CTRL) {
-         /*SSMODE enabled*/
-         RCC_OscInitStruct->PLL4.PLLMODE = RCC_PLL_SPREAD_SPECTRUM;
-      } else {
-         RCC_OscInitStruct->PLL4.PLLMODE = RCC_PLL_INTEGER;
-      }
-   } else {
-      RCC_OscInitStruct->PLL4.PLLMODE = RCC_PLL_FRACTIONAL;
-   }
+	if ((RCC->PLL4FRACR & RCC_PLL4FRACR_FRACV) == 0U) {
+		if ((RCC->PLL4CR & RCC_PLL4CR_SSCG_CTRL) ==
+		    RCC_PLL4CR_SSCG_CTRL) {
+			/*SSMODE enabled*/
+			RCC_OscInitStruct->PLL4.PLLMODE =
+				RCC_PLL_SPREAD_SPECTRUM;
+		} else {
+			RCC_OscInitStruct->PLL4.PLLMODE = RCC_PLL_INTEGER;
+		}
+	} else {
+		RCC_OscInitStruct->PLL4.PLLMODE = RCC_PLL_FRACTIONAL;
+	}
 
-   RCC_OscInitStruct->PLL4.MOD_PER =
-       (uint32_t)(RCC->PLL4CSGR & RCC_PLL4CSGR_MOD_PER);
-   RCC_OscInitStruct->PLL4.TPDFN_DIS =
-       (uint32_t)(RCC->PLL4CSGR & RCC_PLL4CSGR_TPDFN_DIS);
-   RCC_OscInitStruct->PLL4.RPDFN_DIS =
-       (uint32_t)(RCC->PLL4CSGR & RCC_PLL4CSGR_RPDFN_DIS);
-   RCC_OscInitStruct->PLL4.SSCG_MODE =
-       (uint32_t)(RCC->PLL4CSGR & RCC_PLL4CSGR_SSCG_MODE);
-   RCC_OscInitStruct->PLL4.INC_STEP =
-       (uint32_t)((RCC->PLL4CSGR & RCC_PLL4CSGR_INC_STEP) >>
-                  RCC_PLL4CSGR_INC_STEP_Pos);
+	RCC_OscInitStruct->PLL4.MOD_PER =
+		(uint32_t)(RCC->PLL4CSGR & RCC_PLL4CSGR_MOD_PER);
+	RCC_OscInitStruct->PLL4.TPDFN_DIS =
+		(uint32_t)(RCC->PLL4CSGR & RCC_PLL4CSGR_TPDFN_DIS);
+	RCC_OscInitStruct->PLL4.RPDFN_DIS =
+		(uint32_t)(RCC->PLL4CSGR & RCC_PLL4CSGR_RPDFN_DIS);
+	RCC_OscInitStruct->PLL4.SSCG_MODE =
+		(uint32_t)(RCC->PLL4CSGR & RCC_PLL4CSGR_SSCG_MODE);
+	RCC_OscInitStruct->PLL4.INC_STEP =
+		(uint32_t)((RCC->PLL4CSGR & RCC_PLL4CSGR_INC_STEP) >>
+			   RCC_PLL4CSGR_INC_STEP_Pos);
 }
 
 /**
@@ -1872,33 +1943,34 @@ void HAL_RCC_GetOscConfig(RCC_OscInitTypeDef *RCC_OscInitStruct)
  * @retval None
  */
 void HAL_RCC_GetClockConfig(RCC_ClkInitTypeDef *RCC_ClkInitStruct,
-                            const uint32_t *pFLatency)
+			    const uint32_t *pFLatency)
 {
-   /* Prevent unused argument compilation warning */
-   UNUSED(pFLatency);
+	/* Prevent unused argument compilation warning */
+	UNUSED(pFLatency);
 
-   /* Set all possible values for the Clock type parameter
+	/* Set all possible values for the Clock type parameter
     * --------------------*/
-   RCC_ClkInitStruct->ClockType =
-       RCC_CLOCKTYPE_MPU | RCC_CLOCKTYPE_ACLK | RCC_CLOCKTYPE_HCLK |
-       RCC_CLOCKTYPE_PCLK4 | RCC_CLOCKTYPE_PCLK5 | RCC_CLOCKTYPE_PCLK1 |
-       RCC_CLOCKTYPE_PCLK2 | RCC_CLOCKTYPE_PCLK3 | RCC_CLOCKTYPE_PCLK6;
+	RCC_ClkInitStruct->ClockType =
+		RCC_CLOCKTYPE_MPU | RCC_CLOCKTYPE_ACLK | RCC_CLOCKTYPE_HCLK |
+		RCC_CLOCKTYPE_PCLK4 | RCC_CLOCKTYPE_PCLK5 |
+		RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2 |
+		RCC_CLOCKTYPE_PCLK3 | RCC_CLOCKTYPE_PCLK6;
 
-   RCC_ClkInitStruct->MPUInit.MPU_Clock = __HAL_RCC_GET_MPU_SOURCE();
-   RCC_ClkInitStruct->MPUInit.MPU_Div   = __HAL_RCC_GET_MPU_DIV();
+	RCC_ClkInitStruct->MPUInit.MPU_Clock = __HAL_RCC_GET_MPU_SOURCE();
+	RCC_ClkInitStruct->MPUInit.MPU_Div = __HAL_RCC_GET_MPU_DIV();
 
-   RCC_ClkInitStruct->AXISSInit.AXI_Clock = __HAL_RCC_GET_AXIS_SOURCE();
-   RCC_ClkInitStruct->AXISSInit.AXI_Div   = __HAL_RCC_GET_AXI_DIV();
+	RCC_ClkInitStruct->AXISSInit.AXI_Clock = __HAL_RCC_GET_AXIS_SOURCE();
+	RCC_ClkInitStruct->AXISSInit.AXI_Div = __HAL_RCC_GET_AXI_DIV();
 
-   RCC_ClkInitStruct->MLAHBInit.MLAHB_Clock = __HAL_RCC_GET_MLAHB_SOURCE();
-   RCC_ClkInitStruct->MLAHBInit.MLAHB_Div   = __HAL_RCC_GET_MLAHB_DIV();
+	RCC_ClkInitStruct->MLAHBInit.MLAHB_Clock = __HAL_RCC_GET_MLAHB_SOURCE();
+	RCC_ClkInitStruct->MLAHBInit.MLAHB_Div = __HAL_RCC_GET_MLAHB_DIV();
 
-   RCC_ClkInitStruct->APB1_Div = __HAL_RCC_GET_APB1_DIV();
-   RCC_ClkInitStruct->APB2_Div = __HAL_RCC_GET_APB2_DIV();
-   RCC_ClkInitStruct->APB3_Div = __HAL_RCC_GET_APB3_DIV();
-   RCC_ClkInitStruct->APB4_Div = __HAL_RCC_GET_APB4_DIV();
-   RCC_ClkInitStruct->APB5_Div = __HAL_RCC_GET_APB5_DIV();
-   RCC_ClkInitStruct->APB6_Div = __HAL_RCC_GET_APB6_DIV();
+	RCC_ClkInitStruct->APB1_Div = __HAL_RCC_GET_APB1_DIV();
+	RCC_ClkInitStruct->APB2_Div = __HAL_RCC_GET_APB2_DIV();
+	RCC_ClkInitStruct->APB3_Div = __HAL_RCC_GET_APB3_DIV();
+	RCC_ClkInitStruct->APB4_Div = __HAL_RCC_GET_APB4_DIV();
+	RCC_ClkInitStruct->APB5_Div = __HAL_RCC_GET_APB5_DIV();
+	RCC_ClkInitStruct->APB6_Div = __HAL_RCC_GET_APB6_DIV();
 }
 
 /**
@@ -1921,70 +1993,76 @@ void HAL_RCC_GetClockConfig(RCC_ClkInitTypeDef *RCC_ClkInitStruct,
  */
 __weak void HAL_RCC_GetPLL1ClockFreq(PLL1_ClocksTypeDef *PLL1_Clocks)
 {
-   uint32_t pllsource;
-   uint32_t pll1m;
-   uint32_t pll1fracen;
-   uint32_t hsivalue;
-   uint32_t fracn1us;
-   uint32_t P_Div;
-   uint32_t Q_Div;
-   uint32_t R_Div;
-   uint32_t pll1vco_1;
-   float32_t fracn1;
-   float32_t pll1vco;
-   float32_t P_Freq;
-   float32_t Q_Freq;
-   float32_t R_Freq;
+	uint32_t pllsource;
+	uint32_t pll1m;
+	uint32_t pll1fracen;
+	uint32_t hsivalue;
+	uint32_t fracn1us;
+	uint32_t P_Div;
+	uint32_t Q_Div;
+	uint32_t R_Div;
+	uint32_t pll1vco_1;
+	float32_t fracn1;
+	float32_t pll1vco;
+	float32_t P_Freq;
+	float32_t Q_Freq;
+	float32_t R_Freq;
 
-   pllsource = __HAL_RCC_GET_PLL12_SOURCE();
-   pll1m =
-       ((RCC->PLL1CFGR1 & RCC_PLL1CFGR1_DIVM1) >> RCC_PLL1CFGR1_DIVM1_Pos) + 1U;
-   pll1fracen =
-       (RCC->PLL1FRACR & RCC_PLL1FRACR_FRACLE) >> RCC_PLL1FRACR_FRACLE_Pos;
-   fracn1us = (pll1fracen * ((RCC->PLL1FRACR & RCC_PLL1FRACR_FRACV) >>
-                             RCC_PLL1FRACR_FRACV_Pos));
-   fracn1   = (float32_t)fracn1us;
+	pllsource = __HAL_RCC_GET_PLL12_SOURCE();
+	pll1m = ((RCC->PLL1CFGR1 & RCC_PLL1CFGR1_DIVM1) >>
+		 RCC_PLL1CFGR1_DIVM1_Pos) +
+		1U;
+	pll1fracen = (RCC->PLL1FRACR & RCC_PLL1FRACR_FRACLE) >>
+		     RCC_PLL1FRACR_FRACLE_Pos;
+	fracn1us = (pll1fracen * ((RCC->PLL1FRACR & RCC_PLL1FRACR_FRACV) >>
+				  RCC_PLL1FRACR_FRACV_Pos));
+	fracn1 = (float32_t)fracn1us;
 
-   pll1vco_1 = (RCC->PLL1CFGR1 & RCC_PLL1CFGR1_DIVN) + 1U;
-   pll1vco   = (float32_t)pll1vco_1 +
-             (fracn1 / (float32_t)0x2000); /* Intermediary value */
+	pll1vco_1 = (RCC->PLL1CFGR1 & RCC_PLL1CFGR1_DIVN) + 1U;
+	pll1vco = (float32_t)pll1vco_1 +
+		  (fracn1 / (float32_t)0x2000); /* Intermediary value */
 
-   switch (pllsource) {
-      case RCC_PLL12SOURCE_HSI: /* HSI used as PLL clock source */
+	switch (pllsource) {
+	case RCC_PLL12SOURCE_HSI: /* HSI used as PLL clock source */
 
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) != 0U) {
-            hsivalue = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
-            pll1vco *= ((float32_t)hsivalue / (float32_t)pll1m);
-         } else {
-            pll1vco *= ((float32_t)HSI_VALUE / (float32_t)pll1m);
-         }
-         break;
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) != 0U) {
+			hsivalue = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
+			pll1vco *= ((float32_t)hsivalue / (float32_t)pll1m);
+		} else {
+			pll1vco *= ((float32_t)HSI_VALUE / (float32_t)pll1m);
+		}
+		break;
 
-      case RCC_PLL12SOURCE_HSE: /* HSE used as PLL clock source */
-         pll1vco *= ((float32_t)HSE_VALUE / (float32_t)pll1m);
-         break;
+	case RCC_PLL12SOURCE_HSE: /* HSE used as PLL clock source */
+		pll1vco *= ((float32_t)HSE_VALUE / (float32_t)pll1m);
+		break;
 
-      case RCC_PLL12SOURCE_OFF: /* No clock source for PLL */
-         pll1vco = (float32_t)(0);
-         break;
+	case RCC_PLL12SOURCE_OFF: /* No clock source for PLL */
+		pll1vco = (float32_t)(0);
+		break;
 
-      default: pll1vco = (float32_t)(0); break;
-   }
+	default:
+		pll1vco = (float32_t)(0);
+		break;
+	}
 
-   P_Div =
-       ((RCC->PLL1CFGR2 & RCC_PLL1CFGR2_DIVP) >> RCC_PLL1CFGR2_DIVP_Pos) + 1U;
-   P_Freq                        = pll1vco / (float32_t)P_Div;
-   PLL1_Clocks->PLL1_P_Frequency = (uint32_t)P_Freq;
+	P_Div = ((RCC->PLL1CFGR2 & RCC_PLL1CFGR2_DIVP) >>
+		 RCC_PLL1CFGR2_DIVP_Pos) +
+		1U;
+	P_Freq = pll1vco / (float32_t)P_Div;
+	PLL1_Clocks->PLL1_P_Frequency = (uint32_t)P_Freq;
 
-   Q_Div =
-       ((RCC->PLL1CFGR2 & RCC_PLL1CFGR2_DIVQ) >> RCC_PLL1CFGR2_DIVQ_Pos) + 1U;
-   Q_Freq                        = pll1vco / (float32_t)Q_Div;
-   PLL1_Clocks->PLL1_Q_Frequency = (uint32_t)Q_Freq;
+	Q_Div = ((RCC->PLL1CFGR2 & RCC_PLL1CFGR2_DIVQ) >>
+		 RCC_PLL1CFGR2_DIVQ_Pos) +
+		1U;
+	Q_Freq = pll1vco / (float32_t)Q_Div;
+	PLL1_Clocks->PLL1_Q_Frequency = (uint32_t)Q_Freq;
 
-   R_Div =
-       ((RCC->PLL1CFGR2 & RCC_PLL1CFGR2_DIVR) >> RCC_PLL1CFGR2_DIVR_Pos) + 1U;
-   R_Freq                        = pll1vco / (float32_t)R_Div;
-   PLL1_Clocks->PLL1_R_Frequency = (uint32_t)R_Freq;
+	R_Div = ((RCC->PLL1CFGR2 & RCC_PLL1CFGR2_DIVR) >>
+		 RCC_PLL1CFGR2_DIVR_Pos) +
+		1U;
+	R_Freq = pll1vco / (float32_t)R_Div;
+	PLL1_Clocks->PLL1_R_Frequency = (uint32_t)R_Freq;
 }
 
 /**
@@ -2007,69 +2085,75 @@ __weak void HAL_RCC_GetPLL1ClockFreq(PLL1_ClocksTypeDef *PLL1_Clocks)
  */
 __weak void HAL_RCC_GetPLL2ClockFreq(PLL2_ClocksTypeDef *PLL2_Clocks)
 {
-   uint32_t pllsource;
-   uint32_t pll2m;
-   uint32_t pll2fracen;
-   uint32_t hsivalue;
-   uint32_t fracn1us;
-   uint32_t P_Div;
-   uint32_t Q_Div;
-   uint32_t R_Div;
-   uint32_t pll2vco_1;
-   float32_t fracn1;
-   float32_t pll2vco;
-   float32_t P_Freq;
-   float32_t Q_Freq;
-   float32_t R_Freq;
+	uint32_t pllsource;
+	uint32_t pll2m;
+	uint32_t pll2fracen;
+	uint32_t hsivalue;
+	uint32_t fracn1us;
+	uint32_t P_Div;
+	uint32_t Q_Div;
+	uint32_t R_Div;
+	uint32_t pll2vco_1;
+	float32_t fracn1;
+	float32_t pll2vco;
+	float32_t P_Freq;
+	float32_t Q_Freq;
+	float32_t R_Freq;
 
-   pllsource = __HAL_RCC_GET_PLL12_SOURCE();
-   pll2m =
-       ((RCC->PLL2CFGR1 & RCC_PLL2CFGR1_DIVM2) >> RCC_PLL2CFGR1_DIVM2_Pos) + 1U;
-   pll2fracen =
-       (RCC->PLL2FRACR & RCC_PLL2FRACR_FRACLE) >> RCC_PLL2FRACR_FRACLE_Pos;
+	pllsource = __HAL_RCC_GET_PLL12_SOURCE();
+	pll2m = ((RCC->PLL2CFGR1 & RCC_PLL2CFGR1_DIVM2) >>
+		 RCC_PLL2CFGR1_DIVM2_Pos) +
+		1U;
+	pll2fracen = (RCC->PLL2FRACR & RCC_PLL2FRACR_FRACLE) >>
+		     RCC_PLL2FRACR_FRACLE_Pos;
 
-   fracn1us = (pll2fracen * ((RCC->PLL2FRACR & RCC_PLL2FRACR_FRACV) >>
-                             RCC_PLL2FRACR_FRACV_Pos));
-   fracn1   = (float32_t)fracn1us;
+	fracn1us = (pll2fracen * ((RCC->PLL2FRACR & RCC_PLL2FRACR_FRACV) >>
+				  RCC_PLL2FRACR_FRACV_Pos));
+	fracn1 = (float32_t)fracn1us;
 
-   pll2vco_1 = (RCC->PLL2CFGR1 & RCC_PLL2CFGR1_DIVN) + 1U;
-   pll2vco   = (float32_t)pll2vco_1 + (fracn1 / (float32_t)0x2000);
+	pll2vco_1 = (RCC->PLL2CFGR1 & RCC_PLL2CFGR1_DIVN) + 1U;
+	pll2vco = (float32_t)pll2vco_1 + (fracn1 / (float32_t)0x2000);
 
-   switch (pllsource) {
-      case RCC_PLL12SOURCE_HSI: /* HSI used as PLL clock source */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) != 0U) {
-            hsivalue = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
-            pll2vco *= ((float32_t)hsivalue / (float32_t)pll2m);
-         } else {
-            pll2vco *= ((float32_t)HSI_VALUE / (float32_t)pll2m);
-         }
-         break;
+	switch (pllsource) {
+	case RCC_PLL12SOURCE_HSI: /* HSI used as PLL clock source */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) != 0U) {
+			hsivalue = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
+			pll2vco *= ((float32_t)hsivalue / (float32_t)pll2m);
+		} else {
+			pll2vco *= ((float32_t)HSI_VALUE / (float32_t)pll2m);
+		}
+		break;
 
-      case RCC_PLL12SOURCE_HSE: /* HSE used as PLL clock source */
-         pll2vco *= ((float32_t)HSE_VALUE / (float32_t)pll2m);
-         break;
+	case RCC_PLL12SOURCE_HSE: /* HSE used as PLL clock source */
+		pll2vco *= ((float32_t)HSE_VALUE / (float32_t)pll2m);
+		break;
 
-      case RCC_PLL12SOURCE_OFF: /* No clock source for PLL */
-         pll2vco = (float32_t)(0);
-         break;
+	case RCC_PLL12SOURCE_OFF: /* No clock source for PLL */
+		pll2vco = (float32_t)(0);
+		break;
 
-      default: pll2vco = (float32_t)(0); break;
-   }
+	default:
+		pll2vco = (float32_t)(0);
+		break;
+	}
 
-   P_Div =
-       ((RCC->PLL2CFGR2 & RCC_PLL2CFGR2_DIVP) >> RCC_PLL2CFGR2_DIVP_Pos) + 1U;
-   P_Freq                        = pll2vco / (float32_t)P_Div;
-   PLL2_Clocks->PLL2_P_Frequency = (uint32_t)P_Freq;
+	P_Div = ((RCC->PLL2CFGR2 & RCC_PLL2CFGR2_DIVP) >>
+		 RCC_PLL2CFGR2_DIVP_Pos) +
+		1U;
+	P_Freq = pll2vco / (float32_t)P_Div;
+	PLL2_Clocks->PLL2_P_Frequency = (uint32_t)P_Freq;
 
-   Q_Div =
-       ((RCC->PLL2CFGR2 & RCC_PLL2CFGR2_DIVQ) >> RCC_PLL2CFGR2_DIVQ_Pos) + 1U;
-   Q_Freq                        = pll2vco / (float32_t)Q_Div;
-   PLL2_Clocks->PLL2_Q_Frequency = (uint32_t)Q_Freq;
+	Q_Div = ((RCC->PLL2CFGR2 & RCC_PLL2CFGR2_DIVQ) >>
+		 RCC_PLL2CFGR2_DIVQ_Pos) +
+		1U;
+	Q_Freq = pll2vco / (float32_t)Q_Div;
+	PLL2_Clocks->PLL2_Q_Frequency = (uint32_t)Q_Freq;
 
-   R_Div =
-       ((RCC->PLL2CFGR2 & RCC_PLL2CFGR2_DIVR) >> RCC_PLL2CFGR2_DIVR_Pos) + 1U;
-   R_Freq                        = pll2vco / (float32_t)R_Div;
-   PLL2_Clocks->PLL2_R_Frequency = (uint32_t)R_Freq;
+	R_Div = ((RCC->PLL2CFGR2 & RCC_PLL2CFGR2_DIVR) >>
+		 RCC_PLL2CFGR2_DIVR_Pos) +
+		1U;
+	R_Freq = pll2vco / (float32_t)R_Div;
+	PLL2_Clocks->PLL2_R_Frequency = (uint32_t)R_Freq;
 }
 
 /**
@@ -2092,73 +2176,78 @@ __weak void HAL_RCC_GetPLL2ClockFreq(PLL2_ClocksTypeDef *PLL2_Clocks)
  */
 __weak void HAL_RCC_GetPLL3ClockFreq(PLL3_ClocksTypeDef *PLL3_Clocks)
 {
-   uint32_t pllsource;
-   uint32_t pll3m;
-   uint32_t pll3fracen;
-   uint32_t hsivalue;
-   uint32_t fracn1us;
-   uint32_t P_Div;
-   uint32_t Q_Div;
-   uint32_t R_Div;
-   uint32_t pll3vco_1;
-   float32_t fracn1;
-   float32_t pll3vco;
-   float32_t P_Freq;
-   float32_t Q_Freq;
-   float32_t R_Freq;
+	uint32_t pllsource;
+	uint32_t pll3m;
+	uint32_t pll3fracen;
+	uint32_t hsivalue;
+	uint32_t fracn1us;
+	uint32_t P_Div;
+	uint32_t Q_Div;
+	uint32_t R_Div;
+	uint32_t pll3vco_1;
+	float32_t fracn1;
+	float32_t pll3vco;
+	float32_t P_Freq;
+	float32_t Q_Freq;
+	float32_t R_Freq;
 
-   pllsource = __HAL_RCC_GET_PLL3_SOURCE();
-   pll3m =
-       ((RCC->PLL3CFGR1 & RCC_PLL3CFGR1_DIVM3) >> RCC_PLL3CFGR1_DIVM3_Pos) + 1U;
-   pll3fracen =
-       (RCC->PLL3FRACR & RCC_PLL3FRACR_FRACLE) >> RCC_PLL3FRACR_FRACLE_Pos;
+	pllsource = __HAL_RCC_GET_PLL3_SOURCE();
+	pll3m = ((RCC->PLL3CFGR1 & RCC_PLL3CFGR1_DIVM3) >>
+		 RCC_PLL3CFGR1_DIVM3_Pos) +
+		1U;
+	pll3fracen = (RCC->PLL3FRACR & RCC_PLL3FRACR_FRACLE) >>
+		     RCC_PLL3FRACR_FRACLE_Pos;
 
-   fracn1us = (pll3fracen * ((RCC->PLL3FRACR & RCC_PLL3FRACR_FRACV) >>
-                             RCC_PLL3FRACR_FRACV_Pos));
-   fracn1   = (float32_t)fracn1us;
+	fracn1us = (pll3fracen * ((RCC->PLL3FRACR & RCC_PLL3FRACR_FRACV) >>
+				  RCC_PLL3FRACR_FRACV_Pos));
+	fracn1 = (float32_t)fracn1us;
 
-   pll3vco_1 = ((RCC->PLL3CFGR1 & RCC_PLL3CFGR1_DIVN) + 1U);
-   pll3vco   = (float32_t)pll3vco_1 + (fracn1 / (float32_t)0x2000);
+	pll3vco_1 = ((RCC->PLL3CFGR1 & RCC_PLL3CFGR1_DIVN) + 1U);
+	pll3vco = (float32_t)pll3vco_1 + (fracn1 / (float32_t)0x2000);
 
-   switch (pllsource) {
-      case RCC_PLL3SOURCE_HSI: /* HSI used as PLL clock source */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) != 0U) {
-            hsivalue = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
-            pll3vco *= ((float32_t)hsivalue / (float32_t)pll3m);
-         } else {
-            pll3vco *= ((float32_t)HSI_VALUE / (float32_t)pll3m);
-         }
-         break;
+	switch (pllsource) {
+	case RCC_PLL3SOURCE_HSI: /* HSI used as PLL clock source */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) != 0U) {
+			hsivalue = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
+			pll3vco *= ((float32_t)hsivalue / (float32_t)pll3m);
+		} else {
+			pll3vco *= ((float32_t)HSI_VALUE / (float32_t)pll3m);
+		}
+		break;
 
-      case RCC_PLL3SOURCE_HSE: /* HSE used as PLL clock source */
-         pll3vco *= ((float32_t)HSE_VALUE / (float32_t)pll3m);
-         break;
+	case RCC_PLL3SOURCE_HSE: /* HSE used as PLL clock source */
+		pll3vco *= ((float32_t)HSE_VALUE / (float32_t)pll3m);
+		break;
 
-      case RCC_PLL3SOURCE_CSI: /* CSI used as PLL clock source */
-         pll3vco *= ((float32_t)CSI_VALUE / (float32_t)pll3m);
-         break;
+	case RCC_PLL3SOURCE_CSI: /* CSI used as PLL clock source */
+		pll3vco *= ((float32_t)CSI_VALUE / (float32_t)pll3m);
+		break;
 
-      case RCC_PLL3SOURCE_OFF: /* No clock source for PLL */
-         pll3vco = (float32_t)(0);
-         break;
+	case RCC_PLL3SOURCE_OFF: /* No clock source for PLL */
+		pll3vco = (float32_t)(0);
+		break;
 
-      default: break;
-   }
+	default:
+		break;
+	}
 
-   P_Div =
-       ((RCC->PLL3CFGR2 & RCC_PLL3CFGR2_DIVP) >> RCC_PLL3CFGR2_DIVP_Pos) + 1U;
-   P_Freq                        = pll3vco / (float32_t)P_Div;
-   PLL3_Clocks->PLL3_P_Frequency = (uint32_t)P_Freq;
+	P_Div = ((RCC->PLL3CFGR2 & RCC_PLL3CFGR2_DIVP) >>
+		 RCC_PLL3CFGR2_DIVP_Pos) +
+		1U;
+	P_Freq = pll3vco / (float32_t)P_Div;
+	PLL3_Clocks->PLL3_P_Frequency = (uint32_t)P_Freq;
 
-   Q_Div =
-       ((RCC->PLL3CFGR2 & RCC_PLL3CFGR2_DIVQ) >> RCC_PLL3CFGR2_DIVQ_Pos) + 1U;
-   Q_Freq                        = pll3vco / (float32_t)Q_Div;
-   PLL3_Clocks->PLL3_Q_Frequency = (uint32_t)Q_Freq;
+	Q_Div = ((RCC->PLL3CFGR2 & RCC_PLL3CFGR2_DIVQ) >>
+		 RCC_PLL3CFGR2_DIVQ_Pos) +
+		1U;
+	Q_Freq = pll3vco / (float32_t)Q_Div;
+	PLL3_Clocks->PLL3_Q_Frequency = (uint32_t)Q_Freq;
 
-   R_Div =
-       ((RCC->PLL3CFGR2 & RCC_PLL3CFGR2_DIVR) >> RCC_PLL3CFGR2_DIVR_Pos) + 1U;
-   R_Freq                        = pll3vco / (float32_t)R_Div;
-   PLL3_Clocks->PLL3_R_Frequency = (uint32_t)R_Freq;
+	R_Div = ((RCC->PLL3CFGR2 & RCC_PLL3CFGR2_DIVR) >>
+		 RCC_PLL3CFGR2_DIVR_Pos) +
+		1U;
+	R_Freq = pll3vco / (float32_t)R_Div;
+	PLL3_Clocks->PLL3_R_Frequency = (uint32_t)R_Freq;
 }
 
 /**
@@ -2181,74 +2270,80 @@ __weak void HAL_RCC_GetPLL3ClockFreq(PLL3_ClocksTypeDef *PLL3_Clocks)
  */
 __weak void HAL_RCC_GetPLL4ClockFreq(PLL4_ClocksTypeDef *PLL4_Clocks)
 {
-   uint32_t pllsource;
-   uint32_t pll4m;
-   uint32_t pll4fracen;
-   uint32_t hsivalue;
-   uint32_t fracn1us;
-   uint32_t P_Div;
-   uint32_t Q_Div;
-   uint32_t R_Div;
-   uint32_t pll4vco_1;
-   float32_t fracn1;
-   float32_t pll4vco;
-   float32_t P_Freq;
-   float32_t Q_Freq;
-   float32_t R_Freq;
+	uint32_t pllsource;
+	uint32_t pll4m;
+	uint32_t pll4fracen;
+	uint32_t hsivalue;
+	uint32_t fracn1us;
+	uint32_t P_Div;
+	uint32_t Q_Div;
+	uint32_t R_Div;
+	uint32_t pll4vco_1;
+	float32_t fracn1;
+	float32_t pll4vco;
+	float32_t P_Freq;
+	float32_t Q_Freq;
+	float32_t R_Freq;
 
-   pllsource = __HAL_RCC_GET_PLL4_SOURCE();
-   pll4m =
-       ((RCC->PLL4CFGR1 & RCC_PLL4CFGR1_DIVM4) >> RCC_PLL4CFGR1_DIVM4_Pos) + 1U;
-   pll4fracen =
-       (RCC->PLL4FRACR & RCC_PLL4FRACR_FRACLE) >> RCC_PLL4FRACR_FRACLE_Pos;
+	pllsource = __HAL_RCC_GET_PLL4_SOURCE();
+	pll4m = ((RCC->PLL4CFGR1 & RCC_PLL4CFGR1_DIVM4) >>
+		 RCC_PLL4CFGR1_DIVM4_Pos) +
+		1U;
+	pll4fracen = (RCC->PLL4FRACR & RCC_PLL4FRACR_FRACLE) >>
+		     RCC_PLL4FRACR_FRACLE_Pos;
 
-   fracn1us = (pll4fracen * ((RCC->PLL4FRACR & RCC_PLL4FRACR_FRACV) >>
-                             RCC_PLL4FRACR_FRACV_Pos));
-   fracn1   = (float32_t)fracn1us;
+	fracn1us = (pll4fracen * ((RCC->PLL4FRACR & RCC_PLL4FRACR_FRACV) >>
+				  RCC_PLL4FRACR_FRACV_Pos));
+	fracn1 = (float32_t)fracn1us;
 
-   pll4vco_1 = (RCC->PLL4CFGR1 & RCC_PLL4CFGR1_DIVN) + 1U;
-   pll4vco   = (float32_t)pll4vco_1 + (fracn1 / (float32_t)0x2000);
+	pll4vco_1 = (RCC->PLL4CFGR1 & RCC_PLL4CFGR1_DIVN) + 1U;
+	pll4vco = (float32_t)pll4vco_1 + (fracn1 / (float32_t)0x2000);
 
-   switch (pllsource) {
-      case RCC_PLL4SOURCE_HSI: /* HSI used as PLL clock source */
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) != 0U) {
-            hsivalue = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
-            pll4vco *= (float32_t)((float32_t)hsivalue / (float32_t)pll4m);
-         } else {
-            pll4vco *= ((float32_t)HSI_VALUE / (float32_t)pll4m);
-         }
-         break;
+	switch (pllsource) {
+	case RCC_PLL4SOURCE_HSI: /* HSI used as PLL clock source */
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) != 0U) {
+			hsivalue = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
+			pll4vco *= (float32_t)((float32_t)hsivalue /
+					       (float32_t)pll4m);
+		} else {
+			pll4vco *= ((float32_t)HSI_VALUE / (float32_t)pll4m);
+		}
+		break;
 
-      case RCC_PLL4SOURCE_HSE: /* HSE used as PLL clock source */
-         pll4vco *= ((float32_t)HSE_VALUE / (float32_t)pll4m);
-         break;
+	case RCC_PLL4SOURCE_HSE: /* HSE used as PLL clock source */
+		pll4vco *= ((float32_t)HSE_VALUE / (float32_t)pll4m);
+		break;
 
-      case RCC_PLL4SOURCE_CSI: /* CSI used as PLL clock source */
-         pll4vco *= ((float32_t)CSI_VALUE / (float32_t)pll4m);
-         break;
+	case RCC_PLL4SOURCE_CSI: /* CSI used as PLL clock source */
+		pll4vco *= ((float32_t)CSI_VALUE / (float32_t)pll4m);
+		break;
 
-      case RCC_PLL4SOURCE_I2S_CKIN: /* Signal I2S_CKIN used as reference clock
+	case RCC_PLL4SOURCE_I2S_CKIN: /* Signal I2S_CKIN used as reference clock
                                      */
-         pll4vco *= ((float32_t)EXTERNAL_CLOCK_VALUE / (float32_t)pll4m);
-         break;
+		pll4vco *= ((float32_t)EXTERNAL_CLOCK_VALUE / (float32_t)pll4m);
+		break;
 
-      default: break;
-   }
+	default:
+		break;
+	}
 
-   P_Div =
-       ((RCC->PLL4CFGR2 & RCC_PLL4CFGR2_DIVP) >> RCC_PLL4CFGR2_DIVP_Pos) + 1U;
-   P_Freq                        = pll4vco / (float32_t)P_Div;
-   PLL4_Clocks->PLL4_P_Frequency = (uint32_t)P_Freq;
+	P_Div = ((RCC->PLL4CFGR2 & RCC_PLL4CFGR2_DIVP) >>
+		 RCC_PLL4CFGR2_DIVP_Pos) +
+		1U;
+	P_Freq = pll4vco / (float32_t)P_Div;
+	PLL4_Clocks->PLL4_P_Frequency = (uint32_t)P_Freq;
 
-   Q_Div =
-       ((RCC->PLL4CFGR2 & RCC_PLL4CFGR2_DIVQ) >> RCC_PLL4CFGR2_DIVQ_Pos) + 1U;
-   Q_Freq                        = pll4vco / (float32_t)Q_Div;
-   PLL4_Clocks->PLL4_Q_Frequency = (uint32_t)Q_Freq;
+	Q_Div = ((RCC->PLL4CFGR2 & RCC_PLL4CFGR2_DIVQ) >>
+		 RCC_PLL4CFGR2_DIVQ_Pos) +
+		1U;
+	Q_Freq = pll4vco / (float32_t)Q_Div;
+	PLL4_Clocks->PLL4_Q_Frequency = (uint32_t)Q_Freq;
 
-   R_Div =
-       ((RCC->PLL4CFGR2 & RCC_PLL4CFGR2_DIVR) >> RCC_PLL4CFGR2_DIVR_Pos) + 1U;
-   R_Freq                        = pll4vco / (float32_t)R_Div;
-   PLL4_Clocks->PLL4_R_Frequency = (uint32_t)R_Freq;
+	R_Div = ((RCC->PLL4CFGR2 & RCC_PLL4CFGR2_DIVR) >>
+		 RCC_PLL4CFGR2_DIVR_Pos) +
+		1U;
+	R_Freq = pll4vco / (float32_t)R_Div;
+	PLL4_Clocks->PLL4_R_Frequency = (uint32_t)R_Freq;
 }
 
 /**
@@ -2260,15 +2355,15 @@ __weak void HAL_RCC_GetPLL4ClockFreq(PLL4_ClocksTypeDef *PLL4_Clocks)
  */
 uint32_t HAL_RCC_GetPCLK1Freq(void)
 {
-   uint32_t apb1div;
+	uint32_t apb1div;
 
-   /* Compute PCLK1 frequency ---------------------------*/
-   apb1div = __HAL_RCC_GET_APB1_DIV();
-   if (apb1div > RCC_APB1_DIV16) {
-      apb1div = RCC_APB1_DIV16;
-   }
+	/* Compute PCLK1 frequency ---------------------------*/
+	apb1div = __HAL_RCC_GET_APB1_DIV();
+	if (apb1div > RCC_APB1_DIV16) {
+		apb1div = RCC_APB1_DIV16;
+	}
 
-   return (HAL_RCC_GetMLAHBFreq() >> apb1div);
+	return (HAL_RCC_GetMLAHBFreq() >> apb1div);
 }
 
 /**
@@ -2280,15 +2375,15 @@ uint32_t HAL_RCC_GetPCLK1Freq(void)
  */
 uint32_t HAL_RCC_GetPCLK2Freq(void)
 {
-   uint32_t apb2div;
+	uint32_t apb2div;
 
-   /* Compute PCLK2 frequency ---------------------------*/
-   apb2div = __HAL_RCC_GET_APB2_DIV();
-   if (apb2div > RCC_APB2_DIV16) {
-      apb2div = RCC_APB2_DIV16;
-   }
+	/* Compute PCLK2 frequency ---------------------------*/
+	apb2div = __HAL_RCC_GET_APB2_DIV();
+	if (apb2div > RCC_APB2_DIV16) {
+		apb2div = RCC_APB2_DIV16;
+	}
 
-   return (HAL_RCC_GetMLAHBFreq() >> apb2div);
+	return (HAL_RCC_GetMLAHBFreq() >> apb2div);
 }
 
 /**
@@ -2300,15 +2395,15 @@ uint32_t HAL_RCC_GetPCLK2Freq(void)
  */
 uint32_t HAL_RCC_GetPCLK3Freq(void)
 {
-   uint32_t apb3div;
+	uint32_t apb3div;
 
-   /* Compute PCLK3 frequency ---------------------------*/
-   apb3div = __HAL_RCC_GET_APB3_DIV();
-   if (apb3div > RCC_APB3_DIV16) {
-      apb3div = RCC_APB3_DIV16;
-   }
+	/* Compute PCLK3 frequency ---------------------------*/
+	apb3div = __HAL_RCC_GET_APB3_DIV();
+	if (apb3div > RCC_APB3_DIV16) {
+		apb3div = RCC_APB3_DIV16;
+	}
 
-   return (HAL_RCC_GetMLAHBFreq() >> apb3div);
+	return (HAL_RCC_GetMLAHBFreq() >> apb3div);
 }
 
 #if defined(RCC_APB6DIVR_APB6DIV)
@@ -2321,16 +2416,15 @@ uint32_t HAL_RCC_GetPCLK3Freq(void)
  */
 uint32_t HAL_RCC_GetPCLK6Freq(void)
 {
+	uint32_t apb6div;
 
-   uint32_t apb6div;
+	/* Compute PCLK6 frequency ---------------------------*/
+	apb6div = __HAL_RCC_GET_APB6_DIV();
+	if (apb6div > RCC_APB6_DIV16) {
+		apb6div = RCC_APB6_DIV16;
+	}
 
-   /* Compute PCLK6 frequency ---------------------------*/
-   apb6div = __HAL_RCC_GET_APB6_DIV();
-   if (apb6div > RCC_APB6_DIV16) {
-      apb6div = RCC_APB6_DIV16;
-   }
-
-   return (HAL_RCC_GetMLAHBFreq() >> apb6div);
+	return (HAL_RCC_GetMLAHBFreq() >> apb6div);
 }
 #endif /* RCC_APB6DIVR_APB6DIV */
 
@@ -2343,15 +2437,15 @@ uint32_t HAL_RCC_GetPCLK6Freq(void)
  */
 uint32_t HAL_RCC_GetPCLK4Freq(void)
 {
-   uint32_t apb4div;
+	uint32_t apb4div;
 
-   /* Compute PCLK4 frequency ---------------------------*/
-   apb4div = __HAL_RCC_GET_APB4_DIV();
-   if (apb4div > RCC_APB4_DIV16) {
-      apb4div = RCC_APB4_DIV16;
-   }
+	/* Compute PCLK4 frequency ---------------------------*/
+	apb4div = __HAL_RCC_GET_APB4_DIV();
+	if (apb4div > RCC_APB4_DIV16) {
+		apb4div = RCC_APB4_DIV16;
+	}
 
-   return (HAL_RCC_GetACLKFreq() >> apb4div);
+	return (HAL_RCC_GetACLKFreq() >> apb4div);
 }
 
 /**
@@ -2363,15 +2457,15 @@ uint32_t HAL_RCC_GetPCLK4Freq(void)
  */
 uint32_t HAL_RCC_GetPCLK5Freq(void)
 {
-   uint32_t apb5div;
+	uint32_t apb5div;
 
-   /* Compute PCLK5 frequency ---------------------------*/
-   apb5div = __HAL_RCC_GET_APB5_DIV();
-   if (apb5div > RCC_APB5_DIV16) {
-      apb5div = RCC_APB5_DIV16;
-   }
+	/* Compute PCLK5 frequency ---------------------------*/
+	apb5div = __HAL_RCC_GET_APB5_DIV();
+	if (apb5div > RCC_APB5_DIV16) {
+		apb5div = RCC_APB5_DIV16;
+	}
 
-   return (HAL_RCC_GetACLKFreq() >> apb5div);
+	return (HAL_RCC_GetACLKFreq() >> apb5div);
 }
 
 /**
@@ -2383,16 +2477,16 @@ uint32_t HAL_RCC_GetPCLK5Freq(void)
  */
 uint32_t HAL_RCC_GetACLKFreq(void)
 {
-   uint32_t axidiv;
+	uint32_t axidiv;
 
-   /* Compute ACLK frequency ---------------------------*/
-   axidiv = __HAL_RCC_GET_AXI_DIV();
-   if (axidiv > RCC_AXI_DIV4) {
-      axidiv = RCC_AXI_DIV4;
-   }
-   axidiv += 1U;
+	/* Compute ACLK frequency ---------------------------*/
+	axidiv = __HAL_RCC_GET_AXI_DIV();
+	if (axidiv > RCC_AXI_DIV4) {
+		axidiv = RCC_AXI_DIV4;
+	}
+	axidiv += 1U;
 
-   return HAL_RCC_GetAXISSFreq() / axidiv;
+	return HAL_RCC_GetAXISSFreq() / axidiv;
 }
 
 /**
@@ -2404,7 +2498,7 @@ uint32_t HAL_RCC_GetACLKFreq(void)
  */
 uint32_t HAL_RCC_GetHCLK5Freq(void)
 {
-   return HAL_RCC_GetACLKFreq();
+	return HAL_RCC_GetACLKFreq();
 }
 
 /**
@@ -2416,7 +2510,7 @@ uint32_t HAL_RCC_GetHCLK5Freq(void)
  */
 uint32_t HAL_RCC_GetHCLK6Freq(void)
 {
-   return HAL_RCC_GetACLKFreq();
+	return HAL_RCC_GetACLKFreq();
 }
 
 /**
@@ -2428,7 +2522,7 @@ uint32_t HAL_RCC_GetHCLK6Freq(void)
  */
 uint32_t HAL_RCC_GetHCLK1Freq(void)
 {
-   return HAL_RCC_GetMLAHBFreq();
+	return HAL_RCC_GetMLAHBFreq();
 }
 
 /**
@@ -2440,7 +2534,7 @@ uint32_t HAL_RCC_GetHCLK1Freq(void)
  */
 uint32_t HAL_RCC_GetHCLK2Freq(void)
 {
-   return HAL_RCC_GetMLAHBFreq();
+	return HAL_RCC_GetMLAHBFreq();
 }
 
 /**
@@ -2452,7 +2546,7 @@ uint32_t HAL_RCC_GetHCLK2Freq(void)
  */
 uint32_t HAL_RCC_GetHCLK3Freq(void)
 {
-   return HAL_RCC_GetMLAHBFreq();
+	return HAL_RCC_GetMLAHBFreq();
 }
 
 /**
@@ -2464,7 +2558,7 @@ uint32_t HAL_RCC_GetHCLK3Freq(void)
  */
 uint32_t HAL_RCC_GetHCLK4Freq(void)
 {
-   return HAL_RCC_GetMLAHBFreq();
+	return HAL_RCC_GetMLAHBFreq();
 }
 
 /**
@@ -2476,7 +2570,7 @@ uint32_t HAL_RCC_GetHCLK4Freq(void)
  */
 uint32_t HAL_RCC_GetMLHCLKFreq(void)
 {
-   return HAL_RCC_GetMLAHBFreq();
+	return HAL_RCC_GetMLAHBFreq();
 }
 
 /**
@@ -2488,15 +2582,15 @@ uint32_t HAL_RCC_GetMLHCLKFreq(void)
  */
 uint32_t HAL_RCC_GetMLAHBFreq(void)
 {
-   uint32_t mlahbdiv;
+	uint32_t mlahbdiv;
 
-   /* Compute MLAHB frequency ---------------------------*/
-   mlahbdiv = __HAL_RCC_GET_MLAHB_DIV();
-   if (mlahbdiv > RCC_MLAHB_DIV512) {
-      mlahbdiv = RCC_MLAHB_DIV512;
-   }
+	/* Compute MLAHB frequency ---------------------------*/
+	mlahbdiv = __HAL_RCC_GET_MLAHB_DIV();
+	if (mlahbdiv > RCC_MLAHB_DIV512) {
+		mlahbdiv = RCC_MLAHB_DIV512;
+	}
 
-   return HAL_RCC_GetMLAHBSSFreq() >> mlahbdiv;
+	return HAL_RCC_GetMLAHBSSFreq() >> mlahbdiv;
 }
 
 /**
@@ -2508,7 +2602,7 @@ uint32_t HAL_RCC_GetMLAHBFreq(void)
  */
 uint32_t HAL_RCC_GetFCLKFreq(void)
 {
-   return HAL_RCC_GetMLAHBFreq();
+	return HAL_RCC_GetMLAHBFreq();
 }
 
 /**
@@ -2520,29 +2614,29 @@ uint32_t HAL_RCC_GetFCLKFreq(void)
  */
 uint32_t RCC_GetCKPERFreq(void)
 {
-   uint32_t ckperclocksource;
-   uint32_t frequency;
+	uint32_t ckperclocksource;
+	uint32_t frequency;
 
-   ckperclocksource = __HAL_RCC_GET_CKPER_SOURCE();
+	ckperclocksource = __HAL_RCC_GET_CKPER_SOURCE();
 
-   if (ckperclocksource == RCC_CKPERCLKSOURCE_HSI) {
-      /* In Case the main PLL Source is HSI */
-      frequency = HSI_VALUE;
-   }
+	if (ckperclocksource == RCC_CKPERCLKSOURCE_HSI) {
+		/* In Case the main PLL Source is HSI */
+		frequency = HSI_VALUE;
+	}
 
-   else if (ckperclocksource == RCC_CKPERCLKSOURCE_CSI) {
-      /* In Case the main PLL Source is CSI */
-      frequency = CSI_VALUE;
-   }
+	else if (ckperclocksource == RCC_CKPERCLKSOURCE_CSI) {
+		/* In Case the main PLL Source is CSI */
+		frequency = CSI_VALUE;
+	}
 
-   else if (ckperclocksource == RCC_CKPERCLKSOURCE_HSE) {
-      /* In Case the main PLL Source is HSE */
-      frequency = HSE_VALUE;
-   } else {
-      frequency = 0;
-   }
+	else if (ckperclocksource == RCC_CKPERCLKSOURCE_HSE) {
+		/* In Case the main PLL Source is HSE */
+		frequency = HSE_VALUE;
+	} else {
+		frequency = 0;
+	}
 
-   return frequency;
+	return frequency;
 }
 
 /**
@@ -2556,106 +2650,116 @@ uint32_t RCC_GetCKPERFreq(void)
 uint32_t HAL_RCC_GetSystemCoreClockFreq(void)
 {
 #ifdef CORE_CA7
-   return HAL_RCC_GetMPUSSFreq();
+	return HAL_RCC_GetMPUSSFreq();
 #endif /* CORE_CA7 */
 }
 
 uint32_t HAL_RCC_GetMPUSSFreq()
 {
-   uint32_t mpussfreq = 0U;
-   uint32_t mpudiv;
-   PLL1_ClocksTypeDef pll1_clocks;
+	uint32_t mpussfreq = 0U;
+	uint32_t mpudiv;
+	PLL1_ClocksTypeDef pll1_clocks;
 
-   switch (__HAL_RCC_GET_MPU_SOURCE()) {
-      case RCC_MPUSOURCE_PLL1:
-         HAL_RCC_GetPLL1ClockFreq(&pll1_clocks);
-         mpussfreq = pll1_clocks.PLL1_P_Frequency;
-         break;
+	switch (__HAL_RCC_GET_MPU_SOURCE()) {
+	case RCC_MPUSOURCE_PLL1:
+		HAL_RCC_GetPLL1ClockFreq(&pll1_clocks);
+		mpussfreq = pll1_clocks.PLL1_P_Frequency;
+		break;
 
-      case RCC_MPUSOURCE_MPUDIV:
-         mpudiv = __HAL_RCC_GET_MPU_DIV();
-         if (mpudiv == RCC_MPU_DIV_OFF) {
-            mpussfreq = 0U;
-         } else if (mpudiv <= RCC_MPU_DIV16) {
-            HAL_RCC_GetPLL1ClockFreq(&pll1_clocks);
-            mpussfreq = (pll1_clocks.PLL1_P_Frequency >> mpudiv);
-         } else {
-            HAL_RCC_GetPLL1ClockFreq(&pll1_clocks);
-            mpussfreq =
-                (pll1_clocks.PLL1_P_Frequency >> 16); /* divided by 16 */
-         }
-         break;
+	case RCC_MPUSOURCE_MPUDIV:
+		mpudiv = __HAL_RCC_GET_MPU_DIV();
+		if (mpudiv == RCC_MPU_DIV_OFF) {
+			mpussfreq = 0U;
+		} else if (mpudiv <= RCC_MPU_DIV16) {
+			HAL_RCC_GetPLL1ClockFreq(&pll1_clocks);
+			mpussfreq = (pll1_clocks.PLL1_P_Frequency >> mpudiv);
+		} else {
+			HAL_RCC_GetPLL1ClockFreq(&pll1_clocks);
+			mpussfreq = (pll1_clocks.PLL1_P_Frequency >>
+				     16); /* divided by 16 */
+		}
+		break;
 
-      case RCC_MPUSOURCE_HSI:
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) != 0U) {
-            mpussfreq = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
-         } else {
-            mpussfreq = HSI_VALUE;
-         }
-         break;
+	case RCC_MPUSOURCE_HSI:
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) != 0U) {
+			mpussfreq = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
+		} else {
+			mpussfreq = HSI_VALUE;
+		}
+		break;
 
-      case RCC_MPUSOURCE_HSE: mpussfreq = HSE_VALUE; break;
+	case RCC_MPUSOURCE_HSE:
+		mpussfreq = HSE_VALUE;
+		break;
 
-      default: break;
-   }
+	default:
+		break;
+	}
 
-   return mpussfreq;
+	return mpussfreq;
 }
 
 uint32_t HAL_RCC_GetAXISSFreq()
 {
-   uint32_t axissfreq;
-   PLL2_ClocksTypeDef pll2_clocks;
+	uint32_t axissfreq;
+	PLL2_ClocksTypeDef pll2_clocks;
 
-   switch (__HAL_RCC_GET_AXIS_SOURCE()) {
-      case RCC_AXISSOURCE_PLL2:
-         HAL_RCC_GetPLL2ClockFreq(&pll2_clocks);
-         axissfreq = pll2_clocks.PLL2_P_Frequency;
-         break;
+	switch (__HAL_RCC_GET_AXIS_SOURCE()) {
+	case RCC_AXISSOURCE_PLL2:
+		HAL_RCC_GetPLL2ClockFreq(&pll2_clocks);
+		axissfreq = pll2_clocks.PLL2_P_Frequency;
+		break;
 
-      case RCC_AXISSOURCE_HSI:
-         if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) != 0U) {
-            axissfreq = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
-         } else {
-            axissfreq = HSI_VALUE;
-         }
-         break;
+	case RCC_AXISSOURCE_HSI:
+		if (__HAL_RCC_GET_FLAG(RCC_FLAG_HSIDIVRDY) != 0U) {
+			axissfreq = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
+		} else {
+			axissfreq = HSI_VALUE;
+		}
+		break;
 
-      case RCC_AXISSOURCE_HSE: axissfreq = HSE_VALUE; break;
+	case RCC_AXISSOURCE_HSE:
+		axissfreq = HSE_VALUE;
+		break;
 
-      case RCC_AXISSOURCE_OFF:
-      default:
-         axissfreq = 0U; /* ck_axiss is gated */
-         break;
-   }
+	case RCC_AXISSOURCE_OFF:
+	default:
+		axissfreq = 0U; /* ck_axiss is gated */
+		break;
+	}
 
-   return axissfreq;
+	return axissfreq;
 }
 
 uint32_t HAL_RCC_GetMLAHBSSFreq()
 {
-   uint32_t mlahbssfreq = 0U;
-   PLL3_ClocksTypeDef pll3_clocks;
+	uint32_t mlahbssfreq = 0U;
+	PLL3_ClocksTypeDef pll3_clocks;
 
-   switch (__HAL_RCC_GET_MLAHB_SOURCE()) {
-      case RCC_MLAHBSSOURCE_PLL3:
-         HAL_RCC_GetPLL3ClockFreq(&pll3_clocks);
-         mlahbssfreq = pll3_clocks.PLL3_P_Frequency;
-         break;
+	switch (__HAL_RCC_GET_MLAHB_SOURCE()) {
+	case RCC_MLAHBSSOURCE_PLL3:
+		HAL_RCC_GetPLL3ClockFreq(&pll3_clocks);
+		mlahbssfreq = pll3_clocks.PLL3_P_Frequency;
+		break;
 
-      case RCC_MLAHBSSOURCE_HSI:
-         mlahbssfreq = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
+	case RCC_MLAHBSSOURCE_HSI:
+		mlahbssfreq = (HSI_VALUE >> __HAL_RCC_GET_HSI_DIV());
 
-         break;
+		break;
 
-      case RCC_MLAHBSSOURCE_HSE: mlahbssfreq = HSE_VALUE; break;
+	case RCC_MLAHBSSOURCE_HSE:
+		mlahbssfreq = HSE_VALUE;
+		break;
 
-      case RCC_MLAHBSSOURCE_CSI: mlahbssfreq = CSI_VALUE; break;
+	case RCC_MLAHBSSOURCE_CSI:
+		mlahbssfreq = CSI_VALUE;
+		break;
 
-      default: break;
-   }
+	default:
+		break;
+	}
 
-   return mlahbssfreq;
+	return mlahbssfreq;
 }
 
 /**
@@ -2666,23 +2770,23 @@ uint32_t HAL_RCC_GetMLAHBSSFreq()
 void HAL_RCC_IRQHandler(void)
 {
 #if defined(CORE_CA7)
-   uint32_t flags = (READ_REG(RCC->MP_CIFR) & RCC_IT_ALL);
+	uint32_t flags = (READ_REG(RCC->MP_CIFR) & RCC_IT_ALL);
 #endif /* CORE_CA7 */
-   /* Clear the RCC interrupt bits */
-   __HAL_RCC_CLEAR_IT(flags);
+	/* Clear the RCC interrupt bits */
+	__HAL_RCC_CLEAR_IT(flags);
 
-   if ((flags & RCC_IT_LSECSS) != 0U) {
-      /* Enable write access to Backup domain */
-      SET_BIT(PWR->CR1, PWR_CR1_DBP);
+	if ((flags & RCC_IT_LSECSS) != 0U) {
+		/* Enable write access to Backup domain */
+		SET_BIT(PWR->CR1, PWR_CR1_DBP);
 
-      /* Clear LSECSSON bit */
-      HAL_RCCEx_DisableLSECSS();
-      /* Clear LSEON bit */
-      CLEAR_BIT(RCC->BDCR, RCC_BDCR_LSEON);
-   }
+		/* Clear LSECSSON bit */
+		HAL_RCCEx_DisableLSECSS();
+		/* Clear LSEON bit */
+		CLEAR_BIT(RCC->BDCR, RCC_BDCR_LSEON);
+	}
 
-   /* RCC interrupt user callback */
-   HAL_RCC_Callback(flags);
+	/* RCC interrupt user callback */
+	HAL_RCC_Callback(flags);
 }
 
 /**
@@ -2693,10 +2797,10 @@ void HAL_RCC_IRQHandler(void)
  */
 __weak void HAL_RCC_Callback(uint32_t Flags)
 {
-   /* Prevent unused argument compilation warning */
-   UNUSED(Flags);
+	/* Prevent unused argument compilation warning */
+	UNUSED(Flags);
 
-   /* NOTE : This function Should not be modified, when the callback is needed,
+	/* NOTE : This function Should not be modified, when the callback is needed,
              the HAL_RCC_Callback could be implemented in the user file
    */
 }
@@ -2708,14 +2812,14 @@ __weak void HAL_RCC_Callback(uint32_t Flags)
  */
 void HAL_RCC_WAKEUP_IRQHandler(void)
 {
-   /* Check RCC WKUP flag is set */
-   if (__HAL_RCC_GET_IT(RCC_IT_WKUP) != 0U) {
-      /* Clear the RCC WKUP flag bit */
-      __HAL_RCC_CLEAR_IT(RCC_IT_WKUP);
+	/* Check RCC WKUP flag is set */
+	if (__HAL_RCC_GET_IT(RCC_IT_WKUP) != 0U) {
+		/* Clear the RCC WKUP flag bit */
+		__HAL_RCC_CLEAR_IT(RCC_IT_WKUP);
 
-      /* RCC WKUP interrupt user callback */
-      HAL_RCC_WAKEUP_Callback();
-   }
+		/* RCC WKUP interrupt user callback */
+		HAL_RCC_WAKEUP_Callback();
+	}
 }
 
 /**
@@ -2724,7 +2828,7 @@ void HAL_RCC_WAKEUP_IRQHandler(void)
  */
 __weak void HAL_RCC_WAKEUP_Callback(void)
 {
-   /* NOTE : This function Should not be modified, when the callback is needed,
+	/* NOTE : This function Should not be modified, when the callback is needed,
              the HAL_RCC_WAKEUP_Callback could be implemented in the user file
    */
 }

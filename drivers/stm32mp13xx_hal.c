@@ -62,13 +62,14 @@
 #define __STM32MP13xx_HAL_VERSION_MAIN (0x01UL) /*!< [31:24] main version */
 #define __STM32MP13xx_HAL_VERSION_SUB1 (0x01UL) /*!< [23:16] sub1 version */
 #define __STM32MP13xx_HAL_VERSION_SUB2 (0x00UL) /*!< [15:8]  sub2 version */
-#define __STM32MP13xx_HAL_VERSION_RC   (0x00UL) /*!< [7:0]  release candidate */
-#define __STM32MP13xx_HAL_VERSION                                              \
-   ((__STM32MP13xx_HAL_VERSION_MAIN << 24) |                                   \
-    (__STM32MP13xx_HAL_VERSION_SUB1 << 16) |                                   \
-    (__STM32MP13xx_HAL_VERSION_SUB2 << 8) | (__STM32MP13xx_HAL_VERSION_RC))
+#define __STM32MP13xx_HAL_VERSION_RC (0x00UL) /*!< [7:0]  release candidate */
+#define __STM32MP13xx_HAL_VERSION                 \
+	((__STM32MP13xx_HAL_VERSION_MAIN << 24) | \
+	 (__STM32MP13xx_HAL_VERSION_SUB1 << 16) | \
+	 (__STM32MP13xx_HAL_VERSION_SUB2 << 8) |  \
+	 (__STM32MP13xx_HAL_VERSION_RC))
 
-#define IDCODE_DEVID_MASK     ((uint32_t)0x00000FFF)
+#define IDCODE_DEVID_MASK ((uint32_t)0x00000FFF)
 #define VREFBUF_TIMEOUT_VALUE (uint32_t)10 /* 10 ms  */
 /**
  * @}
@@ -90,8 +91,8 @@
  * @{
  */
 #if defined(CORE_CA7)
-uint32_t uwTickPrio = (1UL << 4);                       /* Invalid PRIO */
-#endif                                                  /* CORE_CA7 */
+uint32_t uwTickPrio = (1UL << 4); /* Invalid PRIO */
+#endif /* CORE_CA7 */
 HAL_TickFreqTypeDef uwTickFreq = HAL_TICK_FREQ_DEFAULT; /* 1KHz */
 
 /**
@@ -156,20 +157,20 @@ user file.
  */
 HAL_StatusTypeDef HAL_Init(void)
 {
-   /* Update the SystemCoreClock global variable */
-   SystemCoreClock = HAL_RCC_GetSystemCoreClockFreq();
+	/* Update the SystemCoreClock global variable */
+	SystemCoreClock = HAL_RCC_GetSystemCoreClockFreq();
 
-   /* Use systick as time base source and configure 1ms tick (default clock
+	/* Use systick as time base source and configure 1ms tick (default clock
     * after Reset is HSI) */
-   if (HAL_InitTick(PRIO_TICK) != HAL_OK) {
-      return HAL_ERROR;
-   }
+	if (HAL_InitTick(PRIO_TICK) != HAL_OK) {
+		return HAL_ERROR;
+	}
 
-   /* Init the low level hardware */
-   HAL_MspInit();
+	/* Init the low level hardware */
+	HAL_MspInit();
 
-   /* Return function status */
-   return HAL_OK;
+	/* Return function status */
+	return HAL_OK;
 }
 
 /**
@@ -179,13 +180,13 @@ HAL_StatusTypeDef HAL_Init(void)
  */
 HAL_StatusTypeDef HAL_DeInit(void)
 {
-   /* Reset of all peripherals */
+	/* Reset of all peripherals */
 
-   /* De-Init the low level hardware */
-   HAL_MspDeInit();
+	/* De-Init the low level hardware */
+	HAL_MspDeInit();
 
-   /* Return function status */
-   return HAL_OK;
+	/* Return function status */
+	return HAL_OK;
 }
 
 /**
@@ -194,7 +195,7 @@ HAL_StatusTypeDef HAL_DeInit(void)
  */
 __weak void HAL_MspInit(void)
 {
-   /* NOTE : This function Should not be modified, when the callback is needed,
+	/* NOTE : This function Should not be modified, when the callback is needed,
              the HAL_MspInit could be implemented in the user file
     */
 }
@@ -205,7 +206,7 @@ __weak void HAL_MspInit(void)
  */
 __weak void HAL_MspDeInit(void)
 {
-   /* NOTE : This function Should not be modified, when the callback is needed,
+	/* NOTE : This function Should not be modified, when the callback is needed,
              the HAL_MspDeInit could be implemented in the user file
     */
 }
@@ -229,60 +230,60 @@ __weak void HAL_MspDeInit(void)
  */
 __weak HAL_StatusTypeDef HAL_InitTick(uint32_t TickPriority)
 {
-   /*Configure the Tick to have interrupt in 1ms time basis*/
+	/*Configure the Tick to have interrupt in 1ms time basis*/
 #if defined(CORE_CA7)
 
 #if defined(USE_ST_CASIS)
-   HAL_SYSTICK_Config(SystemCoreClock / 1000UL);
+	HAL_SYSTICK_Config(SystemCoreClock / 1000UL);
 #elif defined(USE_PL1_SecurePhysicalTimer_IRQ)
-   /* Stop Timer */
-   PL1_SetControl(0x0U);
+	/* Stop Timer */
+	PL1_SetControl(0x0U);
 
-   PL1_SetCounterFrequency(HSI_VALUE);
+	PL1_SetCounterFrequency(HSI_VALUE);
 
-   /* Initialize Counter */
-   PL1_SetLoadValue(HSI_VALUE / 1000UL);
+	/* Initialize Counter */
+	PL1_SetLoadValue(HSI_VALUE / 1000UL);
 
-   /* Disable corresponding IRQ */
-   IRQ_Disable(SecurePhysicalTimer_IRQn);
-   IRQ_ClearPending(SecurePhysicalTimer_IRQn);
+	/* Disable corresponding IRQ */
+	IRQ_Disable(SecurePhysicalTimer_IRQn);
+	IRQ_ClearPending(SecurePhysicalTimer_IRQn);
 
-   /* Set timer priority to lowest (Only bit 7:3 are implemented in MP1 CA7 GIC)
+	/* Set timer priority to lowest (Only bit 7:3 are implemented in MP1 CA7 GIC)
     */
-   /* TickPriority is based on 16 level priority (from MCUs) so set it in 7:4
+	/* TickPriority is based on 16 level priority (from MCUs) so set it in 7:4
     * and leave bit 3=0 */
-   if (TickPriority < (1UL << 4)) {
-      IRQ_SetPriority(SecurePhysicalTimer_IRQn, TickPriority << 4);
-      uwTickPrio = TickPriority;
-   } else {
-      return HAL_ERROR;
-   }
+	if (TickPriority < (1UL << 4)) {
+		IRQ_SetPriority(SecurePhysicalTimer_IRQn, TickPriority << 4);
+		uwTickPrio = TickPriority;
+	} else {
+		return HAL_ERROR;
+	}
 
-   /* Set edge-triggered IRQ */
-   IRQ_SetMode(SecurePhysicalTimer_IRQn, IRQ_MODE_TRIG_EDGE);
+	/* Set edge-triggered IRQ */
+	IRQ_SetMode(SecurePhysicalTimer_IRQn, IRQ_MODE_TRIG_EDGE);
 
-   /* Enable corresponding interrupt */
-   IRQ_Enable(SecurePhysicalTimer_IRQn);
+	/* Enable corresponding interrupt */
+	IRQ_Enable(SecurePhysicalTimer_IRQn);
 
-   /* Kick start Timer */
-   PL1_SetControl(0x1U);
+	/* Kick start Timer */
+	PL1_SetControl(0x1U);
 #else
-   /*Set Counter Frequency */
-   PL1_SetCounterFrequency(HSI_VALUE);
-   /* __set_CNTFRQ(HSI_VALUE); */
-   /* Initialize Counter */
-   PL1_SetLoadValue(0x1U);
-   /* __set_CNTP_TVAL(0x1U); */
+	/*Set Counter Frequency */
+	PL1_SetCounterFrequency(HSI_VALUE);
+	/* __set_CNTFRQ(HSI_VALUE); */
+	/* Initialize Counter */
+	PL1_SetLoadValue(0x1U);
+	/* __set_CNTP_TVAL(0x1U); */
 
 #endif /* USE_ST_CASIS */
 
 #endif /* CORE_CA7 */
-   /* Added below statement to make code compliant with MISRA 2012 Rule - 2.7 */
-   /* Rule - 2.7 : There should be no unused parameters in functions */
-   UNUSED(TickPriority);
+	/* Added below statement to make code compliant with MISRA 2012 Rule - 2.7 */
+	/* Rule - 2.7 : There should be no unused parameters in functions */
+	UNUSED(TickPriority);
 
-   /* Return function status */
-   return HAL_OK;
+	/* Return function status */
+	return HAL_OK;
 }
 
 /**
@@ -323,12 +324,12 @@ __weak HAL_StatusTypeDef HAL_InitTick(uint32_t TickPriority)
  */
 __weak void HAL_IncTick(void)
 {
-   /* Defining uwTick as local static to avoid MISRA warnings as it is only
+	/* Defining uwTick as local static to avoid MISRA warnings as it is only
    being used here right now In case another function uses it define it as
    extern in hal.h and then reuse. Earlier implementation declares it as extern
    in hal.h and defined it as global in this file */
-   static __IO uint32_t uwTick;
-   uwTick += (uint32_t)uwTickFreq;
+	static __IO uint32_t uwTick;
+	uwTick += (uint32_t)uwTickFreq;
 }
 
 /**
@@ -339,13 +340,15 @@ __weak void HAL_IncTick(void)
  */
 __weak uint32_t HAL_GetTick(void)
 {
-   /* tick value directly got from 64bits CA7 register*/
-   if ((RCC->STGENCKSELR & RCC_STGENCKSELR_STGENSRC) ==
-       RCC_STGENCLKSOURCE_HSE) {
-      return (uint32_t)(PL1_GetCurrentPhysicalValue() / (HSE_VALUE / 1000UL));
-   } else {
-      return (uint32_t)(PL1_GetCurrentPhysicalValue() / (HSI_VALUE / 1000UL));
-   }
+	/* tick value directly got from 64bits CA7 register*/
+	if ((RCC->STGENCKSELR & RCC_STGENCKSELR_STGENSRC) ==
+	    RCC_STGENCLKSOURCE_HSE) {
+		return (uint32_t)(PL1_GetCurrentPhysicalValue() /
+				  (HSE_VALUE / 1000UL));
+	} else {
+		return (uint32_t)(PL1_GetCurrentPhysicalValue() /
+				  (HSI_VALUE / 1000UL));
+	}
 }
 
 /**
@@ -361,16 +364,16 @@ __weak uint32_t HAL_GetTick(void)
  */
 __weak void HAL_Delay(uint32_t Delay)
 {
-   uint32_t tickstart = HAL_GetTick();
-   uint32_t wait      = Delay;
+	uint32_t tickstart = HAL_GetTick();
+	uint32_t wait = Delay;
 
-   /* Add a freq to guarantee minimum wait */
-   if (wait < HAL_MAX_DELAY) {
-      wait += (uint32_t)(uwTickFreq);
-   }
+	/* Add a freq to guarantee minimum wait */
+	if (wait < HAL_MAX_DELAY) {
+		wait += (uint32_t)(uwTickFreq);
+	}
 
-   while ((HAL_GetTick() - tickstart) < wait) {
-   }
+	while ((HAL_GetTick() - tickstart) < wait) {
+	}
 }
 
 /**
@@ -407,7 +410,7 @@ __weak void HAL_ResumeTick(void)
  */
 uint32_t HAL_GetHalVersion(void)
 {
-   return __STM32MP13xx_HAL_VERSION;
+	return __STM32MP13xx_HAL_VERSION;
 }
 
 /**
@@ -416,7 +419,7 @@ uint32_t HAL_GetHalVersion(void)
  */
 uint32_t HAL_GetREVID(void)
 {
-   return ((DBGMCU->IDCODE) >> 16);
+	return ((DBGMCU->IDCODE) >> 16);
 }
 
 /**
@@ -425,7 +428,7 @@ uint32_t HAL_GetREVID(void)
  */
 uint32_t HAL_GetDEVID(void)
 {
-   return ((DBGMCU->IDCODE) & IDCODE_DEVID_MASK);
+	return ((DBGMCU->IDCODE) & IDCODE_DEVID_MASK);
 }
 
 /**
@@ -435,7 +438,7 @@ uint32_t HAL_GetDEVID(void)
  */
 uint32_t HAL_GetUIDw0(void)
 {
-   return (READ_REG(*((uint32_t *)UID_BASE)));
+	return (READ_REG(*((uint32_t *)UID_BASE)));
 }
 
 /**
@@ -445,7 +448,7 @@ uint32_t HAL_GetUIDw0(void)
  */
 uint32_t HAL_GetUIDw1(void)
 {
-   return (READ_REG(*((uint32_t *)(UID_BASE + 4U))));
+	return (READ_REG(*((uint32_t *)(UID_BASE + 4U))));
 }
 
 /**
@@ -455,7 +458,7 @@ uint32_t HAL_GetUIDw1(void)
  */
 uint32_t HAL_GetUIDw2(void)
 {
-   return (READ_REG(*((uint32_t *)(UID_BASE + 8U))));
+	return (READ_REG(*((uint32_t *)(UID_BASE + 8U))));
 }
 
 /**
@@ -465,7 +468,7 @@ uint32_t HAL_GetUIDw2(void)
 void HAL_EnableDBGWakeUp(void)
 {
 #if defined(CORE_CA7)
-   SET_BIT(EXTI_C1->IMR3, EXTI_IMR3_IM75);
+	SET_BIT(EXTI_C1->IMR3, EXTI_IMR3_IM75);
 #endif /* CORE_CA7 */
 }
 
@@ -476,7 +479,7 @@ void HAL_EnableDBGWakeUp(void)
 void HAL_DisableDBGWakeUp(void)
 {
 #if defined(CORE_CA7)
-   CLEAR_BIT(EXTI_C1->IMR3, EXTI_IMR3_IM75);
+	CLEAR_BIT(EXTI_C1->IMR3, EXTI_IMR3_IM75);
 #endif /* CORE_CA7 */
 }
 
@@ -487,7 +490,7 @@ void HAL_DisableDBGWakeUp(void)
  */
 void HAL_EnableDBGSleepMode(void)
 {
-   SET_BIT(DBGMCU->CR, DBGMCU_CR_DBG_SLEEP);
+	SET_BIT(DBGMCU->CR, DBGMCU_CR_DBG_SLEEP);
 }
 
 /**
@@ -496,7 +499,7 @@ void HAL_EnableDBGSleepMode(void)
  */
 void HAL_DisableDBGSleepMode(void)
 {
-   CLEAR_BIT(DBGMCU->CR, DBGMCU_CR_DBG_SLEEP);
+	CLEAR_BIT(DBGMCU->CR, DBGMCU_CR_DBG_SLEEP);
 }
 #endif /* DBGMCU_CR_DBG_SLEEP */
 
@@ -507,7 +510,7 @@ void HAL_DisableDBGSleepMode(void)
  */
 void HAL_EnableDBGStopMode(void)
 {
-   SET_BIT(DBGMCU->CR, DBGMCU_CR_DBG_STOP);
+	SET_BIT(DBGMCU->CR, DBGMCU_CR_DBG_STOP);
 }
 
 /**
@@ -516,7 +519,7 @@ void HAL_EnableDBGStopMode(void)
  */
 void HAL_DisableDBGStopMode(void)
 {
-   CLEAR_BIT(DBGMCU->CR, DBGMCU_CR_DBG_STOP);
+	CLEAR_BIT(DBGMCU->CR, DBGMCU_CR_DBG_STOP);
 }
 #endif /* DBGMCU_CR_DBG_STOP */
 
@@ -527,7 +530,7 @@ void HAL_DisableDBGStopMode(void)
  */
 void HAL_EnableDBGStandbyMode(void)
 {
-   SET_BIT(DBGMCU->CR, DBGMCU_CR_DBG_STANDBY);
+	SET_BIT(DBGMCU->CR, DBGMCU_CR_DBG_STANDBY);
 }
 
 /**
@@ -536,7 +539,7 @@ void HAL_EnableDBGStandbyMode(void)
  */
 void HAL_DisableDBGStandbyMode(void)
 {
-   CLEAR_BIT(DBGMCU->CR, DBGMCU_CR_DBG_STANDBY);
+	CLEAR_BIT(DBGMCU->CR, DBGMCU_CR_DBG_STANDBY);
 }
 #endif /* DBGMCU_CR_DBG_STANDBY */
 
@@ -547,7 +550,7 @@ void HAL_DisableDBGStandbyMode(void)
  */
 void HAL_EnableDBGLPMode(void)
 {
-   SET_BIT(DBGMCU->CR, DBGMCU_CR_DBG_DBGLP);
+	SET_BIT(DBGMCU->CR, DBGMCU_CR_DBG_DBGLP);
 }
 
 /**
@@ -556,7 +559,7 @@ void HAL_EnableDBGLPMode(void)
  */
 void HAL_DisableDBGLPMode(void)
 {
-   CLEAR_BIT(DBGMCU->CR, DBGMCU_CR_DBG_DBGLP);
+	CLEAR_BIT(DBGMCU->CR, DBGMCU_CR_DBG_DBGLP);
 }
 #endif /* DBGMCU_CR_DBG_DBGLP */
 
@@ -580,10 +583,10 @@ void HAL_DisableDBGLPMode(void)
  */
 void HAL_SYSCFG_VREFBUF_VoltageScalingConfig(uint32_t VoltageScaling)
 {
-   /* Check the parameters */
-   assert_param(IS_SYSCFG_VREFBUF_VOLTAGE_SCALE(VoltageScaling));
+	/* Check the parameters */
+	assert_param(IS_SYSCFG_VREFBUF_VOLTAGE_SCALE(VoltageScaling));
 
-   MODIFY_REG(VREFBUF->CSR, VREFBUF_CSR_VRS, VoltageScaling);
+	MODIFY_REG(VREFBUF->CSR, VREFBUF_CSR_VRS, VoltageScaling);
 }
 
 /**
@@ -598,10 +601,10 @@ void HAL_SYSCFG_VREFBUF_VoltageScalingConfig(uint32_t VoltageScaling)
  */
 void HAL_SYSCFG_VREFBUF_HighImpedanceConfig(uint32_t Mode)
 {
-   /* Check the parameters */
-   assert_param(IS_SYSCFG_VREFBUF_HIGH_IMPEDANCE(Mode));
+	/* Check the parameters */
+	assert_param(IS_SYSCFG_VREFBUF_HIGH_IMPEDANCE(Mode));
 
-   MODIFY_REG(VREFBUF->CSR, VREFBUF_CSR_HIZ, Mode);
+	MODIFY_REG(VREFBUF->CSR, VREFBUF_CSR_HIZ, Mode);
 }
 
 /**
@@ -610,10 +613,10 @@ void HAL_SYSCFG_VREFBUF_HighImpedanceConfig(uint32_t Mode)
  */
 void HAL_SYSCFG_VREFBUF_TrimmingConfig(uint32_t TrimmingValue)
 {
-   /* Check the parameters */
-   assert_param(IS_SYSCFG_VREFBUF_TRIMMING(TrimmingValue));
+	/* Check the parameters */
+	assert_param(IS_SYSCFG_VREFBUF_TRIMMING(TrimmingValue));
 
-   MODIFY_REG(VREFBUF->CCR, VREFBUF_CCR_TRIM, TrimmingValue);
+	MODIFY_REG(VREFBUF->CCR, VREFBUF_CCR_TRIM, TrimmingValue);
 }
 
 /**
@@ -622,21 +625,21 @@ void HAL_SYSCFG_VREFBUF_TrimmingConfig(uint32_t TrimmingValue)
  */
 HAL_StatusTypeDef HAL_SYSCFG_EnableVREFBUF(void)
 {
-   uint32_t tickstart;
+	uint32_t tickstart;
 
-   SET_BIT(VREFBUF->CSR, VREFBUF_CSR_ENVR);
+	SET_BIT(VREFBUF->CSR, VREFBUF_CSR_ENVR);
 
-   /* Get Start Tick*/
-   tickstart = HAL_GetTick();
+	/* Get Start Tick*/
+	tickstart = HAL_GetTick();
 
-   /* Wait for VRR bit  */
-   while (READ_BIT(VREFBUF->CSR, VREFBUF_CSR_VRR) == 0UL) {
-      if ((HAL_GetTick() - tickstart) > VREFBUF_TIMEOUT_VALUE) {
-         return HAL_TIMEOUT;
-      }
-   }
+	/* Wait for VRR bit  */
+	while (READ_BIT(VREFBUF->CSR, VREFBUF_CSR_VRR) == 0UL) {
+		if ((HAL_GetTick() - tickstart) > VREFBUF_TIMEOUT_VALUE) {
+			return HAL_TIMEOUT;
+		}
+	}
 
-   return HAL_OK;
+	return HAL_OK;
 }
 
 /**
@@ -646,7 +649,7 @@ HAL_StatusTypeDef HAL_SYSCFG_EnableVREFBUF(void)
  */
 void HAL_SYSCFG_DisableVREFBUF(void)
 {
-   CLEAR_BIT(VREFBUF->CSR, VREFBUF_CSR_ENVR);
+	CLEAR_BIT(VREFBUF->CSR, VREFBUF_CSR_ENVR);
 }
 
 #if defined(SYSCFG_DUAL_ETH_SUPPORT)
@@ -662,10 +665,10 @@ void HAL_SYSCFG_DisableVREFBUF(void)
  */
 void HAL_SYSCFG_ETHInterfaceSelect(uint32_t SYSCFG_ETHInterface)
 {
-   // JK edit 01/20/2026: this assert disallows setting HAL_ETH1_REF_CLK_RCC
-   // assert_param(IS_SYSCFG_ETHERNET_CONFIG(SYSCFG_ETHInterface));
+	// JK edit 01/20/2026: this assert disallows setting HAL_ETH1_REF_CLK_RCC
+	// assert_param(IS_SYSCFG_ETHERNET_CONFIG(SYSCFG_ETHInterface));
 
-   SYSCFG->PMCSETR = (uint32_t)(SYSCFG_ETHInterface);
+	SYSCFG->PMCSETR = (uint32_t)(SYSCFG_ETHInterface);
 }
 #endif /* SYSCFG_DUAL_ETH_SUPPORT */
 
@@ -679,7 +682,7 @@ void HAL_SYSCFG_ETHInterfaceSelect(uint32_t SYSCFG_ETHInterface)
  */
 void HAL_SYSCFG_EnableBOOST(void)
 {
-   SYSCFG->PMCSETR = SYSCFG_PMCSETR_EN_BOOSTER;
+	SYSCFG->PMCSETR = SYSCFG_PMCSETR_EN_BOOSTER;
 }
 
 /**
@@ -691,7 +694,7 @@ void HAL_SYSCFG_EnableBOOST(void)
  */
 void HAL_SYSCFG_DisableBOOST(void)
 {
-   SYSCFG->PMCCLRR = SYSCFG_PMCCLRR_EN_BOOSTER;
+	SYSCFG->PMCCLRR = SYSCFG_PMCCLRR_EN_BOOSTER;
 }
 
 /**
@@ -710,65 +713,65 @@ void HAL_SYSCFG_DisableBOOST(void)
  */
 void HAL_SYSCFG_EnableIOSpeedOptimize(uint32_t SYSCFG_HighSpeedSignal)
 {
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_TRACE_SIGNAL) ==
-       SYSCFG_HIGHSPEED_TRACE_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN0R, 0x1018U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_TRACE_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_TRACE_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN0R, 0x1018U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_QUADSPI_SIGNAL) ==
-       SYSCFG_HIGHSPEED_QUADSPI_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN1R, 0x1018U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_QUADSPI_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_QUADSPI_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN1R, 0x1018U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_ETH1_SIGNAL) ==
-       SYSCFG_HIGHSPEED_ETH1_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN2R, 0x1018U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_ETH1_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_ETH1_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN2R, 0x1018U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_ETH2_SIGNAL) ==
-       SYSCFG_HIGHSPEED_ETH2_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN3R, 0x1018U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_ETH2_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_ETH2_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN3R, 0x1018U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SDMMC1_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SDMMC1_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN4R, 0x1018U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SDMMC1_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SDMMC1_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN4R, 0x1018U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SDMMC2_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SDMMC2_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN5R, 0x1018U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SDMMC2_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SDMMC2_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN5R, 0x1018U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI1_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SPI1_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN6R, 0x1018U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI1_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SPI1_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN6R, 0x1018U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI2_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SPI2_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN7R, 0x1018U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI2_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SPI2_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN7R, 0x1018U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI3_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SPI3_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN8R, 0x1018U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI3_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SPI3_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN8R, 0x1018U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI4_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SPI4_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN9R, 0x1018U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI4_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SPI4_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN9R, 0x1018U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI5_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SPI5_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN10R, 0x1018U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI5_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SPI5_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN10R, 0x1018U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_LTDC_SIGNAL) ==
-       SYSCFG_HIGHSPEED_LTDC_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN11R, 0x1018U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_LTDC_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_LTDC_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN11R, 0x1018U);
+	}
 }
 
 /**
@@ -787,65 +790,65 @@ void HAL_SYSCFG_EnableIOSpeedOptimize(uint32_t SYSCFG_HighSpeedSignal)
  */
 void HAL_SYSCFG_DisableIOSpeedOptimize(uint32_t SYSCFG_HighSpeedSignal)
 {
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_TRACE_SIGNAL) ==
-       SYSCFG_HIGHSPEED_TRACE_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN0R, 0x0U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_TRACE_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_TRACE_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN0R, 0x0U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_QUADSPI_SIGNAL) ==
-       SYSCFG_HIGHSPEED_QUADSPI_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN1R, 0x0U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_QUADSPI_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_QUADSPI_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN1R, 0x0U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_ETH1_SIGNAL) ==
-       SYSCFG_HIGHSPEED_ETH1_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN2R, 0x0U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_ETH1_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_ETH1_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN2R, 0x0U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_ETH2_SIGNAL) ==
-       SYSCFG_HIGHSPEED_ETH2_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN3R, 0x0U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_ETH2_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_ETH2_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN3R, 0x0U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SDMMC1_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SDMMC1_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN4R, 0x0U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SDMMC1_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SDMMC1_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN4R, 0x0U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SDMMC2_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SDMMC2_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN5R, 0x0U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SDMMC2_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SDMMC2_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN5R, 0x0U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI1_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SPI1_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN6R, 0x0U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI1_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SPI1_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN6R, 0x0U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI2_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SPI2_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN7R, 0x0U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI2_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SPI2_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN7R, 0x0U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI3_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SPI3_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN8R, 0x0U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI3_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SPI3_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN8R, 0x0U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI4_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SPI4_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN9R, 0x0U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI4_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SPI4_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN9R, 0x0U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI5_SIGNAL) ==
-       SYSCFG_HIGHSPEED_SPI5_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN10R, 0x0U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_SPI5_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_SPI5_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN10R, 0x0U);
+	}
 
-   if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_LTDC_SIGNAL) ==
-       SYSCFG_HIGHSPEED_LTDC_SIGNAL) {
-      WRITE_REG(SYSCFG->HSLVEN11R, 0x0U);
-   }
+	if ((SYSCFG_HighSpeedSignal & SYSCFG_HIGHSPEED_LTDC_SIGNAL) ==
+	    SYSCFG_HIGHSPEED_LTDC_SIGNAL) {
+		WRITE_REG(SYSCFG->HSLVEN11R, 0x0U);
+	}
 }
 
 /**
@@ -859,17 +862,17 @@ void HAL_SYSCFG_DisableIOSpeedOptimize(uint32_t SYSCFG_HighSpeedSignal)
  */
 void HAL_SYSCFG_EnableCompensationCell(uint32_t CompCells)
 {
-   if ((CompCells & SYSCFG_MAIN_COMP_CELL) == SYSCFG_MAIN_COMP_CELL) {
-      SYSCFG->CMPENSETR = SYSCFG_CMPENSETR_EN;
-   }
+	if ((CompCells & SYSCFG_MAIN_COMP_CELL) == SYSCFG_MAIN_COMP_CELL) {
+		SYSCFG->CMPENSETR = SYSCFG_CMPENSETR_EN;
+	}
 
-   if ((CompCells & SYSCFG_SD1_COMP_CELL) == SYSCFG_SD1_COMP_CELL) {
-      SYSCFG->CMPSD1ENSETR = SYSCFG_CMPSD1ENSETR_EN;
-   }
+	if ((CompCells & SYSCFG_SD1_COMP_CELL) == SYSCFG_SD1_COMP_CELL) {
+		SYSCFG->CMPSD1ENSETR = SYSCFG_CMPSD1ENSETR_EN;
+	}
 
-   if ((CompCells & SYSCFG_SD2_COMP_CELL) == SYSCFG_SD2_COMP_CELL) {
-      SYSCFG->CMPSD2ENSETR = SYSCFG_CMPSD2ENSETR_EN;
-   }
+	if ((CompCells & SYSCFG_SD2_COMP_CELL) == SYSCFG_SD2_COMP_CELL) {
+		SYSCFG->CMPSD2ENSETR = SYSCFG_CMPSD2ENSETR_EN;
+	}
 }
 
 /**
@@ -883,17 +886,17 @@ void HAL_SYSCFG_EnableCompensationCell(uint32_t CompCells)
  */
 void HAL_SYSCFG_DisableCompensationCell(uint32_t CompCells)
 {
-   if ((CompCells & SYSCFG_MAIN_COMP_CELL) == SYSCFG_MAIN_COMP_CELL) {
-      SYSCFG->CMPENCLRR = SYSCFG_CMPENCLRR_EN;
-   }
+	if ((CompCells & SYSCFG_MAIN_COMP_CELL) == SYSCFG_MAIN_COMP_CELL) {
+		SYSCFG->CMPENCLRR = SYSCFG_CMPENCLRR_EN;
+	}
 
-   if ((CompCells & SYSCFG_SD1_COMP_CELL) == SYSCFG_SD1_COMP_CELL) {
-      SYSCFG->CMPSD1ENCLRR = SYSCFG_CMPSD1ENCLRR_EN;
-   }
+	if ((CompCells & SYSCFG_SD1_COMP_CELL) == SYSCFG_SD1_COMP_CELL) {
+		SYSCFG->CMPSD1ENCLRR = SYSCFG_CMPSD1ENCLRR_EN;
+	}
 
-   if ((CompCells & SYSCFG_SD2_COMP_CELL) == SYSCFG_SD2_COMP_CELL) {
-      SYSCFG->CMPSD2ENCLRR = SYSCFG_CMPSD2ENCLRR_EN;
-   }
+	if ((CompCells & SYSCFG_SD2_COMP_CELL) == SYSCFG_SD2_COMP_CELL) {
+		SYSCFG->CMPSD2ENCLRR = SYSCFG_CMPSD2ENCLRR_EN;
+	}
 }
 
 /**
@@ -912,25 +915,25 @@ void HAL_SYSCFG_DisableCompensationCell(uint32_t CompCells)
  * @retval None
  */
 void HAL_SYSCFG_CompensationCodeSelect(uint32_t CompCells,
-                                       uint32_t SYSCFG_CompCode)
+				       uint32_t SYSCFG_CompCode)
 {
-   /* Check the parameter */
-   assert_param(IS_SYSCFG_CODE_SELECT(SYSCFG_CompCode));
+	/* Check the parameter */
+	assert_param(IS_SYSCFG_CODE_SELECT(SYSCFG_CompCode));
 
-   if ((CompCells & SYSCFG_MAIN_COMP_CELL) == SYSCFG_MAIN_COMP_CELL) {
-      MODIFY_REG(SYSCFG->CMPCR, SYSCFG_CMPCR_SW_CTRL,
-                 (uint32_t)(SYSCFG_CompCode));
-   }
+	if ((CompCells & SYSCFG_MAIN_COMP_CELL) == SYSCFG_MAIN_COMP_CELL) {
+		MODIFY_REG(SYSCFG->CMPCR, SYSCFG_CMPCR_SW_CTRL,
+			   (uint32_t)(SYSCFG_CompCode));
+	}
 
-   if ((CompCells & SYSCFG_SD1_COMP_CELL) == SYSCFG_SD1_COMP_CELL) {
-      MODIFY_REG(SYSCFG->CMPSD1CR, SYSCFG_CMPSD1CR_SW_CTRL,
-                 (uint32_t)(SYSCFG_CompCode));
-   }
+	if ((CompCells & SYSCFG_SD1_COMP_CELL) == SYSCFG_SD1_COMP_CELL) {
+		MODIFY_REG(SYSCFG->CMPSD1CR, SYSCFG_CMPSD1CR_SW_CTRL,
+			   (uint32_t)(SYSCFG_CompCode));
+	}
 
-   if ((CompCells & SYSCFG_SD2_COMP_CELL) == SYSCFG_SD2_COMP_CELL) {
-      MODIFY_REG(SYSCFG->CMPSD2CR, SYSCFG_CMPSD2CR_SW_CTRL,
-                 (uint32_t)(SYSCFG_CompCode));
-   }
+	if ((CompCells & SYSCFG_SD2_COMP_CELL) == SYSCFG_SD2_COMP_CELL) {
+		MODIFY_REG(SYSCFG->CMPSD2CR, SYSCFG_CMPSD2CR_SW_CTRL,
+			   (uint32_t)(SYSCFG_CompCode));
+	}
 }
 
 /**
@@ -949,36 +952,37 @@ void HAL_SYSCFG_CompensationCodeSelect(uint32_t CompCells,
  * @retval None
  */
 void HAL_SYSCFG_CompensationCodeConfig(uint32_t CompCell,
-                                       uint32_t SYSCFG_PMOSCode,
-                                       uint32_t SYSCFG_NMOSCode)
+				       uint32_t SYSCFG_PMOSCode,
+				       uint32_t SYSCFG_NMOSCode)
 {
-   /* Check the parameter */
-   assert_param(IS_SYSCFG_CODE_CONFIG(SYSCFG_PMOSCode));
-   assert_param(IS_SYSCFG_CODE_CONFIG(SYSCFG_NMOSCode));
+	/* Check the parameter */
+	assert_param(IS_SYSCFG_CODE_CONFIG(SYSCFG_PMOSCode));
+	assert_param(IS_SYSCFG_CODE_CONFIG(SYSCFG_NMOSCode));
 
-   if ((CompCell & SYSCFG_MAIN_COMP_CELL) == SYSCFG_MAIN_COMP_CELL) {
-      MODIFY_REG(SYSCFG->CMPCR, SYSCFG_CMPCR_RANSRC | SYSCFG_CMPCR_RAPSRC,
-                 (((uint32_t)(SYSCFG_PMOSCode) << 20) |
-                  ((uint32_t)(SYSCFG_NMOSCode) << 16)));
-   }
+	if ((CompCell & SYSCFG_MAIN_COMP_CELL) == SYSCFG_MAIN_COMP_CELL) {
+		MODIFY_REG(SYSCFG->CMPCR,
+			   SYSCFG_CMPCR_RANSRC | SYSCFG_CMPCR_RAPSRC,
+			   (((uint32_t)(SYSCFG_PMOSCode) << 20) |
+			    ((uint32_t)(SYSCFG_NMOSCode) << 16)));
+	}
 
-   else if ((CompCell & SYSCFG_SD1_COMP_CELL) == SYSCFG_SD1_COMP_CELL) {
-      MODIFY_REG(SYSCFG->CMPSD1CR,
-                 SYSCFG_CMPSD1CR_RANSRC | SYSCFG_CMPSD1CR_RAPSRC,
-                 (((uint32_t)(SYSCFG_PMOSCode) << 20) |
-                  ((uint32_t)(SYSCFG_NMOSCode) << 16)));
-   }
+	else if ((CompCell & SYSCFG_SD1_COMP_CELL) == SYSCFG_SD1_COMP_CELL) {
+		MODIFY_REG(SYSCFG->CMPSD1CR,
+			   SYSCFG_CMPSD1CR_RANSRC | SYSCFG_CMPSD1CR_RAPSRC,
+			   (((uint32_t)(SYSCFG_PMOSCode) << 20) |
+			    ((uint32_t)(SYSCFG_NMOSCode) << 16)));
+	}
 
-   else if ((CompCell & SYSCFG_SD2_COMP_CELL) == SYSCFG_SD2_COMP_CELL) {
-      MODIFY_REG(SYSCFG->CMPSD2CR,
-                 SYSCFG_CMPSD2CR_RANSRC | SYSCFG_CMPSD2CR_RAPSRC,
-                 (((uint32_t)(SYSCFG_PMOSCode) << 20) |
-                  ((uint32_t)(SYSCFG_NMOSCode) << 16)));
-   }
+	else if ((CompCell & SYSCFG_SD2_COMP_CELL) == SYSCFG_SD2_COMP_CELL) {
+		MODIFY_REG(SYSCFG->CMPSD2CR,
+			   SYSCFG_CMPSD2CR_RANSRC | SYSCFG_CMPSD2CR_RAPSRC,
+			   (((uint32_t)(SYSCFG_PMOSCode) << 20) |
+			    ((uint32_t)(SYSCFG_NMOSCode) << 16)));
+	}
 
-   else {
-      /* Nothing to do */
-   }
+	else {
+		/* Nothing to do */
+	}
 }
 
 /**
@@ -993,49 +997,49 @@ void HAL_SYSCFG_CompensationCodeConfig(uint32_t CompCell,
  */
 void HAL_SYSCFG_DisableIOCompensation(uint32_t CompCells)
 {
-   uint32_t pmos_val;
-   uint32_t nmos_val;
+	uint32_t pmos_val;
+	uint32_t nmos_val;
 
-   if ((CompCells & SYSCFG_MAIN_COMP_CELL) == SYSCFG_MAIN_COMP_CELL) {
-      /* Get Main I/O compensation cell values for PMOS and NMOS transistors */
-      pmos_val = (__HAL_SYSCFG_MAIN_CELL_GET_PMOS_CMP() >> 28);
-      nmos_val = (__HAL_SYSCFG_MAIN_CELL_GET_NMOS_CMP() >> 24);
+	if ((CompCells & SYSCFG_MAIN_COMP_CELL) == SYSCFG_MAIN_COMP_CELL) {
+		/* Get Main I/O compensation cell values for PMOS and NMOS transistors */
+		pmos_val = (__HAL_SYSCFG_MAIN_CELL_GET_PMOS_CMP() >> 28);
+		nmos_val = (__HAL_SYSCFG_MAIN_CELL_GET_NMOS_CMP() >> 24);
 
-      /* Copy actual value of APSRC[3:0]/ANSRC[3:0] in RAPSRC[3:0]/RANSRC[3:0]
+		/* Copy actual value of APSRC[3:0]/ANSRC[3:0] in RAPSRC[3:0]/RANSRC[3:0]
        */
-      HAL_SYSCFG_CompensationCodeConfig(SYSCFG_MAIN_COMP_CELL, pmos_val,
-                                        nmos_val);
-   }
+		HAL_SYSCFG_CompensationCodeConfig(SYSCFG_MAIN_COMP_CELL,
+						  pmos_val, nmos_val);
+	}
 
-   if ((CompCells & SYSCFG_SD1_COMP_CELL) == SYSCFG_SD1_COMP_CELL) {
-      /* Get SDMMC1 I/O compensation cell values for PMOS and NMOS transistors
+	if ((CompCells & SYSCFG_SD1_COMP_CELL) == SYSCFG_SD1_COMP_CELL) {
+		/* Get SDMMC1 I/O compensation cell values for PMOS and NMOS transistors
        */
-      pmos_val = (__HAL_SYSCFG_SD1_CELL_GET_PMOS_CMP() >> 28);
-      nmos_val = (__HAL_SYSCFG_SD1_CELL_GET_NMOS_CMP() >> 24);
+		pmos_val = (__HAL_SYSCFG_SD1_CELL_GET_PMOS_CMP() >> 28);
+		nmos_val = (__HAL_SYSCFG_SD1_CELL_GET_NMOS_CMP() >> 24);
 
-      /* Copy actual value of APSRC[3:0]/ANSRC[3:0] in RAPSRC[3:0]/RANSRC[3:0]
+		/* Copy actual value of APSRC[3:0]/ANSRC[3:0] in RAPSRC[3:0]/RANSRC[3:0]
        */
-      HAL_SYSCFG_CompensationCodeConfig(SYSCFG_SD1_COMP_CELL, pmos_val,
-                                        nmos_val);
-   }
+		HAL_SYSCFG_CompensationCodeConfig(SYSCFG_SD1_COMP_CELL,
+						  pmos_val, nmos_val);
+	}
 
-   if ((CompCells & SYSCFG_SD2_COMP_CELL) == SYSCFG_SD2_COMP_CELL) {
-      /* Get SDMMC2 I/O compensation cell values for PMOS and NMOS transistors
+	if ((CompCells & SYSCFG_SD2_COMP_CELL) == SYSCFG_SD2_COMP_CELL) {
+		/* Get SDMMC2 I/O compensation cell values for PMOS and NMOS transistors
        */
-      pmos_val = (__HAL_SYSCFG_SD2_CELL_GET_PMOS_CMP() >> 28);
-      nmos_val = (__HAL_SYSCFG_SD2_CELL_GET_NMOS_CMP() >> 24);
+		pmos_val = (__HAL_SYSCFG_SD2_CELL_GET_PMOS_CMP() >> 28);
+		nmos_val = (__HAL_SYSCFG_SD2_CELL_GET_NMOS_CMP() >> 24);
 
-      /* Copy actual value of APSRC[3:0]/ANSRC[3:0] in RAPSRC[3:0]/RANSRC[3:0]
+		/* Copy actual value of APSRC[3:0]/ANSRC[3:0] in RAPSRC[3:0]/RANSRC[3:0]
        */
-      HAL_SYSCFG_CompensationCodeConfig(SYSCFG_SD2_COMP_CELL, pmos_val,
-                                        nmos_val);
-   }
+		HAL_SYSCFG_CompensationCodeConfig(SYSCFG_SD2_COMP_CELL,
+						  pmos_val, nmos_val);
+	}
 
-   /* Set SW_CTRL = 1 */
-   HAL_SYSCFG_CompensationCodeSelect(CompCells, SYSCFG_REGISTER_CODE);
+	/* Set SW_CTRL = 1 */
+	HAL_SYSCFG_CompensationCodeSelect(CompCells, SYSCFG_REGISTER_CODE);
 
-   /* Disable the Compensation Cell */
-   HAL_SYSCFG_DisableCompensationCell(CompCells);
+	/* Disable the Compensation Cell */
+	HAL_SYSCFG_DisableCompensationCell(CompCells);
 }
 
 /**
@@ -1056,44 +1060,46 @@ void HAL_SYSCFG_DisableIOCompensation(uint32_t CompCells)
  */
 HAL_StatusTypeDef HAL_SYSCFG_EnableIOCompensation(uint32_t CompCells)
 {
-   HAL_StatusTypeDef status = HAL_OK;
-   __IO uint32_t count =
-       SYSCFG_DEFAULT_TIMEOUT * (SystemCoreClock / 20U / 1000U);
+	HAL_StatusTypeDef status = HAL_OK;
+	__IO uint32_t count =
+		SYSCFG_DEFAULT_TIMEOUT * (SystemCoreClock / 20U / 1000U);
 
-   /* Set SYSCFG_CMPENSETR_EN */
-   HAL_SYSCFG_EnableCompensationCell(CompCells);
+	/* Set SYSCFG_CMPENSETR_EN */
+	HAL_SYSCFG_EnableCompensationCell(CompCells);
 
-   /* Wait for READY = 1 for all Cells*/
-   if ((CompCells & SYSCFG_MAIN_COMP_CELL) == SYSCFG_MAIN_COMP_CELL) {
-      do {
-         if (count-- == 0U) {
-            return HAL_TIMEOUT;
-         }
-      } while (__HAL_SYSCFG_MAIN_CMP_CELL_GET_FLAG() == 0U);
-   }
+	/* Wait for READY = 1 for all Cells*/
+	if ((CompCells & SYSCFG_MAIN_COMP_CELL) == SYSCFG_MAIN_COMP_CELL) {
+		do {
+			if (count-- == 0U) {
+				return HAL_TIMEOUT;
+			}
+		} while (__HAL_SYSCFG_MAIN_CMP_CELL_GET_FLAG() == 0U);
+	}
 
-   if ((CompCells & SYSCFG_SD1_COMP_CELL) == SYSCFG_SD1_COMP_CELL) {
-      count = SYSCFG_DEFAULT_TIMEOUT * (SystemCoreClock / 20U / 1000U);
-      do {
-         if (count-- == 0U) {
-            return HAL_TIMEOUT;
-         }
-      } while (__HAL_SYSCFG_SD1_CMP_CELL_GET_FLAG() == 0U);
-   }
+	if ((CompCells & SYSCFG_SD1_COMP_CELL) == SYSCFG_SD1_COMP_CELL) {
+		count = SYSCFG_DEFAULT_TIMEOUT *
+			(SystemCoreClock / 20U / 1000U);
+		do {
+			if (count-- == 0U) {
+				return HAL_TIMEOUT;
+			}
+		} while (__HAL_SYSCFG_SD1_CMP_CELL_GET_FLAG() == 0U);
+	}
 
-   if ((CompCells & SYSCFG_SD2_COMP_CELL) == SYSCFG_SD2_COMP_CELL) {
-      count = SYSCFG_DEFAULT_TIMEOUT * (SystemCoreClock / 20U / 1000U);
-      do {
-         if (count-- == 0U) {
-            return HAL_TIMEOUT;
-         }
-      } while (__HAL_SYSCFG_SD2_CMP_CELL_GET_FLAG() == 0U);
-   }
+	if ((CompCells & SYSCFG_SD2_COMP_CELL) == SYSCFG_SD2_COMP_CELL) {
+		count = SYSCFG_DEFAULT_TIMEOUT *
+			(SystemCoreClock / 20U / 1000U);
+		do {
+			if (count-- == 0U) {
+				return HAL_TIMEOUT;
+			}
+		} while (__HAL_SYSCFG_SD2_CMP_CELL_GET_FLAG() == 0U);
+	}
 
-   /* Set SW_CTRL = 0 */
-   HAL_SYSCFG_CompensationCodeSelect(CompCells, SYSCFG_CELL_CODE);
+	/* Set SW_CTRL = 0 */
+	HAL_SYSCFG_CompensationCodeSelect(CompCells, SYSCFG_CELL_CODE);
 
-   return status;
+	return status;
 }
 
 /**

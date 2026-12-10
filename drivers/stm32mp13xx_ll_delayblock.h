@@ -34,8 +34,8 @@ extern "C" {
  * @{
  */
 
-#if defined(HAL_SD_MODULE_ENABLED) || defined(HAL_QSPI_MODULE_ENABLED) ||      \
-    defined(HAL_XSPI_MODULE_ENABLED)
+#if defined(HAL_SD_MODULE_ENABLED) || defined(HAL_QSPI_MODULE_ENABLED) || \
+	defined(HAL_XSPI_MODULE_ENABLED)
 
 /* Exported types ------------------------------------------------------------*/
 /** @defgroup DLYB_LL DLYB
@@ -47,11 +47,10 @@ extern "C" {
  */
 
 typedef struct {
-   uint32_t
-       Units; /*!< Specifies the Delay of a unit delay cell.
+	uint32_t Units; /*!< Specifies the Delay of a unit delay cell.
                    This parameter can be a value between 0 and DLYB_MAX_UNIT */
 
-   uint32_t PhaseSel; /*!< Specifies the Phase for the output clock.
+	uint32_t PhaseSel; /*!< Specifies the Phase for the output clock.
                            This parameter can be a value between 0 and
                          DLYB_MAX_SELECT             */
 } LL_DLYB_CfgTypeDef;
@@ -61,7 +60,7 @@ typedef struct {
  * @{
  */
 
-#define DLYB_MAX_UNIT   ((uint32_t)0x00000080U) /*!< Max UNIT value (128)  */
+#define DLYB_MAX_UNIT ((uint32_t)0x00000080U) /*!< Max UNIT value (128)  */
 #define DLYB_MAX_SELECT ((uint32_t)0x0000000CU) /*!< Max SELECT value (12) */
 
 /**
@@ -96,7 +95,7 @@ typedef struct {
 
 __STATIC_INLINE void LL_DLYB_Enable(DLYB_TypeDef *DLYBx)
 {
-   SET_BIT(DLYBx->CR, DLYB_CR_DEN);
+	SET_BIT(DLYBx->CR, DLYB_CR_DEN);
 }
 
 /** @brief  Disable the DLYB.
@@ -106,7 +105,7 @@ __STATIC_INLINE void LL_DLYB_Enable(DLYB_TypeDef *DLYBx)
 
 __STATIC_INLINE void LL_DLYB_Disable(DLYB_TypeDef *DLYBx)
 {
-   CLEAR_BIT(DLYBx->CR, DLYB_CR_DEN);
+	CLEAR_BIT(DLYBx->CR, DLYB_CR_DEN);
 }
 
 /**
@@ -116,9 +115,9 @@ __STATIC_INLINE void LL_DLYB_Disable(DLYB_TypeDef *DLYBx)
 /** @defgroup DLYB_Instance DLYB Instance
  * @{
  */
-#define IS_DLYB_ALL_INSTANCE(INSTANCE)                                         \
-   (((INSTANCE) == DLYB_SDMMC1) || ((INSTANCE) == DLYB_SDMMC2) ||              \
-    ((INSTANCE) == DLYB_QUADSPI))
+#define IS_DLYB_ALL_INSTANCE(INSTANCE)                                 \
+	(((INSTANCE) == DLYB_SDMMC1) || ((INSTANCE) == DLYB_SDMMC2) || \
+	 ((INSTANCE) == DLYB_QUADSPI))
 /**
  * @}
  */
@@ -130,7 +129,7 @@ __STATIC_INLINE void LL_DLYB_Disable(DLYB_TypeDef *DLYBx)
 void LL_DLYB_SetDelay(DLYB_TypeDef *DLYBx, LL_DLYB_CfgTypeDef *pdlyb_cfg);
 void LL_DLYB_GetDelay(DLYB_TypeDef *DLYBx, LL_DLYB_CfgTypeDef *pdlyb_cfg);
 uint32_t LL_DLYB_GetClockPeriod(DLYB_TypeDef *DLYBx,
-                                LL_DLYB_CfgTypeDef *pdlyb_cfg);
+				LL_DLYB_CfgTypeDef *pdlyb_cfg);
 
 /**
  * @}

@@ -75,8 +75,8 @@ extern "C" {
 HAL_StatusTypeDef HAL_SPIEx_FlushRxFifo(const SPI_HandleTypeDef *hspi);
 HAL_StatusTypeDef HAL_SPIEx_EnableLockConfiguration(SPI_HandleTypeDef *hspi);
 HAL_StatusTypeDef HAL_SPIEx_ConfigureUnderrun(SPI_HandleTypeDef *hspi,
-                                              uint32_t UnderrunDetection,
-                                              uint32_t UnderrunBehaviour);
+					      uint32_t UnderrunDetection,
+					      uint32_t UnderrunBehaviour);
 /**
  * @}
  */

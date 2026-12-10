@@ -57,7 +57,7 @@ extern "C" {
    there is no need to call the 2 first functions listed above, since
    SystemCoreClock variable is updated automatically.
 */
-extern uint32_t SystemCoreClock;  /*!< System Core1 Clock Frequency  */
+extern uint32_t SystemCoreClock; /*!< System Core1 Clock Frequency  */
 extern uint32_t SystemCore1Clock; /*!< System Core1 Clock Frequency  */
 extern uint32_t SystemCore2Clock; /*!< System Core2 Clock Frequency  */
 
@@ -72,7 +72,7 @@ extern void SystemInit(void);
 extern void SystemInit_cpu1(void);
 extern void
 SystemInit_Interrupts_SoftIRQn_Handler(uint32_t Software_Interrupt_Id,
-                                       uint8_t cpu_id_request);
+				       uint8_t cpu_id_request);
 extern void SecurePhysicalTimer_IRQHandler(void);
 
 /**

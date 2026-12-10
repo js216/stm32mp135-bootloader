@@ -121,9 +121,9 @@
 
 /* Private types -------------------------------------------------------------*/
 typedef struct {
-   __IO uint32_t ISR; /*!< DMA interrupt status register */
-   __IO uint32_t Reserved0;
-   __IO uint32_t IFCR; /*!< DMA interrupt flag clear register */
+	__IO uint32_t ISR; /*!< DMA interrupt status register */
+	__IO uint32_t Reserved0;
+	__IO uint32_t IFCR; /*!< DMA interrupt flag clear register */
 } DMA_Base_Registers;
 
 /* Private variables ---------------------------------------------------------*/
@@ -142,7 +142,7 @@ typedef struct {
  * @{
  */
 static void DMA_SetConfig(DMA_HandleTypeDef *hdma, uint32_t SrcAddress,
-                          uint32_t DstAddress, uint32_t DataLength);
+			  uint32_t DstAddress, uint32_t DataLength);
 static uint32_t DMA_CalcBaseAndBitshift(DMA_HandleTypeDef *hdma);
 static HAL_StatusTypeDef DMA_CheckFifoParam(const DMA_HandleTypeDef *hdma);
 static void DMA_CalcDMAMUXChannelBaseAndMask(DMA_HandleTypeDef *hdma);
@@ -187,184 +187,192 @@ deinitialize the DMA stream.
  */
 HAL_StatusTypeDef HAL_DMA_Init(DMA_HandleTypeDef *hdma)
 {
-   uint32_t registerValue;
-   uint32_t tickstart = HAL_GetTick();
-   DMA_Base_Registers *regs_dma;
+	uint32_t registerValue;
+	uint32_t tickstart = HAL_GetTick();
+	DMA_Base_Registers *regs_dma;
 
-   /* Check the DMA peripheral handle */
-   if (hdma == NULL) {
-      return HAL_ERROR;
-   }
+	/* Check the DMA peripheral handle */
+	if (hdma == NULL) {
+		return HAL_ERROR;
+	}
 
-   /* Check the parameters */
-   assert_param(IS_DMA_STREAM_ALL_INSTANCE(hdma->Instance));
-   assert_param(IS_DMA_DIRECTION(hdma->Init.Direction));
-   assert_param(IS_DMA_PERIPHERAL_INC_STATE(hdma->Init.PeriphInc));
-   assert_param(IS_DMA_MEMORY_INC_STATE(hdma->Init.MemInc));
-   assert_param(IS_DMA_PERIPHERAL_DATA_SIZE(hdma->Init.PeriphDataAlignment));
-   assert_param(IS_DMA_MEMORY_DATA_SIZE(hdma->Init.MemDataAlignment));
-   assert_param(IS_DMA_MODE(hdma->Init.Mode));
-   assert_param(IS_DMA_PRIORITY(hdma->Init.Priority));
+	/* Check the parameters */
+	assert_param(IS_DMA_STREAM_ALL_INSTANCE(hdma->Instance));
+	assert_param(IS_DMA_DIRECTION(hdma->Init.Direction));
+	assert_param(IS_DMA_PERIPHERAL_INC_STATE(hdma->Init.PeriphInc));
+	assert_param(IS_DMA_MEMORY_INC_STATE(hdma->Init.MemInc));
+	assert_param(
+		IS_DMA_PERIPHERAL_DATA_SIZE(hdma->Init.PeriphDataAlignment));
+	assert_param(IS_DMA_MEMORY_DATA_SIZE(hdma->Init.MemDataAlignment));
+	assert_param(IS_DMA_MODE(hdma->Init.Mode));
+	assert_param(IS_DMA_PRIORITY(hdma->Init.Priority));
 
-   if (IS_DMA_INSTANCE(hdma) != 0U) /* DMA1 or DMA2 instance */
-   {
-
-      assert_param(IS_DMA_REQUEST(hdma->Init.Request));
+	if (IS_DMA_INSTANCE(hdma) != 0U) /* DMA1 or DMA2 instance */
+	{
+		assert_param(IS_DMA_REQUEST(hdma->Init.Request));
 #if defined(DMA3)
-      if (IS_DMA3_INSTANCE(hdma) != 0U) /* DMA stream */
-      {
-         assert_param(IS_DMA3_REQUEST(hdma->Init.Request));
-      }
+		if (IS_DMA3_INSTANCE(hdma) != 0U) /* DMA stream */
+		{
+			assert_param(IS_DMA3_REQUEST(hdma->Init.Request));
+		}
 #endif /* DMA3 */
-      assert_param(IS_DMA_FIFO_MODE_STATE(hdma->Init.FIFOMode));
-      /* Check the memory burst, peripheral burst and FIFO threshold parameters
+		assert_param(IS_DMA_FIFO_MODE_STATE(hdma->Init.FIFOMode));
+		/* Check the memory burst, peripheral burst and FIFO threshold parameters
          only when FIFO mode is enabled */
-      if (hdma->Init.FIFOMode != DMA_FIFOMODE_DISABLE) {
-         assert_param(IS_DMA_FIFO_THRESHOLD(hdma->Init.FIFOThreshold));
-         assert_param(IS_DMA_MEMORY_BURST(hdma->Init.MemBurst));
-         assert_param(IS_DMA_PERIPHERAL_BURST(hdma->Init.PeriphBurst));
-      }
+		if (hdma->Init.FIFOMode != DMA_FIFOMODE_DISABLE) {
+			assert_param(IS_DMA_FIFO_THRESHOLD(
+				hdma->Init.FIFOThreshold));
+			assert_param(IS_DMA_MEMORY_BURST(hdma->Init.MemBurst));
+			assert_param(IS_DMA_PERIPHERAL_BURST(
+				hdma->Init.PeriphBurst));
+		}
 
-      /* Change DMA peripheral state */
-      hdma->State = HAL_DMA_STATE_BUSY;
+		/* Change DMA peripheral state */
+		hdma->State = HAL_DMA_STATE_BUSY;
 
-      /* Allocate lock resource */
-      __HAL_UNLOCK(hdma);
+		/* Allocate lock resource */
+		__HAL_UNLOCK(hdma);
 
-      /* Disable the peripheral */
-      __HAL_DMA_DISABLE(hdma);
+		/* Disable the peripheral */
+		__HAL_DMA_DISABLE(hdma);
 
-      /* Check if the DMA Stream is effectively disabled */
-      while ((((DMA_Stream_TypeDef *)hdma->Instance)->CR & DMA_SxCR_EN) != 0U) {
-         /* Check for the Timeout */
-         if ((HAL_GetTick() - tickstart) > HAL_TIMEOUT_DMA_ABORT) {
-            /* Update error code */
-            hdma->ErrorCode = HAL_DMA_ERROR_TIMEOUT;
+		/* Check if the DMA Stream is effectively disabled */
+		while ((((DMA_Stream_TypeDef *)hdma->Instance)->CR &
+			DMA_SxCR_EN) != 0U) {
+			/* Check for the Timeout */
+			if ((HAL_GetTick() - tickstart) >
+			    HAL_TIMEOUT_DMA_ABORT) {
+				/* Update error code */
+				hdma->ErrorCode = HAL_DMA_ERROR_TIMEOUT;
 
-            /* Change the DMA state */
-            hdma->State = HAL_DMA_STATE_ERROR;
+				/* Change the DMA state */
+				hdma->State = HAL_DMA_STATE_ERROR;
 
-            return HAL_ERROR;
-         }
-      }
+				return HAL_ERROR;
+			}
+		}
 
-      /* Get the CR register value */
-      registerValue = ((DMA_Stream_TypeDef *)hdma->Instance)->CR;
+		/* Get the CR register value */
+		registerValue = ((DMA_Stream_TypeDef *)hdma->Instance)->CR;
 
-      /* Clear CHSEL, MBURST, PBURST, PL, MSIZE, PSIZE, MINC, PINC, CIRC, DIR,
+		/* Clear CHSEL, MBURST, PBURST, PL, MSIZE, PSIZE, MINC, PINC, CIRC, DIR,
        * CT and DBM bits */
-      registerValue &= ((uint32_t)~(
-          DMA_SxCR_MBURST | DMA_SxCR_PBURST | DMA_SxCR_PL | DMA_SxCR_MSIZE |
-          DMA_SxCR_PSIZE | DMA_SxCR_MINC | DMA_SxCR_PINC | DMA_SxCR_CIRC |
-          DMA_SxCR_DIR | DMA_SxCR_CT | DMA_SxCR_DBM));
+		registerValue &= ((uint32_t)~(
+			DMA_SxCR_MBURST | DMA_SxCR_PBURST | DMA_SxCR_PL |
+			DMA_SxCR_MSIZE | DMA_SxCR_PSIZE | DMA_SxCR_MINC |
+			DMA_SxCR_PINC | DMA_SxCR_CIRC | DMA_SxCR_DIR |
+			DMA_SxCR_CT | DMA_SxCR_DBM));
 
-      /* Prepare the DMA Stream configuration */
-      registerValue |= hdma->Init.Direction | hdma->Init.PeriphInc |
-                       hdma->Init.MemInc | hdma->Init.PeriphDataAlignment |
-                       hdma->Init.MemDataAlignment | hdma->Init.Mode |
-                       hdma->Init.Priority;
+		/* Prepare the DMA Stream configuration */
+		registerValue |= hdma->Init.Direction | hdma->Init.PeriphInc |
+				 hdma->Init.MemInc |
+				 hdma->Init.PeriphDataAlignment |
+				 hdma->Init.MemDataAlignment | hdma->Init.Mode |
+				 hdma->Init.Priority;
 
-      /* the Memory burst and peripheral burst are not used when the FIFO is
+		/* the Memory burst and peripheral burst are not used when the FIFO is
        * disabled */
-      if (hdma->Init.FIFOMode == DMA_FIFOMODE_ENABLE) {
-         /* Get memory burst and peripheral burst */
-         registerValue |= hdma->Init.MemBurst | hdma->Init.PeriphBurst;
-      }
+		if (hdma->Init.FIFOMode == DMA_FIFOMODE_ENABLE) {
+			/* Get memory burst and peripheral burst */
+			registerValue |= hdma->Init.MemBurst |
+					 hdma->Init.PeriphBurst;
+		}
 
-      /* Write to DMA Stream CR register */
-      ((DMA_Stream_TypeDef *)hdma->Instance)->CR = registerValue;
+		/* Write to DMA Stream CR register */
+		((DMA_Stream_TypeDef *)hdma->Instance)->CR = registerValue;
 
-      /* Get the FCR register value */
-      registerValue = ((DMA_Stream_TypeDef *)hdma->Instance)->FCR;
+		/* Get the FCR register value */
+		registerValue = ((DMA_Stream_TypeDef *)hdma->Instance)->FCR;
 
-      /* Clear Direct mode and FIFO threshold bits */
-      registerValue &= (uint32_t)~(DMA_SxFCR_DMDIS | DMA_SxFCR_FTH);
+		/* Clear Direct mode and FIFO threshold bits */
+		registerValue &= (uint32_t)~(DMA_SxFCR_DMDIS | DMA_SxFCR_FTH);
 
-      /* Prepare the DMA Stream FIFO configuration */
-      registerValue |= hdma->Init.FIFOMode;
+		/* Prepare the DMA Stream FIFO configuration */
+		registerValue |= hdma->Init.FIFOMode;
 
-      /* the FIFO threshold is not used when the FIFO mode is disabled */
-      if (hdma->Init.FIFOMode == DMA_FIFOMODE_ENABLE) {
-         /* Get the FIFO threshold */
-         registerValue |= hdma->Init.FIFOThreshold;
+		/* the FIFO threshold is not used when the FIFO mode is disabled */
+		if (hdma->Init.FIFOMode == DMA_FIFOMODE_ENABLE) {
+			/* Get the FIFO threshold */
+			registerValue |= hdma->Init.FIFOThreshold;
 
-         /* Check compatibility between FIFO threshold level and size of the
+			/* Check compatibility between FIFO threshold level and size of the
           * memory burst */
-         /* for INCR4, INCR8, INCR16 */
-         if (hdma->Init.MemBurst != DMA_MBURST_SINGLE) {
-            if (DMA_CheckFifoParam(hdma) != HAL_OK) {
-               /* Update error code */
-               hdma->ErrorCode = HAL_DMA_ERROR_PARAM;
+			/* for INCR4, INCR8, INCR16 */
+			if (hdma->Init.MemBurst != DMA_MBURST_SINGLE) {
+				if (DMA_CheckFifoParam(hdma) != HAL_OK) {
+					/* Update error code */
+					hdma->ErrorCode = HAL_DMA_ERROR_PARAM;
 
-               /* Change the DMA state */
-               hdma->State = HAL_DMA_STATE_READY;
+					/* Change the DMA state */
+					hdma->State = HAL_DMA_STATE_READY;
 
-               return HAL_ERROR;
-            }
-         }
-      }
+					return HAL_ERROR;
+				}
+			}
+		}
 
-      /* Write to DMA Stream FCR */
-      ((DMA_Stream_TypeDef *)hdma->Instance)->FCR = registerValue;
+		/* Write to DMA Stream FCR */
+		((DMA_Stream_TypeDef *)hdma->Instance)->FCR = registerValue;
 
-      /* Initialize StreamBaseAddress and StreamIndex parameters to be used to
+		/* Initialize StreamBaseAddress and StreamIndex parameters to be used to
          calculate DMA steam Base Address needed by HAL_DMA_IRQHandler() and
          HAL_DMA_PollForTransfer() */
-      regs_dma = (DMA_Base_Registers *)DMA_CalcBaseAndBitshift(hdma);
+		regs_dma = (DMA_Base_Registers *)DMA_CalcBaseAndBitshift(hdma);
 
-      /* Clear all interrupt flags */
-      regs_dma->IFCR = 0x3FUL << (hdma->StreamIndex & 0x1FU);
-   } else {
-      hdma->ErrorCode = HAL_DMA_ERROR_PARAM;
-      hdma->State     = HAL_DMA_STATE_ERROR;
+		/* Clear all interrupt flags */
+		regs_dma->IFCR = 0x3FUL << (hdma->StreamIndex & 0x1FU);
+	} else {
+		hdma->ErrorCode = HAL_DMA_ERROR_PARAM;
+		hdma->State = HAL_DMA_STATE_ERROR;
 
-      return HAL_ERROR;
-   }
+		return HAL_ERROR;
+	}
 
-   /* Initialize parameters for DMAMUX channel :
+	/* Initialize parameters for DMAMUX channel :
       DMAmuxChannel, DMAmuxChannelStatus and DMAmuxChannelStatusMask
    */
-   DMA_CalcDMAMUXChannelBaseAndMask(hdma);
+	DMA_CalcDMAMUXChannelBaseAndMask(hdma);
 
-   if (hdma->Init.Direction == DMA_MEMORY_TO_MEMORY) {
-      /* if memory to memory force the request to 0*/
-      hdma->Init.Request = DMA_REQUEST_MEM2MEM;
-   }
+	if (hdma->Init.Direction == DMA_MEMORY_TO_MEMORY) {
+		/* if memory to memory force the request to 0*/
+		hdma->Init.Request = DMA_REQUEST_MEM2MEM;
+	}
 
-   /* Set peripheral request  to DMAMUX channel */
-   hdma->DMAmuxChannel->CCR = (hdma->Init.Request & DMAMUX_CxCR_DMAREQ_ID);
+	/* Set peripheral request  to DMAMUX channel */
+	hdma->DMAmuxChannel->CCR = (hdma->Init.Request & DMAMUX_CxCR_DMAREQ_ID);
 
-   /* Clear the DMAMUX synchro overrun flag */
-   hdma->DMAmuxChannelStatus->CFR = hdma->DMAmuxChannelStatusMask;
+	/* Clear the DMAMUX synchro overrun flag */
+	hdma->DMAmuxChannelStatus->CFR = hdma->DMAmuxChannelStatusMask;
 
-   /* Initialize parameters for DMAMUX request generator :
+	/* Initialize parameters for DMAMUX request generator :
       if the DMA request is DMA_REQUEST_GENERATOR0 to DMA_REQUEST_GENERATOR7
    */
 
-   if ((hdma->Init.Request >= DMA_REQUEST_GENERATOR0) &&
-       (hdma->Init.Request <= DMA_REQUEST_GENERATOR7)) {
-      /* Initialize parameters for DMAMUX request generator :
+	if ((hdma->Init.Request >= DMA_REQUEST_GENERATOR0) &&
+	    (hdma->Init.Request <= DMA_REQUEST_GENERATOR7)) {
+		/* Initialize parameters for DMAMUX request generator :
       DMAmuxRequestGen, DMAmuxRequestGenStatus and DMAmuxRequestGenStatusMask */
-      DMA_CalcDMAMUXRequestGenBaseAndMask(hdma);
+		DMA_CalcDMAMUXRequestGenBaseAndMask(hdma);
 
-      /* Reset the DMAMUX request generator register*/
-      hdma->DMAmuxRequestGen->RGCR = 0U;
+		/* Reset the DMAMUX request generator register*/
+		hdma->DMAmuxRequestGen->RGCR = 0U;
 
-      /* Clear the DMAMUX request generator overrun flag */
-      hdma->DMAmuxRequestGenStatus->RGCFR = hdma->DMAmuxRequestGenStatusMask;
-   } else {
-      hdma->DMAmuxRequestGen           = 0U;
-      hdma->DMAmuxRequestGenStatus     = 0U;
-      hdma->DMAmuxRequestGenStatusMask = 0U;
-   }
+		/* Clear the DMAMUX request generator overrun flag */
+		hdma->DMAmuxRequestGenStatus->RGCFR =
+			hdma->DMAmuxRequestGenStatusMask;
+	} else {
+		hdma->DMAmuxRequestGen = 0U;
+		hdma->DMAmuxRequestGenStatus = 0U;
+		hdma->DMAmuxRequestGenStatusMask = 0U;
+	}
 
-   /* Initialize the error code */
-   hdma->ErrorCode = HAL_DMA_ERROR_NONE;
+	/* Initialize the error code */
+	hdma->ErrorCode = HAL_DMA_ERROR_NONE;
 
-   /* Initialize the DMA state */
-   hdma->State = HAL_DMA_STATE_READY;
+	/* Initialize the DMA state */
+	hdma->State = HAL_DMA_STATE_READY;
 
-   return HAL_OK;
+	return HAL_OK;
 }
 
 /**
@@ -375,86 +383,87 @@ HAL_StatusTypeDef HAL_DMA_Init(DMA_HandleTypeDef *hdma)
  */
 HAL_StatusTypeDef HAL_DMA_DeInit(DMA_HandleTypeDef *hdma)
 {
-   DMA_Base_Registers *regs_dma;
+	DMA_Base_Registers *regs_dma;
 
-   /* Check the DMA peripheral handle */
-   if (hdma == NULL) {
-      return HAL_ERROR;
-   }
+	/* Check the DMA peripheral handle */
+	if (hdma == NULL) {
+		return HAL_ERROR;
+	}
 
-   /* Disable the selected DMA Streamx */
-   __HAL_DMA_DISABLE(hdma);
+	/* Disable the selected DMA Streamx */
+	__HAL_DMA_DISABLE(hdma);
 
-   /* Reset DMA Streamx control register */
-   ((DMA_Stream_TypeDef *)hdma->Instance)->CR = 0U;
+	/* Reset DMA Streamx control register */
+	((DMA_Stream_TypeDef *)hdma->Instance)->CR = 0U;
 
-   /* Reset DMA Streamx number of data to transfer register */
-   ((DMA_Stream_TypeDef *)hdma->Instance)->NDTR = 0U;
+	/* Reset DMA Streamx number of data to transfer register */
+	((DMA_Stream_TypeDef *)hdma->Instance)->NDTR = 0U;
 
-   /* Reset DMA Streamx peripheral address register */
-   ((DMA_Stream_TypeDef *)hdma->Instance)->PAR = 0U;
+	/* Reset DMA Streamx peripheral address register */
+	((DMA_Stream_TypeDef *)hdma->Instance)->PAR = 0U;
 
-   /* Reset DMA Streamx memory 0 address register */
-   ((DMA_Stream_TypeDef *)hdma->Instance)->M0AR = 0U;
+	/* Reset DMA Streamx memory 0 address register */
+	((DMA_Stream_TypeDef *)hdma->Instance)->M0AR = 0U;
 
-   /* Reset DMA Streamx memory 1 address register */
-   ((DMA_Stream_TypeDef *)hdma->Instance)->M1AR = 0U;
+	/* Reset DMA Streamx memory 1 address register */
+	((DMA_Stream_TypeDef *)hdma->Instance)->M1AR = 0U;
 
-   /* Reset DMA Streamx FIFO control register */
-   ((DMA_Stream_TypeDef *)hdma->Instance)->FCR = (uint32_t)0x00000021U;
+	/* Reset DMA Streamx FIFO control register */
+	((DMA_Stream_TypeDef *)hdma->Instance)->FCR = (uint32_t)0x00000021U;
 
-   /* Get DMA steam Base Address */
-   regs_dma = (DMA_Base_Registers *)DMA_CalcBaseAndBitshift(hdma);
+	/* Get DMA steam Base Address */
+	regs_dma = (DMA_Base_Registers *)DMA_CalcBaseAndBitshift(hdma);
 
-   /* Clear all interrupt flags at correct offset within the register */
-   regs_dma->IFCR = 0x3FUL << (hdma->StreamIndex & 0x1FU);
-   /* Initialize parameters for DMAMUX channel :
+	/* Clear all interrupt flags at correct offset within the register */
+	regs_dma->IFCR = 0x3FUL << (hdma->StreamIndex & 0x1FU);
+	/* Initialize parameters for DMAMUX channel :
       DMAmuxChannel, DMAmuxChannelStatus and DMAmuxChannelStatusMask */
-   DMA_CalcDMAMUXChannelBaseAndMask(hdma);
+	DMA_CalcDMAMUXChannelBaseAndMask(hdma);
 
-   if (hdma->DMAmuxChannel != 0U) {
-      /* Resett he DMAMUX channel that corresponds to the DMA stream */
-      hdma->DMAmuxChannel->CCR = 0U;
+	if (hdma->DMAmuxChannel != 0U) {
+		/* Resett he DMAMUX channel that corresponds to the DMA stream */
+		hdma->DMAmuxChannel->CCR = 0U;
 
-      /* Clear the DMAMUX synchro overrun flag */
-      hdma->DMAmuxChannelStatus->CFR = hdma->DMAmuxChannelStatusMask;
-   }
+		/* Clear the DMAMUX synchro overrun flag */
+		hdma->DMAmuxChannelStatus->CFR = hdma->DMAmuxChannelStatusMask;
+	}
 
-   if ((hdma->Init.Request >= DMA_REQUEST_GENERATOR0) &&
-       (hdma->Init.Request <= DMA_REQUEST_GENERATOR7)) {
-      /* Initialize parameters for DMAMUX request generator :
+	if ((hdma->Init.Request >= DMA_REQUEST_GENERATOR0) &&
+	    (hdma->Init.Request <= DMA_REQUEST_GENERATOR7)) {
+		/* Initialize parameters for DMAMUX request generator :
       DMAmuxRequestGen, DMAmuxRequestGenStatus and DMAmuxRequestGenStatusMask */
-      DMA_CalcDMAMUXRequestGenBaseAndMask(hdma);
+		DMA_CalcDMAMUXRequestGenBaseAndMask(hdma);
 
-      /* Reset the DMAMUX request generator register*/
-      hdma->DMAmuxRequestGen->RGCR = 0U;
+		/* Reset the DMAMUX request generator register*/
+		hdma->DMAmuxRequestGen->RGCR = 0U;
 
-      /* Clear the DMAMUX request generator overrun flag */
-      hdma->DMAmuxRequestGenStatus->RGCFR = hdma->DMAmuxRequestGenStatusMask;
-   }
+		/* Clear the DMAMUX request generator overrun flag */
+		hdma->DMAmuxRequestGenStatus->RGCFR =
+			hdma->DMAmuxRequestGenStatusMask;
+	}
 
-   hdma->DMAmuxRequestGen           = 0U;
-   hdma->DMAmuxRequestGenStatus     = 0U;
-   hdma->DMAmuxRequestGenStatusMask = 0U;
+	hdma->DMAmuxRequestGen = 0U;
+	hdma->DMAmuxRequestGenStatus = 0U;
+	hdma->DMAmuxRequestGenStatusMask = 0U;
 
-   /* Clean callbacks */
-   hdma->XferCpltCallback       = NULL;
-   hdma->XferHalfCpltCallback   = NULL;
-   hdma->XferM1CpltCallback     = NULL;
-   hdma->XferM1HalfCpltCallback = NULL;
-   hdma->XferErrorCallback      = NULL;
-   hdma->XferAbortCallback      = NULL;
+	/* Clean callbacks */
+	hdma->XferCpltCallback = NULL;
+	hdma->XferHalfCpltCallback = NULL;
+	hdma->XferM1CpltCallback = NULL;
+	hdma->XferM1HalfCpltCallback = NULL;
+	hdma->XferErrorCallback = NULL;
+	hdma->XferAbortCallback = NULL;
 
-   /* Initialize the error code */
-   hdma->ErrorCode = HAL_DMA_ERROR_NONE;
+	/* Initialize the error code */
+	hdma->ErrorCode = HAL_DMA_ERROR_NONE;
 
-   /* Initialize the DMA state */
-   hdma->State = HAL_DMA_STATE_RESET;
+	/* Initialize the DMA state */
+	hdma->State = HAL_DMA_STATE_RESET;
 
-   /* Release Lock */
-   __HAL_UNLOCK(hdma);
+	/* Release Lock */
+	__HAL_UNLOCK(hdma);
 
-   return HAL_OK;
+	return HAL_OK;
 }
 
 /**
@@ -493,47 +502,47 @@ DMA transfer
  * @retval HAL status
  */
 HAL_StatusTypeDef HAL_DMA_Start(DMA_HandleTypeDef *hdma, uint32_t SrcAddress,
-                                uint32_t DstAddress, uint32_t DataLength)
+				uint32_t DstAddress, uint32_t DataLength)
 {
-   HAL_StatusTypeDef status = HAL_OK;
+	HAL_StatusTypeDef status = HAL_OK;
 
-   /* Check the parameters */
-   assert_param(IS_DMA_BUFFER_SIZE(DataLength));
+	/* Check the parameters */
+	assert_param(IS_DMA_BUFFER_SIZE(DataLength));
 
-   /* Check the DMA peripheral handle */
-   if (hdma == NULL) {
-      return HAL_ERROR;
-   }
+	/* Check the DMA peripheral handle */
+	if (hdma == NULL) {
+		return HAL_ERROR;
+	}
 
-   /* Process locked */
-   __HAL_LOCK(hdma);
+	/* Process locked */
+	__HAL_LOCK(hdma);
 
-   if (HAL_DMA_STATE_READY == hdma->State) {
-      /* Change DMA peripheral state */
-      hdma->State = HAL_DMA_STATE_BUSY;
+	if (HAL_DMA_STATE_READY == hdma->State) {
+		/* Change DMA peripheral state */
+		hdma->State = HAL_DMA_STATE_BUSY;
 
-      /* Initialize the error code */
-      hdma->ErrorCode = HAL_DMA_ERROR_NONE;
+		/* Initialize the error code */
+		hdma->ErrorCode = HAL_DMA_ERROR_NONE;
 
-      /* Disable the peripheral */
-      __HAL_DMA_DISABLE(hdma);
+		/* Disable the peripheral */
+		__HAL_DMA_DISABLE(hdma);
 
-      /* Configure the source, destination address and the data length */
-      DMA_SetConfig(hdma, SrcAddress, DstAddress, DataLength);
+		/* Configure the source, destination address and the data length */
+		DMA_SetConfig(hdma, SrcAddress, DstAddress, DataLength);
 
-      /* Enable the Peripheral */
-      __HAL_DMA_ENABLE(hdma);
-   } else {
-      /* Set the error code to busy */
-      hdma->ErrorCode = HAL_DMA_ERROR_BUSY;
+		/* Enable the Peripheral */
+		__HAL_DMA_ENABLE(hdma);
+	} else {
+		/* Set the error code to busy */
+		hdma->ErrorCode = HAL_DMA_ERROR_BUSY;
 
-      /* Process unlocked */
-      __HAL_UNLOCK(hdma);
+		/* Process unlocked */
+		__HAL_UNLOCK(hdma);
 
-      /* Return error status */
-      status = HAL_ERROR;
-   }
-   return status;
+		/* Return error status */
+		status = HAL_ERROR;
+	}
+	return status;
 }
 
 /**
@@ -548,70 +557,70 @@ HAL_StatusTypeDef HAL_DMA_Start(DMA_HandleTypeDef *hdma, uint32_t SrcAddress,
  * @retval HAL status
  */
 HAL_StatusTypeDef HAL_DMA_Start_IT(DMA_HandleTypeDef *hdma, uint32_t SrcAddress,
-                                   uint32_t DstAddress, uint32_t DataLength)
+				   uint32_t DstAddress, uint32_t DataLength)
 {
-   HAL_StatusTypeDef status = HAL_OK;
+	HAL_StatusTypeDef status = HAL_OK;
 
-   /* Check the parameters */
-   assert_param(IS_DMA_BUFFER_SIZE(DataLength));
+	/* Check the parameters */
+	assert_param(IS_DMA_BUFFER_SIZE(DataLength));
 
-   /* Check the DMA peripheral handle */
-   if (hdma == NULL) {
-      return HAL_ERROR;
-   }
+	/* Check the DMA peripheral handle */
+	if (hdma == NULL) {
+		return HAL_ERROR;
+	}
 
-   /* Process locked */
-   __HAL_LOCK(hdma);
+	/* Process locked */
+	__HAL_LOCK(hdma);
 
-   if (HAL_DMA_STATE_READY == hdma->State) {
-      /* Change DMA peripheral state */
-      hdma->State = HAL_DMA_STATE_BUSY;
+	if (HAL_DMA_STATE_READY == hdma->State) {
+		/* Change DMA peripheral state */
+		hdma->State = HAL_DMA_STATE_BUSY;
 
-      /* Initialize the error code */
-      hdma->ErrorCode = HAL_DMA_ERROR_NONE;
+		/* Initialize the error code */
+		hdma->ErrorCode = HAL_DMA_ERROR_NONE;
 
-      /* Disable the peripheral */
-      __HAL_DMA_DISABLE(hdma);
+		/* Disable the peripheral */
+		__HAL_DMA_DISABLE(hdma);
 
-      /* Configure the source, destination address and the data length */
-      DMA_SetConfig(hdma, SrcAddress, DstAddress, DataLength);
+		/* Configure the source, destination address and the data length */
+		DMA_SetConfig(hdma, SrcAddress, DstAddress, DataLength);
 
-      /* Enable Common interrupts*/
-      MODIFY_REG(((DMA_Stream_TypeDef *)hdma->Instance)->CR,
-                 (DMA_IT_TC | DMA_IT_TE | DMA_IT_DME | DMA_IT_HT),
-                 (DMA_IT_TC | DMA_IT_TE | DMA_IT_DME));
-      if (hdma->XferHalfCpltCallback != NULL) {
-         /*Enable Half Transfer IT if corresponding Callback is set*/
-         ((DMA_Stream_TypeDef *)hdma->Instance)->CR |= DMA_IT_HT;
-      }
+		/* Enable Common interrupts*/
+		MODIFY_REG(((DMA_Stream_TypeDef *)hdma->Instance)->CR,
+			   (DMA_IT_TC | DMA_IT_TE | DMA_IT_DME | DMA_IT_HT),
+			   (DMA_IT_TC | DMA_IT_TE | DMA_IT_DME));
+		if (hdma->XferHalfCpltCallback != NULL) {
+			/*Enable Half Transfer IT if corresponding Callback is set*/
+			((DMA_Stream_TypeDef *)hdma->Instance)->CR |= DMA_IT_HT;
+		}
 
-      /* Check if DMAMUX Synchronization is enabled*/
-      if ((hdma->DMAmuxChannel->CCR & DMAMUX_CxCR_SE) != 0U) {
-         /* Enable DMAMUX sync overrun IT*/
-         hdma->DMAmuxChannel->CCR |= DMAMUX_CxCR_SOIE;
-      }
+		/* Check if DMAMUX Synchronization is enabled*/
+		if ((hdma->DMAmuxChannel->CCR & DMAMUX_CxCR_SE) != 0U) {
+			/* Enable DMAMUX sync overrun IT*/
+			hdma->DMAmuxChannel->CCR |= DMAMUX_CxCR_SOIE;
+		}
 
-      if (hdma->DMAmuxRequestGen != 0U) {
-         /* if using DMAMUX request generator, enable the DMAMUX request
+		if (hdma->DMAmuxRequestGen != 0U) {
+			/* if using DMAMUX request generator, enable the DMAMUX request
           * generator overrun IT*/
-         /* enable the request gen overrun IT*/
-         hdma->DMAmuxRequestGen->RGCR |= DMAMUX_RGxCR_OIE;
-      }
+			/* enable the request gen overrun IT*/
+			hdma->DMAmuxRequestGen->RGCR |= DMAMUX_RGxCR_OIE;
+		}
 
-      /* Enable the Peripheral */
-      __HAL_DMA_ENABLE(hdma);
-   } else {
-      /* Set the error code to busy */
-      hdma->ErrorCode = HAL_DMA_ERROR_BUSY;
+		/* Enable the Peripheral */
+		__HAL_DMA_ENABLE(hdma);
+	} else {
+		/* Set the error code to busy */
+		hdma->ErrorCode = HAL_DMA_ERROR_BUSY;
 
-      /* Process unlocked */
-      __HAL_UNLOCK(hdma);
+		/* Process unlocked */
+		__HAL_UNLOCK(hdma);
 
-      /* Return error status */
-      status = HAL_ERROR;
-   }
+		/* Return error status */
+		status = HAL_ERROR;
+	}
 
-   return status;
+	return status;
 }
 
 /**
@@ -628,78 +637,80 @@ HAL_StatusTypeDef HAL_DMA_Start_IT(DMA_HandleTypeDef *hdma, uint32_t SrcAddress,
  */
 HAL_StatusTypeDef HAL_DMA_Abort(DMA_HandleTypeDef *hdma)
 {
-   /* calculate DMA base and stream number */
-   DMA_Base_Registers *regs_dma;
-   const __IO uint32_t *enableRegister;
+	/* calculate DMA base and stream number */
+	DMA_Base_Registers *regs_dma;
+	const __IO uint32_t *enableRegister;
 
-   uint32_t tickstart = HAL_GetTick();
+	uint32_t tickstart = HAL_GetTick();
 
-   /* Check the DMA peripheral handle */
-   if (hdma == NULL) {
-      return HAL_ERROR;
-   }
+	/* Check the DMA peripheral handle */
+	if (hdma == NULL) {
+		return HAL_ERROR;
+	}
 
-   /* Check the DMA peripheral state */
-   if (hdma->State != HAL_DMA_STATE_BUSY) {
-      hdma->ErrorCode = HAL_DMA_ERROR_NO_XFER;
+	/* Check the DMA peripheral state */
+	if (hdma->State != HAL_DMA_STATE_BUSY) {
+		hdma->ErrorCode = HAL_DMA_ERROR_NO_XFER;
 
-      /* Process Unlocked */
-      __HAL_UNLOCK(hdma);
+		/* Process Unlocked */
+		__HAL_UNLOCK(hdma);
 
-      return HAL_ERROR;
-   } else {
-      /* Disable DMA All Interrupts  */
-      ((DMA_Stream_TypeDef *)hdma->Instance)->CR &=
-          ~(DMA_IT_TC | DMA_IT_TE | DMA_IT_DME | DMA_IT_HT);
-      ((DMA_Stream_TypeDef *)hdma->Instance)->FCR &= ~(DMA_IT_FE);
+		return HAL_ERROR;
+	} else {
+		/* Disable DMA All Interrupts  */
+		((DMA_Stream_TypeDef *)hdma->Instance)->CR &=
+			~(DMA_IT_TC | DMA_IT_TE | DMA_IT_DME | DMA_IT_HT);
+		((DMA_Stream_TypeDef *)hdma->Instance)->FCR &= ~(DMA_IT_FE);
 
-      enableRegister =
-          (__IO uint32_t *)(&(((DMA_Stream_TypeDef *)hdma->Instance)->CR));
+		enableRegister = (__IO uint32_t *)(&(
+			((DMA_Stream_TypeDef *)hdma->Instance)->CR));
 
-      /* disable the DMAMUX sync overrun IT*/
-      hdma->DMAmuxChannel->CCR &= ~DMAMUX_CxCR_SOIE;
+		/* disable the DMAMUX sync overrun IT*/
+		hdma->DMAmuxChannel->CCR &= ~DMAMUX_CxCR_SOIE;
 
-      /* Disable the stream */
-      __HAL_DMA_DISABLE(hdma);
+		/* Disable the stream */
+		__HAL_DMA_DISABLE(hdma);
 
-      /* Check if the DMA Stream is effectively disabled */
-      while (((*enableRegister) & DMA_SxCR_EN) != 0U) {
-         /* Check for the Timeout */
-         if ((HAL_GetTick() - tickstart) > HAL_TIMEOUT_DMA_ABORT) {
-            /* Update error code */
-            hdma->ErrorCode = HAL_DMA_ERROR_TIMEOUT;
+		/* Check if the DMA Stream is effectively disabled */
+		while (((*enableRegister) & DMA_SxCR_EN) != 0U) {
+			/* Check for the Timeout */
+			if ((HAL_GetTick() - tickstart) >
+			    HAL_TIMEOUT_DMA_ABORT) {
+				/* Update error code */
+				hdma->ErrorCode = HAL_DMA_ERROR_TIMEOUT;
 
-            /* Change the DMA state */
-            hdma->State = HAL_DMA_STATE_ERROR;
+				/* Change the DMA state */
+				hdma->State = HAL_DMA_STATE_ERROR;
 
-            /* Process Unlocked */
-            __HAL_UNLOCK(hdma);
+				/* Process Unlocked */
+				__HAL_UNLOCK(hdma);
 
-            return HAL_ERROR;
-         }
-      }
-      regs_dma       = (DMA_Base_Registers *)hdma->StreamBaseAddress;
-      regs_dma->IFCR = 0x3FUL << (hdma->StreamIndex & 0x1FU);
+				return HAL_ERROR;
+			}
+		}
+		regs_dma = (DMA_Base_Registers *)hdma->StreamBaseAddress;
+		regs_dma->IFCR = 0x3FUL << (hdma->StreamIndex & 0x1FU);
 
-      /* Clear the DMAMUX synchro overrun flag */
-      hdma->DMAmuxChannelStatus->CFR = hdma->DMAmuxChannelStatusMask;
+		/* Clear the DMAMUX synchro overrun flag */
+		hdma->DMAmuxChannelStatus->CFR = hdma->DMAmuxChannelStatusMask;
 
-      if (hdma->DMAmuxRequestGen != 0U) {
-         /* if using DMAMUX request generator, disable the DMAMUX request
+		if (hdma->DMAmuxRequestGen != 0U) {
+			/* if using DMAMUX request generator, disable the DMAMUX request
           * generator overrun IT*/
-         /* disable the request gen overrun IT*/
-         hdma->DMAmuxRequestGen->RGCR &= ~DMAMUX_RGxCR_OIE;
+			/* disable the request gen overrun IT*/
+			hdma->DMAmuxRequestGen->RGCR &= ~DMAMUX_RGxCR_OIE;
 
-         /* Clear the DMAMUX request generator overrun flag */
-         hdma->DMAmuxRequestGenStatus->RGCFR = hdma->DMAmuxRequestGenStatusMask;
-      }
+			/* Clear the DMAMUX request generator overrun flag */
+			hdma->DMAmuxRequestGenStatus->RGCFR =
+				hdma->DMAmuxRequestGenStatusMask;
+		}
 
-      /* Change the DMA state*/
-      hdma->State = HAL_DMA_STATE_READY;
-      /* Process Unlocked */
-      __HAL_UNLOCK(hdma);
-   }
-   return HAL_OK;
+		/* Change the DMA state*/
+		hdma->State = HAL_DMA_STATE_READY;
+		/* Process Unlocked */
+		__HAL_UNLOCK(hdma);
+	}
+	return HAL_OK;
 }
 
 /**
@@ -710,23 +721,23 @@ HAL_StatusTypeDef HAL_DMA_Abort(DMA_HandleTypeDef *hdma)
  */
 HAL_StatusTypeDef HAL_DMA_Abort_IT(DMA_HandleTypeDef *hdma)
 {
-   /* Check the DMA peripheral handle */
-   if (hdma == NULL) {
-      return HAL_ERROR;
-   }
+	/* Check the DMA peripheral handle */
+	if (hdma == NULL) {
+		return HAL_ERROR;
+	}
 
-   if (hdma->State != HAL_DMA_STATE_BUSY) {
-      hdma->ErrorCode = HAL_DMA_ERROR_NO_XFER;
-      return HAL_ERROR;
-   } else {
-      /* Set Abort State  */
-      hdma->State = HAL_DMA_STATE_ABORT;
+	if (hdma->State != HAL_DMA_STATE_BUSY) {
+		hdma->ErrorCode = HAL_DMA_ERROR_NO_XFER;
+		return HAL_ERROR;
+	} else {
+		/* Set Abort State  */
+		hdma->State = HAL_DMA_STATE_ABORT;
 
-      /* Disable the stream */
-      __HAL_DMA_DISABLE(hdma);
-   }
+		/* Disable the stream */
+		__HAL_DMA_DISABLE(hdma);
+	}
 
-   return HAL_OK;
+	return HAL_OK;
 }
 
 /**
@@ -745,153 +756,166 @@ HAL_StatusTypeDef HAL_DMA_Abort_IT(DMA_HandleTypeDef *hdma)
  */
 HAL_StatusTypeDef
 HAL_DMA_PollForTransfer(DMA_HandleTypeDef *hdma,
-                        HAL_DMA_LevelCompleteTypeDef CompleteLevel,
-                        uint32_t Timeout)
+			HAL_DMA_LevelCompleteTypeDef CompleteLevel,
+			uint32_t Timeout)
 {
-   HAL_StatusTypeDef status = HAL_OK;
-   uint32_t cpltlevel_mask;
-   uint32_t tickstart = HAL_GetTick();
+	HAL_StatusTypeDef status = HAL_OK;
+	uint32_t cpltlevel_mask;
+	uint32_t tickstart = HAL_GetTick();
 
-   /* IT status register */
-   const __IO uint32_t *isr_reg;
-   /* IT clear flag register */
-   __IO uint32_t *ifcr_reg;
+	/* IT status register */
+	const __IO uint32_t *isr_reg;
+	/* IT clear flag register */
+	__IO uint32_t *ifcr_reg;
 
-   /* Check the DMA peripheral handle */
-   if (hdma == NULL) {
-      return HAL_ERROR;
-   }
+	/* Check the DMA peripheral handle */
+	if (hdma == NULL) {
+		return HAL_ERROR;
+	}
 
-   if (HAL_DMA_STATE_BUSY != hdma->State) {
-      /* No transfer ongoing */
-      hdma->ErrorCode = HAL_DMA_ERROR_NO_XFER;
-      __HAL_UNLOCK(hdma);
+	if (HAL_DMA_STATE_BUSY != hdma->State) {
+		/* No transfer ongoing */
+		hdma->ErrorCode = HAL_DMA_ERROR_NO_XFER;
+		__HAL_UNLOCK(hdma);
 
-      return HAL_ERROR;
-   }
-   /* Polling mode not supported in circular mode and double buffering mode */
-   if ((((DMA_Stream_TypeDef *)hdma->Instance)->CR & DMA_SxCR_CIRC) != 0U) {
-      hdma->ErrorCode = HAL_DMA_ERROR_NOT_SUPPORTED;
-      return HAL_ERROR;
-   }
+		return HAL_ERROR;
+	}
+	/* Polling mode not supported in circular mode and double buffering mode */
+	if ((((DMA_Stream_TypeDef *)hdma->Instance)->CR & DMA_SxCR_CIRC) !=
+	    0U) {
+		hdma->ErrorCode = HAL_DMA_ERROR_NOT_SUPPORTED;
+		return HAL_ERROR;
+	}
 
-   /* Get the level transfer complete flag */
-   if (CompleteLevel == HAL_DMA_FULL_TRANSFER) {
-      /* Transfer Complete flag */
-      cpltlevel_mask = DMA_FLAG_TCIF0_4 << (hdma->StreamIndex & 0x1FU);
-   } else {
-      /* Half Transfer Complete flag */
-      cpltlevel_mask = DMA_FLAG_HTIF0_4 << (hdma->StreamIndex & 0x1FU);
-   }
+	/* Get the level transfer complete flag */
+	if (CompleteLevel == HAL_DMA_FULL_TRANSFER) {
+		/* Transfer Complete flag */
+		cpltlevel_mask = DMA_FLAG_TCIF0_4
+				 << (hdma->StreamIndex & 0x1FU);
+	} else {
+		/* Half Transfer Complete flag */
+		cpltlevel_mask = DMA_FLAG_HTIF0_4
+				 << (hdma->StreamIndex & 0x1FU);
+	}
 
-   isr_reg  = &(((DMA_Base_Registers *)hdma->StreamBaseAddress)->ISR);
-   ifcr_reg = &(((DMA_Base_Registers *)hdma->StreamBaseAddress)->IFCR);
+	isr_reg = &(((DMA_Base_Registers *)hdma->StreamBaseAddress)->ISR);
+	ifcr_reg = &(((DMA_Base_Registers *)hdma->StreamBaseAddress)->IFCR);
 
-   while (((*isr_reg) & cpltlevel_mask) == 0U) {
-      if (IS_DMA_INSTANCE(hdma) != 0U) /* DMA1 or DMA2 instance */
-      {
-         if (((*isr_reg) & (DMA_FLAG_FEIF0_4 << (hdma->StreamIndex & 0x1FU))) !=
-             0U) {
-            /* Update error code */
-            hdma->ErrorCode |= HAL_DMA_ERROR_FE;
+	while (((*isr_reg) & cpltlevel_mask) == 0U) {
+		if (IS_DMA_INSTANCE(hdma) != 0U) /* DMA1 or DMA2 instance */
+		{
+			if (((*isr_reg) & (DMA_FLAG_FEIF0_4
+					   << (hdma->StreamIndex & 0x1FU))) !=
+			    0U) {
+				/* Update error code */
+				hdma->ErrorCode |= HAL_DMA_ERROR_FE;
 
-            /* Clear the FIFO error flag */
-            (*ifcr_reg) = DMA_FLAG_FEIF0_4 << (hdma->StreamIndex & 0x1FU);
-         }
+				/* Clear the FIFO error flag */
+				(*ifcr_reg) = DMA_FLAG_FEIF0_4
+					      << (hdma->StreamIndex & 0x1FU);
+			}
 
-         if (((*isr_reg) &
-              (DMA_FLAG_DMEIF0_4 << (hdma->StreamIndex & 0x1FU))) != 0U) {
-            /* Update error code */
-            hdma->ErrorCode |= HAL_DMA_ERROR_DME;
+			if (((*isr_reg) & (DMA_FLAG_DMEIF0_4
+					   << (hdma->StreamIndex & 0x1FU))) !=
+			    0U) {
+				/* Update error code */
+				hdma->ErrorCode |= HAL_DMA_ERROR_DME;
 
-            /* Clear the Direct Mode error flag */
-            (*ifcr_reg) = DMA_FLAG_DMEIF0_4 << (hdma->StreamIndex & 0x1FU);
-         }
+				/* Clear the Direct Mode error flag */
+				(*ifcr_reg) = DMA_FLAG_DMEIF0_4
+					      << (hdma->StreamIndex & 0x1FU);
+			}
 
-         if (((*isr_reg) & (DMA_FLAG_TEIF0_4 << (hdma->StreamIndex & 0x1FU))) !=
-             0U) {
-            /* Update error code */
-            hdma->ErrorCode |= HAL_DMA_ERROR_TE;
+			if (((*isr_reg) & (DMA_FLAG_TEIF0_4
+					   << (hdma->StreamIndex & 0x1FU))) !=
+			    0U) {
+				/* Update error code */
+				hdma->ErrorCode |= HAL_DMA_ERROR_TE;
 
-            /* Clear the transfer error flag */
-            (*ifcr_reg) = DMA_FLAG_TEIF0_4 << (hdma->StreamIndex & 0x1FU);
+				/* Clear the transfer error flag */
+				(*ifcr_reg) = DMA_FLAG_TEIF0_4
+					      << (hdma->StreamIndex & 0x1FU);
 
-            /* Change the DMA state */
-            hdma->State = HAL_DMA_STATE_READY;
+				/* Change the DMA state */
+				hdma->State = HAL_DMA_STATE_READY;
 
-            /* Process Unlocked */
-            __HAL_UNLOCK(hdma);
+				/* Process Unlocked */
+				__HAL_UNLOCK(hdma);
 
-            return HAL_ERROR;
-         }
-      }
-   }
+				return HAL_ERROR;
+			}
+		}
+	}
 
-   /* Check for the Timeout (Not applicable in circular mode)*/
-   if (Timeout != HAL_MAX_DELAY) {
-      if (((HAL_GetTick() - tickstart) > Timeout) || (Timeout == 0U)) {
-         /* Update error code */
-         hdma->ErrorCode = HAL_DMA_ERROR_TIMEOUT;
+	/* Check for the Timeout (Not applicable in circular mode)*/
+	if (Timeout != HAL_MAX_DELAY) {
+		if (((HAL_GetTick() - tickstart) > Timeout) ||
+		    (Timeout == 0U)) {
+			/* Update error code */
+			hdma->ErrorCode = HAL_DMA_ERROR_TIMEOUT;
 
-         /* if timeout then abort the current transfer */
-         /* No need to check return value: as in this case we will return
+			/* if timeout then abort the current transfer */
+			/* No need to check return value: as in this case we will return
             HAL_ERROR with HAL_DMA_ERROR_TIMEOUT error code  */
-         (void)HAL_DMA_Abort(hdma);
-         /*
+			(void)HAL_DMA_Abort(hdma);
+			/*
            Note that the Abort function will
              - Clear the transfer error flags
              - Unlock
              - Set the State
          */
 
-         return HAL_ERROR;
-      }
-   }
+			return HAL_ERROR;
+		}
+	}
 
-   /*Check for DMAMUX Request generator (if used) overrun status */
-   if (hdma->DMAmuxRequestGen != 0U) {
-      /* if using DMAMUX request generator Check for DMAMUX request generator
+	/*Check for DMAMUX Request generator (if used) overrun status */
+	if (hdma->DMAmuxRequestGen != 0U) {
+		/* if using DMAMUX request generator Check for DMAMUX request generator
        * overrun */
-      if ((hdma->DMAmuxRequestGenStatus->RGSR &
-           hdma->DMAmuxRequestGenStatusMask) != 0U) {
-         /* Clear the DMAMUX request generator overrun flag */
-         hdma->DMAmuxRequestGenStatus->RGCFR = hdma->DMAmuxRequestGenStatusMask;
+		if ((hdma->DMAmuxRequestGenStatus->RGSR &
+		     hdma->DMAmuxRequestGenStatusMask) != 0U) {
+			/* Clear the DMAMUX request generator overrun flag */
+			hdma->DMAmuxRequestGenStatus->RGCFR =
+				hdma->DMAmuxRequestGenStatusMask;
 
-         /* Update error code */
-         hdma->ErrorCode |= HAL_DMA_ERROR_REQGEN;
-      }
-   }
+			/* Update error code */
+			hdma->ErrorCode |= HAL_DMA_ERROR_REQGEN;
+		}
+	}
 
-   /* Check for DMAMUX Synchronization overrun */
-   if ((hdma->DMAmuxChannelStatus->CSR & hdma->DMAmuxChannelStatusMask) != 0U) {
-      /* Clear the DMAMUX synchro overrun flag */
-      hdma->DMAmuxChannelStatus->CFR = hdma->DMAmuxChannelStatusMask;
+	/* Check for DMAMUX Synchronization overrun */
+	if ((hdma->DMAmuxChannelStatus->CSR & hdma->DMAmuxChannelStatusMask) !=
+	    0U) {
+		/* Clear the DMAMUX synchro overrun flag */
+		hdma->DMAmuxChannelStatus->CFR = hdma->DMAmuxChannelStatusMask;
 
-      /* Update error code */
-      hdma->ErrorCode |= HAL_DMA_ERROR_SYNC;
-   }
+		/* Update error code */
+		hdma->ErrorCode |= HAL_DMA_ERROR_SYNC;
+	}
 
-   /* Get the level transfer complete flag */
-   if (CompleteLevel == HAL_DMA_FULL_TRANSFER) {
-      /* Clear the half transfer and transfer complete flags */
-      if (IS_DMA_INSTANCE(hdma) != 0U) /* DMA1 or DMA2 instance */
-      {
-         (*ifcr_reg) = (DMA_FLAG_HTIF0_4 | DMA_FLAG_TCIF0_4)
-                       << (hdma->StreamIndex & 0x1FU);
-      }
-      hdma->State = HAL_DMA_STATE_READY;
-      /* Process Unlocked */
-      __HAL_UNLOCK(hdma);
-   } else /*CompleteLevel = HAL_DMA_HALF_TRANSFER*/
-   {
-      /* Clear the half transfer and transfer complete flags */
-      if (IS_DMA_INSTANCE(hdma) != 0U) /* DMA1 or DMA2 instance */
-      {
-         (*ifcr_reg) = (DMA_FLAG_HTIF0_4) << (hdma->StreamIndex & 0x1FU);
-      }
-   }
+	/* Get the level transfer complete flag */
+	if (CompleteLevel == HAL_DMA_FULL_TRANSFER) {
+		/* Clear the half transfer and transfer complete flags */
+		if (IS_DMA_INSTANCE(hdma) != 0U) /* DMA1 or DMA2 instance */
+		{
+			(*ifcr_reg) = (DMA_FLAG_HTIF0_4 | DMA_FLAG_TCIF0_4)
+				      << (hdma->StreamIndex & 0x1FU);
+		}
+		hdma->State = HAL_DMA_STATE_READY;
+		/* Process Unlocked */
+		__HAL_UNLOCK(hdma);
+	} else /*CompleteLevel = HAL_DMA_HALF_TRANSFER*/
+	{
+		/* Clear the half transfer and transfer complete flags */
+		if (IS_DMA_INSTANCE(hdma) != 0U) /* DMA1 or DMA2 instance */
+		{
+			(*ifcr_reg) = (DMA_FLAG_HTIF0_4)
+				      << (hdma->StreamIndex & 0x1FU);
+		}
+	}
 
-   return status;
+	return status;
 }
 
 /**
@@ -902,208 +926,250 @@ HAL_DMA_PollForTransfer(DMA_HandleTypeDef *hdma,
  */
 void HAL_DMA_IRQHandler(DMA_HandleTypeDef *hdma)
 {
-   uint32_t tmpisr_dma;
-   __IO uint32_t count = 0U;
-   uint32_t timeout    = SystemCoreClock / 9600U;
+	uint32_t tmpisr_dma;
+	__IO uint32_t count = 0U;
+	uint32_t timeout = SystemCoreClock / 9600U;
 
-   /* calculate DMA base and stream number */
-   DMA_Base_Registers *regs_dma = (DMA_Base_Registers *)hdma->StreamBaseAddress;
+	/* calculate DMA base and stream number */
+	DMA_Base_Registers *regs_dma =
+		(DMA_Base_Registers *)hdma->StreamBaseAddress;
 
-   tmpisr_dma = regs_dma->ISR;
+	tmpisr_dma = regs_dma->ISR;
 
-   if (IS_DMA_INSTANCE(hdma) != 0U) /* DMA1 or DMA2 instance */
-   {
-      /* Transfer Error Interrupt management
+	if (IS_DMA_INSTANCE(hdma) != 0U) /* DMA1 or DMA2 instance */
+	{
+		/* Transfer Error Interrupt management
        * ***************************************/
-      if ((tmpisr_dma & (DMA_FLAG_TEIF0_4 << (hdma->StreamIndex & 0x1FU))) !=
-          0U) {
-         if (__HAL_DMA_GET_IT_SOURCE(hdma, DMA_IT_TE) != 0U) {
-            /* Disable the transfer error interrupt */
-            ((DMA_Stream_TypeDef *)hdma->Instance)->CR &= ~(DMA_IT_TE);
+		if ((tmpisr_dma &
+		     (DMA_FLAG_TEIF0_4 << (hdma->StreamIndex & 0x1FU))) != 0U) {
+			if (__HAL_DMA_GET_IT_SOURCE(hdma, DMA_IT_TE) != 0U) {
+				/* Disable the transfer error interrupt */
+				((DMA_Stream_TypeDef *)hdma->Instance)->CR &=
+					~(DMA_IT_TE);
 
-            /* Clear the transfer error flag */
-            regs_dma->IFCR = DMA_FLAG_TEIF0_4 << (hdma->StreamIndex & 0x1FU);
+				/* Clear the transfer error flag */
+				regs_dma->IFCR = DMA_FLAG_TEIF0_4
+						 << (hdma->StreamIndex & 0x1FU);
 
-            /* Update error code */
-            hdma->ErrorCode |= HAL_DMA_ERROR_TE;
-         }
-      }
-      /* FIFO Error Interrupt management
+				/* Update error code */
+				hdma->ErrorCode |= HAL_DMA_ERROR_TE;
+			}
+		}
+		/* FIFO Error Interrupt management
        * ******************************************/
-      if ((tmpisr_dma & (DMA_FLAG_FEIF0_4 << (hdma->StreamIndex & 0x1FU))) !=
-          0U) {
-         if (__HAL_DMA_GET_IT_SOURCE(hdma, DMA_IT_FE) != 0U) {
-            /* Clear the FIFO error flag */
-            regs_dma->IFCR = DMA_FLAG_FEIF0_4 << (hdma->StreamIndex & 0x1FU);
+		if ((tmpisr_dma &
+		     (DMA_FLAG_FEIF0_4 << (hdma->StreamIndex & 0x1FU))) != 0U) {
+			if (__HAL_DMA_GET_IT_SOURCE(hdma, DMA_IT_FE) != 0U) {
+				/* Clear the FIFO error flag */
+				regs_dma->IFCR = DMA_FLAG_FEIF0_4
+						 << (hdma->StreamIndex & 0x1FU);
 
-            /* Update error code */
-            hdma->ErrorCode |= HAL_DMA_ERROR_FE;
-         }
-      }
-      /* Direct Mode Error Interrupt management
+				/* Update error code */
+				hdma->ErrorCode |= HAL_DMA_ERROR_FE;
+			}
+		}
+		/* Direct Mode Error Interrupt management
        * ***********************************/
-      if ((tmpisr_dma & (DMA_FLAG_DMEIF0_4 << (hdma->StreamIndex & 0x1FU))) !=
-          0U) {
-         if (__HAL_DMA_GET_IT_SOURCE(hdma, DMA_IT_DME) != 0U) {
-            /* Clear the direct mode error flag */
-            regs_dma->IFCR = DMA_FLAG_DMEIF0_4 << (hdma->StreamIndex & 0x1FU);
+		if ((tmpisr_dma & (DMA_FLAG_DMEIF0_4
+				   << (hdma->StreamIndex & 0x1FU))) != 0U) {
+			if (__HAL_DMA_GET_IT_SOURCE(hdma, DMA_IT_DME) != 0U) {
+				/* Clear the direct mode error flag */
+				regs_dma->IFCR = DMA_FLAG_DMEIF0_4
+						 << (hdma->StreamIndex & 0x1FU);
 
-            /* Update error code */
-            hdma->ErrorCode |= HAL_DMA_ERROR_DME;
-         }
-      }
-      /* Half Transfer Complete Interrupt management
+				/* Update error code */
+				hdma->ErrorCode |= HAL_DMA_ERROR_DME;
+			}
+		}
+		/* Half Transfer Complete Interrupt management
        * ******************************/
-      if ((tmpisr_dma & (DMA_FLAG_HTIF0_4 << (hdma->StreamIndex & 0x1FU))) !=
-          0U) {
-         if (__HAL_DMA_GET_IT_SOURCE(hdma, DMA_IT_HT) != 0U) {
-            /* Clear the half transfer complete flag */
-            regs_dma->IFCR = DMA_FLAG_HTIF0_4 << (hdma->StreamIndex & 0x1FU);
+		if ((tmpisr_dma &
+		     (DMA_FLAG_HTIF0_4 << (hdma->StreamIndex & 0x1FU))) != 0U) {
+			if (__HAL_DMA_GET_IT_SOURCE(hdma, DMA_IT_HT) != 0U) {
+				/* Clear the half transfer complete flag */
+				regs_dma->IFCR = DMA_FLAG_HTIF0_4
+						 << (hdma->StreamIndex & 0x1FU);
 
-            /* Multi_Buffering mode enabled */
-            if (((((DMA_Stream_TypeDef *)hdma->Instance)->CR) &
-                 (uint32_t)(DMA_SxCR_DBM)) != 0U) {
-               /* Current memory buffer used is Memory 0 */
-               if ((((DMA_Stream_TypeDef *)hdma->Instance)->CR & DMA_SxCR_CT) ==
-                   0U) {
-                  if (hdma->XferHalfCpltCallback != NULL) {
-                     /* Half transfer callback */
-                     hdma->XferHalfCpltCallback(hdma);
-                  }
-               }
-               /* Current memory buffer used is Memory 1 */
-               else {
-                  if (hdma->XferM1HalfCpltCallback != NULL) {
-                     /* Half transfer callback */
-                     hdma->XferM1HalfCpltCallback(hdma);
-                  }
-               }
-            } else {
-               /* Disable the half transfer interrupt if the DMA mode is not
+				/* Multi_Buffering mode enabled */
+				if (((((DMA_Stream_TypeDef *)hdma->Instance)
+					      ->CR) &
+				     (uint32_t)(DMA_SxCR_DBM)) != 0U) {
+					/* Current memory buffer used is Memory 0 */
+					if ((((DMA_Stream_TypeDef *)
+						      hdma->Instance)
+						     ->CR &
+					     DMA_SxCR_CT) == 0U) {
+						if (hdma->XferHalfCpltCallback !=
+						    NULL) {
+							/* Half transfer callback */
+							hdma->XferHalfCpltCallback(
+								hdma);
+						}
+					}
+					/* Current memory buffer used is Memory 1 */
+					else {
+						if (hdma->XferM1HalfCpltCallback !=
+						    NULL) {
+							/* Half transfer callback */
+							hdma->XferM1HalfCpltCallback(
+								hdma);
+						}
+					}
+				} else {
+					/* Disable the half transfer interrupt if the DMA mode is not
                 * CIRCULAR */
-               if ((((DMA_Stream_TypeDef *)hdma->Instance)->CR &
-                    DMA_SxCR_CIRC) == 0U) {
-                  /* Disable the half transfer interrupt */
-                  ((DMA_Stream_TypeDef *)hdma->Instance)->CR &= ~(DMA_IT_HT);
-               }
+					if ((((DMA_Stream_TypeDef *)
+						      hdma->Instance)
+						     ->CR &
+					     DMA_SxCR_CIRC) == 0U) {
+						/* Disable the half transfer interrupt */
+						((DMA_Stream_TypeDef *)
+							 hdma->Instance)
+							->CR &= ~(DMA_IT_HT);
+					}
 
-               if (hdma->XferHalfCpltCallback != NULL) {
-                  /* Half transfer callback */
-                  hdma->XferHalfCpltCallback(hdma);
-               }
-            }
-         }
-      }
-      /* Transfer Complete Interrupt management
+					if (hdma->XferHalfCpltCallback !=
+					    NULL) {
+						/* Half transfer callback */
+						hdma->XferHalfCpltCallback(
+							hdma);
+					}
+				}
+			}
+		}
+		/* Transfer Complete Interrupt management
        * ***********************************/
-      if ((tmpisr_dma & (DMA_FLAG_TCIF0_4 << (hdma->StreamIndex & 0x1FU))) !=
-          0U) {
-         if (__HAL_DMA_GET_IT_SOURCE(hdma, DMA_IT_TC) != 0U) {
-            /* Clear the transfer complete flag */
-            regs_dma->IFCR = DMA_FLAG_TCIF0_4 << (hdma->StreamIndex & 0x1FU);
+		if ((tmpisr_dma &
+		     (DMA_FLAG_TCIF0_4 << (hdma->StreamIndex & 0x1FU))) != 0U) {
+			if (__HAL_DMA_GET_IT_SOURCE(hdma, DMA_IT_TC) != 0U) {
+				/* Clear the transfer complete flag */
+				regs_dma->IFCR = DMA_FLAG_TCIF0_4
+						 << (hdma->StreamIndex & 0x1FU);
 
-            if (HAL_DMA_STATE_ABORT == hdma->State) {
-               /* Disable all the transfer interrupts */
-               ((DMA_Stream_TypeDef *)hdma->Instance)->CR &=
-                   ~(DMA_IT_TC | DMA_IT_TE | DMA_IT_DME);
-               ((DMA_Stream_TypeDef *)hdma->Instance)->FCR &= ~(DMA_IT_FE);
+				if (HAL_DMA_STATE_ABORT == hdma->State) {
+					/* Disable all the transfer interrupts */
+					((DMA_Stream_TypeDef *)hdma->Instance)
+						->CR &=
+						~(DMA_IT_TC | DMA_IT_TE |
+						  DMA_IT_DME);
+					((DMA_Stream_TypeDef *)hdma->Instance)
+						->FCR &= ~(DMA_IT_FE);
 
-               if ((hdma->XferHalfCpltCallback != NULL) ||
-                   (hdma->XferM1HalfCpltCallback != NULL)) {
-                  ((DMA_Stream_TypeDef *)hdma->Instance)->CR &= ~(DMA_IT_HT);
-               }
+					if ((hdma->XferHalfCpltCallback !=
+					     NULL) ||
+					    (hdma->XferM1HalfCpltCallback !=
+					     NULL)) {
+						((DMA_Stream_TypeDef *)
+							 hdma->Instance)
+							->CR &= ~(DMA_IT_HT);
+					}
 
-               /* Clear all interrupt flags at correct offset within the
+					/* Clear all interrupt flags at correct offset within the
                 * register */
-               regs_dma->IFCR = 0x3FUL << (hdma->StreamIndex & 0x1FU);
+					regs_dma->IFCR =
+						0x3FUL
+						<< (hdma->StreamIndex & 0x1FU);
 
-               /* Change the DMA state */
-               hdma->State = HAL_DMA_STATE_READY;
+					/* Change the DMA state */
+					hdma->State = HAL_DMA_STATE_READY;
 
-               /* Process Unlocked */
-               __HAL_UNLOCK(hdma);
+					/* Process Unlocked */
+					__HAL_UNLOCK(hdma);
 
-               if (hdma->XferAbortCallback != NULL) {
-                  hdma->XferAbortCallback(hdma);
-               }
-               return;
-            }
+					if (hdma->XferAbortCallback != NULL) {
+						hdma->XferAbortCallback(hdma);
+					}
+					return;
+				}
 
-            if (((((DMA_Stream_TypeDef *)hdma->Instance)->CR) &
-                 (uint32_t)(DMA_SxCR_DBM)) != 0U) {
-               /* Current memory buffer used is Memory 0 */
-               if ((((DMA_Stream_TypeDef *)hdma->Instance)->CR & DMA_SxCR_CT) ==
-                   0U) {
-                  if (hdma->XferM1CpltCallback != NULL) {
-                     /* Transfer complete Callback for memory1 */
-                     hdma->XferM1CpltCallback(hdma);
-                  }
-               }
-               /* Current memory buffer used is Memory 1 */
-               else {
-                  if (hdma->XferCpltCallback != NULL) {
-                     /* Transfer complete Callback for memory0 */
-                     hdma->XferCpltCallback(hdma);
-                  }
-               }
-            }
-            /* Disable the transfer complete interrupt if the DMA mode is not
+				if (((((DMA_Stream_TypeDef *)hdma->Instance)
+					      ->CR) &
+				     (uint32_t)(DMA_SxCR_DBM)) != 0U) {
+					/* Current memory buffer used is Memory 0 */
+					if ((((DMA_Stream_TypeDef *)
+						      hdma->Instance)
+						     ->CR &
+					     DMA_SxCR_CT) == 0U) {
+						if (hdma->XferM1CpltCallback !=
+						    NULL) {
+							/* Transfer complete Callback for memory1 */
+							hdma->XferM1CpltCallback(
+								hdma);
+						}
+					}
+					/* Current memory buffer used is Memory 1 */
+					else {
+						if (hdma->XferCpltCallback !=
+						    NULL) {
+							/* Transfer complete Callback for memory0 */
+							hdma->XferCpltCallback(
+								hdma);
+						}
+					}
+				}
+				/* Disable the transfer complete interrupt if the DMA mode is not
                CIRCULAR */
-            else {
-               if ((((DMA_Stream_TypeDef *)hdma->Instance)->CR &
-                    DMA_SxCR_CIRC) == 0U) {
-                  /* Disable the transfer complete interrupt */
-                  ((DMA_Stream_TypeDef *)hdma->Instance)->CR &= ~(DMA_IT_TC);
+				else {
+					if ((((DMA_Stream_TypeDef *)
+						      hdma->Instance)
+						     ->CR &
+					     DMA_SxCR_CIRC) == 0U) {
+						/* Disable the transfer complete interrupt */
+						((DMA_Stream_TypeDef *)
+							 hdma->Instance)
+							->CR &= ~(DMA_IT_TC);
 
-                  /* Change the DMA state */
-                  hdma->State = HAL_DMA_STATE_READY;
-                  /* Process Unlocked */
-                  __HAL_UNLOCK(hdma);
-               }
+						/* Change the DMA state */
+						hdma->State =
+							HAL_DMA_STATE_READY;
+						/* Process Unlocked */
+						__HAL_UNLOCK(hdma);
+					}
 
-               if (hdma->XferCpltCallback != NULL) {
-                  /* Transfer complete callback */
-                  hdma->XferCpltCallback(hdma);
-               }
-            }
-         }
-      }
+					if (hdma->XferCpltCallback != NULL) {
+						/* Transfer complete callback */
+						hdma->XferCpltCallback(hdma);
+					}
+				}
+			}
+		}
 
-      /* manage error case */
-      if (hdma->ErrorCode != HAL_DMA_ERROR_NONE) {
-         if ((hdma->ErrorCode & HAL_DMA_ERROR_TE) != 0U) {
-            hdma->State = HAL_DMA_STATE_ABORT;
+		/* manage error case */
+		if (hdma->ErrorCode != HAL_DMA_ERROR_NONE) {
+			if ((hdma->ErrorCode & HAL_DMA_ERROR_TE) != 0U) {
+				hdma->State = HAL_DMA_STATE_ABORT;
 
-            /* Disable the stream */
-            __HAL_DMA_DISABLE(hdma);
+				/* Disable the stream */
+				__HAL_DMA_DISABLE(hdma);
 
-            do {
-               if (++count > timeout) {
-                  break;
-               }
-            } while ((((DMA_Stream_TypeDef *)hdma->Instance)->CR &
-                      DMA_SxCR_EN) != 0U);
+				do {
+					if (++count > timeout) {
+						break;
+					}
+				} while ((((DMA_Stream_TypeDef *)hdma->Instance)
+						  ->CR &
+					  DMA_SxCR_EN) != 0U);
 
-            if ((((DMA_Stream_TypeDef *)hdma->Instance)->CR & DMA_SxCR_EN) !=
-                0U) {
-               /* Change the DMA state to error if DMA disable fails */
-               hdma->State = HAL_DMA_STATE_ERROR;
-            } else {
-               /* Change the DMA state to Ready if DMA disable success */
-               hdma->State = HAL_DMA_STATE_READY;
-            }
-            /* Process Unlocked */
-            __HAL_UNLOCK(hdma);
-         }
+				if ((((DMA_Stream_TypeDef *)hdma->Instance)->CR &
+				     DMA_SxCR_EN) != 0U) {
+					/* Change the DMA state to error if DMA disable fails */
+					hdma->State = HAL_DMA_STATE_ERROR;
+				} else {
+					/* Change the DMA state to Ready if DMA disable success */
+					hdma->State = HAL_DMA_STATE_READY;
+				}
+				/* Process Unlocked */
+				__HAL_UNLOCK(hdma);
+			}
 
-         if (hdma->XferErrorCallback != NULL) {
-            /* Transfer error callback */
-            hdma->XferErrorCallback(hdma);
-         }
-      }
-   } else {
-      /* Nothing To Do */
-   }
+			if (hdma->XferErrorCallback != NULL) {
+				/* Transfer error callback */
+				hdma->XferErrorCallback(hdma);
+			}
+		}
+	} else {
+		/* Nothing To Do */
+	}
 }
 
 /**
@@ -1118,57 +1184,58 @@ void HAL_DMA_IRQHandler(DMA_HandleTypeDef *hdma)
  */
 HAL_StatusTypeDef
 HAL_DMA_RegisterCallback(DMA_HandleTypeDef *hdma,
-                         HAL_DMA_CallbackIDTypeDef CallbackID,
-                         void (*pCallback)(DMA_HandleTypeDef *_hdma))
+			 HAL_DMA_CallbackIDTypeDef CallbackID,
+			 void (*pCallback)(DMA_HandleTypeDef *_hdma))
 {
+	HAL_StatusTypeDef status = HAL_OK;
 
-   HAL_StatusTypeDef status = HAL_OK;
+	/* Check the DMA peripheral handle */
+	if (hdma == NULL) {
+		return HAL_ERROR;
+	}
 
-   /* Check the DMA peripheral handle */
-   if (hdma == NULL) {
-      return HAL_ERROR;
-   }
+	/* Process locked */
+	__HAL_LOCK(hdma);
 
-   /* Process locked */
-   __HAL_LOCK(hdma);
+	if (HAL_DMA_STATE_READY == hdma->State) {
+		switch (CallbackID) {
+		case HAL_DMA_XFER_CPLT_CB_ID:
+			hdma->XferCpltCallback = pCallback;
+			break;
 
-   if (HAL_DMA_STATE_READY == hdma->State) {
-      switch (CallbackID) {
-         case HAL_DMA_XFER_CPLT_CB_ID:
-            hdma->XferCpltCallback = pCallback;
-            break;
+		case HAL_DMA_XFER_HALFCPLT_CB_ID:
+			hdma->XferHalfCpltCallback = pCallback;
+			break;
 
-         case HAL_DMA_XFER_HALFCPLT_CB_ID:
-            hdma->XferHalfCpltCallback = pCallback;
-            break;
+		case HAL_DMA_XFER_M1CPLT_CB_ID:
+			hdma->XferM1CpltCallback = pCallback;
+			break;
 
-         case HAL_DMA_XFER_M1CPLT_CB_ID:
-            hdma->XferM1CpltCallback = pCallback;
-            break;
+		case HAL_DMA_XFER_M1HALFCPLT_CB_ID:
+			hdma->XferM1HalfCpltCallback = pCallback;
+			break;
 
-         case HAL_DMA_XFER_M1HALFCPLT_CB_ID:
-            hdma->XferM1HalfCpltCallback = pCallback;
-            break;
+		case HAL_DMA_XFER_ERROR_CB_ID:
+			hdma->XferErrorCallback = pCallback;
+			break;
 
-         case HAL_DMA_XFER_ERROR_CB_ID:
-            hdma->XferErrorCallback = pCallback;
-            break;
+		case HAL_DMA_XFER_ABORT_CB_ID:
+			hdma->XferAbortCallback = pCallback;
+			break;
 
-         case HAL_DMA_XFER_ABORT_CB_ID:
-            hdma->XferAbortCallback = pCallback;
-            break;
+		default:
+			status = HAL_ERROR;
+			break;
+		}
+	} else {
+		/* Return error status */
+		status = HAL_ERROR;
+	}
 
-         default: status = HAL_ERROR; break;
-      }
-   } else {
-      /* Return error status */
-      status = HAL_ERROR;
-   }
+	/* Release Lock */
+	__HAL_UNLOCK(hdma);
 
-   /* Release Lock */
-   __HAL_UNLOCK(hdma);
-
-   return status;
+	return status;
 }
 
 /**
@@ -1181,55 +1248,65 @@ HAL_DMA_RegisterCallback(DMA_HandleTypeDef *hdma,
  */
 HAL_StatusTypeDef
 HAL_DMA_UnRegisterCallback(DMA_HandleTypeDef *hdma,
-                           HAL_DMA_CallbackIDTypeDef CallbackID)
+			   HAL_DMA_CallbackIDTypeDef CallbackID)
 {
-   HAL_StatusTypeDef status = HAL_OK;
+	HAL_StatusTypeDef status = HAL_OK;
 
-   /* Check the DMA peripheral handle */
-   if (hdma == NULL) {
-      return HAL_ERROR;
-   }
+	/* Check the DMA peripheral handle */
+	if (hdma == NULL) {
+		return HAL_ERROR;
+	}
 
-   /* Process locked */
-   __HAL_LOCK(hdma);
+	/* Process locked */
+	__HAL_LOCK(hdma);
 
-   if (HAL_DMA_STATE_READY == hdma->State) {
-      switch (CallbackID) {
-         case HAL_DMA_XFER_CPLT_CB_ID: hdma->XferCpltCallback = NULL; break;
+	if (HAL_DMA_STATE_READY == hdma->State) {
+		switch (CallbackID) {
+		case HAL_DMA_XFER_CPLT_CB_ID:
+			hdma->XferCpltCallback = NULL;
+			break;
 
-         case HAL_DMA_XFER_HALFCPLT_CB_ID:
-            hdma->XferHalfCpltCallback = NULL;
-            break;
+		case HAL_DMA_XFER_HALFCPLT_CB_ID:
+			hdma->XferHalfCpltCallback = NULL;
+			break;
 
-         case HAL_DMA_XFER_M1CPLT_CB_ID: hdma->XferM1CpltCallback = NULL; break;
+		case HAL_DMA_XFER_M1CPLT_CB_ID:
+			hdma->XferM1CpltCallback = NULL;
+			break;
 
-         case HAL_DMA_XFER_M1HALFCPLT_CB_ID:
-            hdma->XferM1HalfCpltCallback = NULL;
-            break;
+		case HAL_DMA_XFER_M1HALFCPLT_CB_ID:
+			hdma->XferM1HalfCpltCallback = NULL;
+			break;
 
-         case HAL_DMA_XFER_ERROR_CB_ID: hdma->XferErrorCallback = NULL; break;
+		case HAL_DMA_XFER_ERROR_CB_ID:
+			hdma->XferErrorCallback = NULL;
+			break;
 
-         case HAL_DMA_XFER_ABORT_CB_ID: hdma->XferAbortCallback = NULL; break;
+		case HAL_DMA_XFER_ABORT_CB_ID:
+			hdma->XferAbortCallback = NULL;
+			break;
 
-         case HAL_DMA_XFER_ALL_CB_ID:
-            hdma->XferCpltCallback       = NULL;
-            hdma->XferHalfCpltCallback   = NULL;
-            hdma->XferM1CpltCallback     = NULL;
-            hdma->XferM1HalfCpltCallback = NULL;
-            hdma->XferErrorCallback      = NULL;
-            hdma->XferAbortCallback      = NULL;
-            break;
+		case HAL_DMA_XFER_ALL_CB_ID:
+			hdma->XferCpltCallback = NULL;
+			hdma->XferHalfCpltCallback = NULL;
+			hdma->XferM1CpltCallback = NULL;
+			hdma->XferM1HalfCpltCallback = NULL;
+			hdma->XferErrorCallback = NULL;
+			hdma->XferAbortCallback = NULL;
+			break;
 
-         default: status = HAL_ERROR; break;
-      }
-   } else {
-      status = HAL_ERROR;
-   }
+		default:
+			status = HAL_ERROR;
+			break;
+		}
+	} else {
+		status = HAL_ERROR;
+	}
 
-   /* Release Lock */
-   __HAL_UNLOCK(hdma);
+	/* Release Lock */
+	__HAL_UNLOCK(hdma);
 
-   return status;
+	return status;
 }
 
 /**
@@ -1259,7 +1336,7 @@ HAL_DMA_UnRegisterCallback(DMA_HandleTypeDef *hdma,
  */
 HAL_DMA_StateTypeDef HAL_DMA_GetState(const DMA_HandleTypeDef *hdma)
 {
-   return hdma->State;
+	return hdma->State;
 }
 
 /**
@@ -1270,7 +1347,7 @@ HAL_DMA_StateTypeDef HAL_DMA_GetState(const DMA_HandleTypeDef *hdma)
  */
 uint32_t HAL_DMA_GetError(const DMA_HandleTypeDef *hdma)
 {
-   return hdma->ErrorCode;
+	return hdma->ErrorCode;
 }
 
 /**
@@ -1297,43 +1374,45 @@ uint32_t HAL_DMA_GetError(const DMA_HandleTypeDef *hdma)
  * @retval None
  */
 static void DMA_SetConfig(DMA_HandleTypeDef *hdma, uint32_t SrcAddress,
-                          uint32_t DstAddress, uint32_t DataLength)
+			  uint32_t DstAddress, uint32_t DataLength)
 {
-   /* calculate DMA base and stream number */
-   DMA_Base_Registers *regs_dma = (DMA_Base_Registers *)hdma->StreamBaseAddress;
+	/* calculate DMA base and stream number */
+	DMA_Base_Registers *regs_dma =
+		(DMA_Base_Registers *)hdma->StreamBaseAddress;
 
-   /* Clear the DMAMUX synchro overrun flag */
-   hdma->DMAmuxChannelStatus->CFR = hdma->DMAmuxChannelStatusMask;
+	/* Clear the DMAMUX synchro overrun flag */
+	hdma->DMAmuxChannelStatus->CFR = hdma->DMAmuxChannelStatusMask;
 
-   if (hdma->DMAmuxRequestGen != 0U) {
-      /* Clear the DMAMUX request generator overrun flag */
-      hdma->DMAmuxRequestGenStatus->RGCFR = hdma->DMAmuxRequestGenStatusMask;
-   }
-   /* Clear all interrupt flags at correct offset within the register */
-   regs_dma->IFCR = 0x3FUL << (hdma->StreamIndex & 0x1FU);
+	if (hdma->DMAmuxRequestGen != 0U) {
+		/* Clear the DMAMUX request generator overrun flag */
+		hdma->DMAmuxRequestGenStatus->RGCFR =
+			hdma->DMAmuxRequestGenStatusMask;
+	}
+	/* Clear all interrupt flags at correct offset within the register */
+	regs_dma->IFCR = 0x3FUL << (hdma->StreamIndex & 0x1FU);
 
-   /* Clear DBM bit */
-   ((DMA_Stream_TypeDef *)hdma->Instance)->CR &= (uint32_t)(~DMA_SxCR_DBM);
+	/* Clear DBM bit */
+	((DMA_Stream_TypeDef *)hdma->Instance)->CR &= (uint32_t)(~DMA_SxCR_DBM);
 
-   /* Configure DMA Stream data length */
-   ((DMA_Stream_TypeDef *)hdma->Instance)->NDTR = DataLength;
+	/* Configure DMA Stream data length */
+	((DMA_Stream_TypeDef *)hdma->Instance)->NDTR = DataLength;
 
-   /* Peripheral to Memory */
-   if ((hdma->Init.Direction) == DMA_MEMORY_TO_PERIPH) {
-      /* Configure DMA Stream destination address */
-      ((DMA_Stream_TypeDef *)hdma->Instance)->PAR = DstAddress;
+	/* Peripheral to Memory */
+	if ((hdma->Init.Direction) == DMA_MEMORY_TO_PERIPH) {
+		/* Configure DMA Stream destination address */
+		((DMA_Stream_TypeDef *)hdma->Instance)->PAR = DstAddress;
 
-      /* Configure DMA Stream source address */
-      ((DMA_Stream_TypeDef *)hdma->Instance)->M0AR = SrcAddress;
-   }
-   /* Memory to Peripheral */
-   else {
-      /* Configure DMA Stream source address */
-      ((DMA_Stream_TypeDef *)hdma->Instance)->PAR = SrcAddress;
+		/* Configure DMA Stream source address */
+		((DMA_Stream_TypeDef *)hdma->Instance)->M0AR = SrcAddress;
+	}
+	/* Memory to Peripheral */
+	else {
+		/* Configure DMA Stream source address */
+		((DMA_Stream_TypeDef *)hdma->Instance)->PAR = SrcAddress;
 
-      /* Configure DMA Stream destination address */
-      ((DMA_Stream_TypeDef *)hdma->Instance)->M0AR = DstAddress;
-   }
+		/* Configure DMA Stream destination address */
+		((DMA_Stream_TypeDef *)hdma->Instance)->M0AR = DstAddress;
+	}
 }
 
 /**
@@ -1345,25 +1424,28 @@ static void DMA_SetConfig(DMA_HandleTypeDef *hdma, uint32_t SrcAddress,
  */
 static uint32_t DMA_CalcBaseAndBitshift(DMA_HandleTypeDef *hdma)
 {
-   uint32_t stream_number =
-       (((uint32_t)((uint32_t *)hdma->Instance) & 0xFFU) - 16U) / 24U;
+	uint32_t stream_number =
+		(((uint32_t)((uint32_t *)hdma->Instance) & 0xFFU) - 16U) / 24U;
 
-   /* lookup table for necessary bitshift of flags within status registers */
-   static const uint8_t flagBitshiftOffset[8U] = {0U, 6U, 16U, 22U,
-                                                  0U, 6U, 16U, 22U};
-   hdma->StreamIndex = flagBitshiftOffset[stream_number & 0x7U];
+	/* lookup table for necessary bitshift of flags within status registers */
+	static const uint8_t flagBitshiftOffset[8U] = { 0U, 6U, 16U, 22U,
+							0U, 6U, 16U, 22U };
+	hdma->StreamIndex = flagBitshiftOffset[stream_number & 0x7U];
 
-   if (stream_number > 3U) {
-      /* return pointer to HISR and HIFCR */
-      hdma->StreamBaseAddress =
-          (((uint32_t)((uint32_t *)hdma->Instance) & (uint32_t)(~0x3FFU)) + 4U);
-   } else {
-      /* return pointer to LISR and LIFCR */
-      hdma->StreamBaseAddress =
-          ((uint32_t)((uint32_t *)hdma->Instance) & (uint32_t)(~0x3FFU));
-   }
+	if (stream_number > 3U) {
+		/* return pointer to HISR and HIFCR */
+		hdma->StreamBaseAddress =
+			(((uint32_t)((uint32_t *)hdma->Instance) &
+			  (uint32_t)(~0x3FFU)) +
+			 4U);
+	} else {
+		/* return pointer to LISR and LIFCR */
+		hdma->StreamBaseAddress =
+			((uint32_t)((uint32_t *)hdma->Instance) &
+			 (uint32_t)(~0x3FFU));
+	}
 
-   return hdma->StreamBaseAddress;
+	return hdma->StreamBaseAddress;
 }
 
 /**
@@ -1376,74 +1458,82 @@ static uint32_t DMA_CalcBaseAndBitshift(DMA_HandleTypeDef *hdma)
  */
 static HAL_StatusTypeDef DMA_CheckFifoParam(const DMA_HandleTypeDef *hdma)
 {
-   HAL_StatusTypeDef status = HAL_OK;
+	HAL_StatusTypeDef status = HAL_OK;
 
-   /* Memory Data size equal to Byte */
-   if (hdma->Init.MemDataAlignment == DMA_MDATAALIGN_BYTE) {
-      switch (hdma->Init.FIFOThreshold) {
-         case DMA_FIFO_THRESHOLD_1QUARTERFULL:
-         case DMA_FIFO_THRESHOLD_3QUARTERSFULL:
+	/* Memory Data size equal to Byte */
+	if (hdma->Init.MemDataAlignment == DMA_MDATAALIGN_BYTE) {
+		switch (hdma->Init.FIFOThreshold) {
+		case DMA_FIFO_THRESHOLD_1QUARTERFULL:
+		case DMA_FIFO_THRESHOLD_3QUARTERSFULL:
 
-            if ((hdma->Init.MemBurst & DMA_SxCR_MBURST_1) ==
-                DMA_SxCR_MBURST_1) {
-               status = HAL_ERROR;
-            }
-            break;
+			if ((hdma->Init.MemBurst & DMA_SxCR_MBURST_1) ==
+			    DMA_SxCR_MBURST_1) {
+				status = HAL_ERROR;
+			}
+			break;
 
-         case DMA_FIFO_THRESHOLD_HALFFULL:
-            if (hdma->Init.MemBurst == DMA_MBURST_INC16) {
-               status = HAL_ERROR;
-            }
-            break;
+		case DMA_FIFO_THRESHOLD_HALFFULL:
+			if (hdma->Init.MemBurst == DMA_MBURST_INC16) {
+				status = HAL_ERROR;
+			}
+			break;
 
-         case DMA_FIFO_THRESHOLD_FULL: break;
+		case DMA_FIFO_THRESHOLD_FULL:
+			break;
 
-         default: break;
-      }
-   }
+		default:
+			break;
+		}
+	}
 
-   /* Memory Data size equal to Half-Word */
-   else if (hdma->Init.MemDataAlignment == DMA_MDATAALIGN_HALFWORD) {
-      switch (hdma->Init.FIFOThreshold) {
-         case DMA_FIFO_THRESHOLD_1QUARTERFULL:
-         case DMA_FIFO_THRESHOLD_3QUARTERSFULL: status = HAL_ERROR; break;
+	/* Memory Data size equal to Half-Word */
+	else if (hdma->Init.MemDataAlignment == DMA_MDATAALIGN_HALFWORD) {
+		switch (hdma->Init.FIFOThreshold) {
+		case DMA_FIFO_THRESHOLD_1QUARTERFULL:
+		case DMA_FIFO_THRESHOLD_3QUARTERSFULL:
+			status = HAL_ERROR;
+			break;
 
-         case DMA_FIFO_THRESHOLD_HALFFULL:
-            if ((hdma->Init.MemBurst & DMA_SxCR_MBURST_1) ==
-                DMA_SxCR_MBURST_1) {
-               status = HAL_ERROR;
-            }
-            break;
+		case DMA_FIFO_THRESHOLD_HALFFULL:
+			if ((hdma->Init.MemBurst & DMA_SxCR_MBURST_1) ==
+			    DMA_SxCR_MBURST_1) {
+				status = HAL_ERROR;
+			}
+			break;
 
-         case DMA_FIFO_THRESHOLD_FULL:
-            if (hdma->Init.MemBurst == DMA_MBURST_INC16) {
-               status = HAL_ERROR;
-            }
-            break;
+		case DMA_FIFO_THRESHOLD_FULL:
+			if (hdma->Init.MemBurst == DMA_MBURST_INC16) {
+				status = HAL_ERROR;
+			}
+			break;
 
-         default: break;
-      }
-   }
+		default:
+			break;
+		}
+	}
 
-   /* Memory Data size equal to Word */
-   else {
-      switch (hdma->Init.FIFOThreshold) {
-         case DMA_FIFO_THRESHOLD_1QUARTERFULL:
-         case DMA_FIFO_THRESHOLD_HALFFULL:
-         case DMA_FIFO_THRESHOLD_3QUARTERSFULL: status = HAL_ERROR; break;
+	/* Memory Data size equal to Word */
+	else {
+		switch (hdma->Init.FIFOThreshold) {
+		case DMA_FIFO_THRESHOLD_1QUARTERFULL:
+		case DMA_FIFO_THRESHOLD_HALFFULL:
+		case DMA_FIFO_THRESHOLD_3QUARTERSFULL:
+			status = HAL_ERROR;
+			break;
 
-         case DMA_FIFO_THRESHOLD_FULL:
-            if ((hdma->Init.MemBurst & DMA_SxCR_MBURST_1) ==
-                DMA_SxCR_MBURST_1) {
-               status = HAL_ERROR;
-            }
-            break;
+		case DMA_FIFO_THRESHOLD_FULL:
+			if ((hdma->Init.MemBurst & DMA_SxCR_MBURST_1) ==
+			    DMA_SxCR_MBURST_1) {
+				status = HAL_ERROR;
+			}
+			break;
 
-         default: break;
-      }
-   }
+		default:
+			break;
+		}
+	}
 
-   return status;
+	return status;
 }
 
 /**
@@ -1456,31 +1546,32 @@ static HAL_StatusTypeDef DMA_CheckFifoParam(const DMA_HandleTypeDef *hdma)
  */
 static void DMA_CalcDMAMUXChannelBaseAndMask(DMA_HandleTypeDef *hdma)
 {
-   uint32_t stream_number;
-   uint32_t stream_baseaddress = (uint32_t)((uint32_t *)hdma->Instance);
-   /*DMA1/DMA2 Streams are connected to DMAMUX1 channels*/
-   stream_number =
-       (((uint32_t)((uint32_t *)hdma->Instance) & 0xFFU) - 16U) / 24U;
+	uint32_t stream_number;
+	uint32_t stream_baseaddress = (uint32_t)((uint32_t *)hdma->Instance);
+	/*DMA1/DMA2 Streams are connected to DMAMUX1 channels*/
+	stream_number =
+		(((uint32_t)((uint32_t *)hdma->Instance) & 0xFFU) - 16U) / 24U;
 
-   if ((stream_baseaddress <= ((uint32_t)DMA2_Stream7)) &&
-       (stream_baseaddress >= ((uint32_t)DMA2_Stream0))) {
-      stream_number += 8U;
-   }
+	if ((stream_baseaddress <= ((uint32_t)DMA2_Stream7)) &&
+	    (stream_baseaddress >= ((uint32_t)DMA2_Stream0))) {
+		stream_number += 8U;
+	}
 
-   hdma->DMAmuxChannel           = (DMAMUX_Channel_TypeDef *)((
-       uint32_t)(((uint32_t)DMAMUX1_Channel0) + (stream_number * 4U)));
-   hdma->DMAmuxChannelStatus     = DMAMUX1_ChannelStatus;
-   hdma->DMAmuxChannelStatusMask = 1UL << (stream_number & 0x1FU);
+	hdma->DMAmuxChannel = (DMAMUX_Channel_TypeDef *)((
+		uint32_t)(((uint32_t)DMAMUX1_Channel0) + (stream_number * 4U)));
+	hdma->DMAmuxChannelStatus = DMAMUX1_ChannelStatus;
+	hdma->DMAmuxChannelStatusMask = 1UL << (stream_number & 0x1FU);
 
 #if defined(DMA3)
-   /* DMA3 streams connected to DMAMUX2 channels*/
-   if ((stream_baseaddress <= ((uint32_t)DMA3_Stream7)) &&
-       (stream_baseaddress >= ((uint32_t)DMA3_Stream0))) {
-      hdma->DMAmuxChannel           = (DMAMUX_Channel_TypeDef *)((
-          uint32_t)(((uint32_t)DMAMUX2_Channel0) + (stream_number * 4U)));
-      hdma->DMAmuxChannelStatus     = DMAMUX2_ChannelStatus;
-      hdma->DMAmuxChannelStatusMask = 1UL << (stream_number & 0x1FU);
-   }
+	/* DMA3 streams connected to DMAMUX2 channels*/
+	if ((stream_baseaddress <= ((uint32_t)DMA3_Stream7)) &&
+	    (stream_baseaddress >= ((uint32_t)DMA3_Stream0))) {
+		hdma->DMAmuxChannel = (DMAMUX_Channel_TypeDef *)((
+			uint32_t)(((uint32_t)DMAMUX2_Channel0) +
+				  (stream_number * 4U)));
+		hdma->DMAmuxChannelStatus = DMAMUX2_ChannelStatus;
+		hdma->DMAmuxChannelStatusMask = 1UL << (stream_number & 0x1FU);
+	}
 #endif /* DMA3 */
 }
 
@@ -1493,30 +1584,30 @@ static void DMA_CalcDMAMUXChannelBaseAndMask(DMA_HandleTypeDef *hdma)
  */
 static void DMA_CalcDMAMUXRequestGenBaseAndMask(DMA_HandleTypeDef *hdma)
 {
-   uint32_t stream_baseaddress = (uint32_t)((uint32_t *)hdma->Instance);
-   uint32_t request            = hdma->Init.Request & DMAMUX_CxCR_DMAREQ_ID;
+	uint32_t stream_baseaddress = (uint32_t)((uint32_t *)hdma->Instance);
+	uint32_t request = hdma->Init.Request & DMAMUX_CxCR_DMAREQ_ID;
 
-   if ((request >= DMA_REQUEST_GENERATOR0) &&
-       (request <= DMA_REQUEST_GENERATOR7)) {
-      if ((stream_baseaddress <= ((uint32_t)DMA2_Stream7)) &&
-          (stream_baseaddress >= ((uint32_t)DMA1_Stream0))) {
-         /*DMA1 and DMA2 Streams use DMAMUX1 request generator blocks*/
-         hdma->DMAmuxRequestGen       = (DMAMUX_RequestGen_TypeDef *)((
-             uint32_t)(((uint32_t)DMAMUX1_RequestGenerator0) +
-                       ((request - 1U) * 4U)));
-         hdma->DMAmuxRequestGenStatus = DMAMUX1_RequestGenStatus;
-      }
+	if ((request >= DMA_REQUEST_GENERATOR0) &&
+	    (request <= DMA_REQUEST_GENERATOR7)) {
+		if ((stream_baseaddress <= ((uint32_t)DMA2_Stream7)) &&
+		    (stream_baseaddress >= ((uint32_t)DMA1_Stream0))) {
+			/*DMA1 and DMA2 Streams use DMAMUX1 request generator blocks*/
+			hdma->DMAmuxRequestGen = (DMAMUX_RequestGen_TypeDef *)((
+				uint32_t)(((uint32_t)DMAMUX1_RequestGenerator0) +
+					  ((request - 1U) * 4U)));
+			hdma->DMAmuxRequestGenStatus = DMAMUX1_RequestGenStatus;
+		}
 #if defined(DMA3)
-      else {
-         /* DMA3 streams use DMAMUX2 request generator blocks */
-         hdma->DMAmuxRequestGen       = (DMAMUX_RequestGen_TypeDef *)((
-             uint32_t)(((uint32_t)DMAMUX2_RequestGenerator0) +
-                       ((request - 1U) * 4U)));
-         hdma->DMAmuxRequestGenStatus = DMAMUX2_RequestGenStatus;
-      }
+		else {
+			/* DMA3 streams use DMAMUX2 request generator blocks */
+			hdma->DMAmuxRequestGen = (DMAMUX_RequestGen_TypeDef *)((
+				uint32_t)(((uint32_t)DMAMUX2_RequestGenerator0) +
+					  ((request - 1U) * 4U)));
+			hdma->DMAmuxRequestGenStatus = DMAMUX2_RequestGenStatus;
+		}
 #endif /* DMA3 */
-      hdma->DMAmuxRequestGenStatusMask = 1UL << (request - 1U);
-   }
+		hdma->DMAmuxRequestGenStatusMask = 1UL << (request - 1U);
+	}
 }
 
 /**

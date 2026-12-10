@@ -15,18 +15,18 @@
 
 void error_msg(const char *file, const int line, const char *msg)
 {
-   my_printf("File %s line %d: %s.\r\n", file, line, msg);
-   while (1) {
-      HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_13);
-      HAL_Delay(25);
-      HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_13);
-      HAL_Delay(25);
+	my_printf("File %s line %d: %s.\r\n", file, line, msg);
+	while (1) {
+		HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_13);
+		HAL_Delay(25);
+		HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_13);
+		HAL_Delay(25);
 
-      HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_13);
-      HAL_Delay(100);
-      HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_13);
-      HAL_Delay(100);
+		HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_13);
+		HAL_Delay(100);
+		HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_13);
+		HAL_Delay(100);
 
-      my_printf("ERROR: %s\r\n", msg);
-   }
+		my_printf("ERROR: %s\r\n", msg);
+	}
 }

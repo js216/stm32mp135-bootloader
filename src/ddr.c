@@ -31,40 +31,40 @@
 
 void ddr_init(void)
 {
-   // MCE and TZC config
-   __HAL_RCC_MCE_CLK_ENABLE();
-   __HAL_RCC_TZC_CLK_ENABLE();
+	// MCE and TZC config
+	__HAL_RCC_MCE_CLK_ENABLE();
+	__HAL_RCC_TZC_CLK_ENABLE();
 
-   // configure TZC to allow DDR Region0 R/W non secure for all IDs
-   TZC->GATE_KEEPER     = 0;
-   TZC->REG_ID_ACCESSO  = 0xFFFFFFFF;
-   TZC->REG_ATTRIBUTESO = 0xC0000001;
-   TZC->GATE_KEEPER |= 1U;
+	// configure TZC to allow DDR Region0 R/W non secure for all IDs
+	TZC->GATE_KEEPER = 0;
+	TZC->REG_ID_ACCESSO = 0xFFFFFFFF;
+	TZC->REG_ATTRIBUTESO = 0xC0000001;
+	TZC->GATE_KEEPER |= 1U;
 
-   // enable BACKUP SRAM for security
-   __HAL_RCC_BKPSRAM_CLK_ENABLE();
+	// enable BACKUP SRAM for security
+	__HAL_RCC_BKPSRAM_CLK_ENABLE();
 
-   // the BSEC clock enable resets to 0; the boot ROM may not leave it on
-   __HAL_RCC_BSEC_CLK_ENABLE();
+	// the BSEC clock enable resets to 0; the boot ROM may not leave it on
+	__HAL_RCC_BSEC_CLK_ENABLE();
 
-   // open every debug path; bit 0 is reserved and stays 0
-   BSEC->BSEC_DENABLE = BSEC_DENABLE_DBGEN | BSEC_DENABLE_NIDEN |
-                        BSEC_DENABLE_DEVICEEN | BSEC_DENABLE_HDPEN |
-                        BSEC_DENABLE_SPIDEN | BSEC_DENABLE_SPNIDEN |
-                        BSEC_DENABLE_DBGSWENABLE;
+	// open every debug path; bit 0 is reserved and stays 0
+	BSEC->BSEC_DENABLE = BSEC_DENABLE_DBGEN | BSEC_DENABLE_NIDEN |
+			     BSEC_DENABLE_DEVICEEN | BSEC_DENABLE_HDPEN |
+			     BSEC_DENABLE_SPIDEN | BSEC_DENABLE_SPNIDEN |
+			     BSEC_DENABLE_DBGSWENABLE;
 
-   // enable clock debug CK_DBG
-   RCC->DBGCFGR |= RCC_DBGCFGR_DBGCKEN;
+	// enable clock debug CK_DBG
+	RCC->DBGCFGR |= RCC_DBGCFGR_DBGCKEN;
 
-   // init DDR
-   static DDR_InitTypeDef hddr;
-   hddr.wakeup_from_standby = false;
-   hddr.self_refresh        = false;
-   hddr.zdata               = 0;
-   hddr.clear_bkp           = false;
+	// init DDR
+	static DDR_InitTypeDef hddr;
+	hddr.wakeup_from_standby = false;
+	hddr.self_refresh = false;
+	hddr.zdata = 0;
+	hddr.clear_bkp = false;
 
-   if (HAL_DDR_Init(&hddr) != HAL_OK)
-      ERROR("DDR Init");
+	if (HAL_DDR_Init(&hddr) != HAL_OK)
+		ERROR("DDR Init");
 }
 
 #if MEM_ACCESS
@@ -73,52 +73,56 @@ void ddr_init(void)
 
 static void ddr_print(uint32_t addr, uint32_t num_words)
 {
-   for (uint32_t i = 0; i < num_words / 4; i += 4) {
-      // print address
-      my_printf("0x%08" PRIx32 " : ", 4 * i);
+	for (uint32_t i = 0; i < num_words / 4; i += 4) {
+		// print address
+		my_printf("0x%08" PRIx32 " : ", 4 * i);
 
-      // print in hex
-      for (int j = 0; j < 4; j++) {
-         const volatile uint32_t *p = (uint32_t *)(addr + (4 * (i + j)));
-         const uint32_t i0          = *p;
-         for (int k = 0; k < 4; k++) {
-            const char c = (i0 & (0XFFU << k * 8U)) >> k * 8U;
-            my_printf("%02x ", c);
-         }
-         my_printf(" ");
-      }
+		// print in hex
+		for (int j = 0; j < 4; j++) {
+			const volatile uint32_t *p =
+				(uint32_t *)(addr + (4 * (i + j)));
+			const uint32_t i0 = *p;
+			for (int k = 0; k < 4; k++) {
+				const char c = (i0 & (0XFFU << k * 8U)) >>
+					       k * 8U;
+				my_printf("%02x ", c);
+			}
+			my_printf(" ");
+		}
 
-      // print as ASCII
-      for (int j = 0; j < 4; j++) {
-         const volatile uint32_t *p = (uint32_t *)(addr + (4 * (i + j)));
-         const uint32_t i0          = *p;
-         for (int k = 0; k < 4; k++) {
-            const char c = (i0 & (0XFFU << k * 8U)) >> k * 8U;
-            if (c >= 0x20 && c <= 0x7e)
-               my_printf("%c", c);
-            else
-               my_printf(".");
-         }
-      }
+		// print as ASCII
+		for (int j = 0; j < 4; j++) {
+			const volatile uint32_t *p =
+				(uint32_t *)(addr + (4 * (i + j)));
+			const uint32_t i0 = *p;
+			for (int k = 0; k < 4; k++) {
+				const char c = (i0 & (0XFFU << k * 8U)) >>
+					       k * 8U;
+				if (c >= 0x20 && c <= 0x7e)
+					my_printf("%c", c);
+				else
+					my_printf(".");
+			}
+		}
 
-      my_printf("\r\n");
-   }
+		my_printf("\r\n");
+	}
 }
 
 void ddr_print_cmd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
-   (void)arg3;
+	(void)arg3;
 
-   uint32_t n    = DEF_PRINT_LEN;
-   uint32_t addr = DEF_LINUX_ADDR;
+	uint32_t n = DEF_PRINT_LEN;
+	uint32_t addr = DEF_LINUX_ADDR;
 
-   if ((argc >= 1) && (arg1 > 0))
-      n = arg1;
+	if ((argc >= 1) && (arg1 > 0))
+		n = arg1;
 
-   if ((argc == 2) && (arg2 >= DEF_LINUX_ADDR))
-      addr = arg2;
+	if ((argc == 2) && (arg2 >= DEF_LINUX_ADDR))
+		addr = arg2;
 
-   ddr_print(addr, n);
+	ddr_print(addr, n);
 }
 
 #endif // MEM_ACCESS
@@ -129,15 +133,16 @@ void ddr_print_cmd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 
 void ddr_relocate_initrd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
-   (void)argc;
-   (void)arg1;
-   (void)arg2;
-   (void)arg3;
-   my_printf("relocate_initrd: 0x%08lx -> 0x%08lx (%lu B)\r\n",
-             (unsigned long)FMC_DDR_BUF_ADDR, (unsigned long)DEF_INITRD_ADDR,
-             (unsigned long)(DEF_INITRD_END - DEF_INITRD_ADDR));
-   memcpy((void *)DEF_INITRD_ADDR, (const void *)FMC_DDR_BUF_ADDR,
-          DEF_INITRD_END - DEF_INITRD_ADDR);
+	(void)argc;
+	(void)arg1;
+	(void)arg2;
+	(void)arg3;
+	my_printf("relocate_initrd: 0x%08lx -> 0x%08lx (%lu B)\r\n",
+		  (unsigned long)FMC_DDR_BUF_ADDR,
+		  (unsigned long)DEF_INITRD_ADDR,
+		  (unsigned long)(DEF_INITRD_END - DEF_INITRD_ADDR));
+	memcpy((void *)DEF_INITRD_ADDR, (const void *)FMC_DDR_BUF_ADDR,
+	       DEF_INITRD_END - DEF_INITRD_ADDR);
 }
 
 #endif // NAND_FLASH
@@ -146,38 +151,39 @@ void ddr_relocate_initrd(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 
 void ddr_align_test(int argc, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
-   (void)argc;
-   (void)arg1;
-   (void)arg2;
-   (void)arg3;
-   uint32_t sctlr = 0;
+	(void)argc;
+	(void)arg1;
+	(void)arg2;
+	(void)arg3;
+	uint32_t sctlr = 0;
 
-   // 1. READ SCTLR
-   __asm__ volatile("mrc p15, 0, %0, c1, c0, 0" : "=r"(sctlr));
+	// 1. READ SCTLR
+	__asm__ volatile("mrc p15, 0, %0, c1, c0, 0" : "=r"(sctlr));
 
-   // 2. DISABLE CACHE (Bit 2) AND MMU (Bit 0)
-   uint32_t sctlr_disabled = sctlr & ~((1U << 2U) | (1U << 0U));
-   __asm__ volatile("mcr p15, 0, %0, c1, c0, 0" : : "r"(sctlr_disabled));
-   __asm__ volatile("isb sy"); // Instruction sync barrier
+	// 2. DISABLE CACHE (Bit 2) AND MMU (Bit 0)
+	uint32_t sctlr_disabled = sctlr & ~((1U << 2U) | (1U << 0U));
+	__asm__ volatile("mcr p15, 0, %0, c1, c0, 0" : : "r"(sctlr_disabled));
+	__asm__ volatile("isb sy"); // Instruction sync barrier
 
-   my_printf("!!! CACHE DISABLED !!! Testing raw hardware wires...\r\n");
+	my_printf("!!! CACHE DISABLED !!! Testing raw hardware wires...\r\n");
 
-   volatile uint8_t *p8 = (volatile uint8_t *)0xc0001000;
+	volatile uint8_t *p8 = (volatile uint8_t *)0xc0001000;
 
-   // Perform a partial write
-   p8[0] = 0xAA;
-   __asm__ volatile("dsb sy"); // Force pin toggle
+	// Perform a partial write
+	p8[0] = 0xAA;
+	__asm__ volatile("dsb sy"); // Force pin toggle
 
-   if (p8[0] != 0xAA) {
-      my_printf("FAILURE DETECTED: Byte 0 is 0x%02x (expected 0xAA)\r\n",
-                p8[0]);
-   } else {
-      my_printf("SUCCESS: Byte 0 worked without cache.\r\n");
-   }
+	if (p8[0] != 0xAA) {
+		my_printf(
+			"FAILURE DETECTED: Byte 0 is 0x%02x (expected 0xAA)\r\n",
+			p8[0]);
+	} else {
+		my_printf("SUCCESS: Byte 0 worked without cache.\r\n");
+	}
 
-   // 3. RE-ENABLE CACHE
-   __asm__ volatile("mcr p15, 0, %0, c1, c0, 0" : : "r"(sctlr));
-   __asm__ volatile("isb sy");
+	// 3. RE-ENABLE CACHE
+	__asm__ volatile("mcr p15, 0, %0, c1, c0, 0" : : "r"(sctlr));
+	__asm__ volatile("isb sy");
 }
 
 #endif // DIAG_TESTS
