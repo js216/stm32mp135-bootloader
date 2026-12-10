@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file mmu_stm32mp13xx.h
  * @brief Driver and board low-level setup
  * @author Jakob Kastelic
- * @copyright 2025 Jakob Kastelic
+ * @copyright 2025 Stanford Research Systems, Inc.
  */
 
 #ifndef MMU_STM32MP13XX_H

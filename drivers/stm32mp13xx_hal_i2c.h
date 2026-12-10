@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: BSD-3-Clause
 /**
  ******************************************************************************
  * @file    stm32mp13xx_hal_i2c.h

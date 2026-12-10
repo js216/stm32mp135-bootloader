@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Stanford Research Systems, Inc.
+
 /* minimal libc-free init (PID 1) with simple shell */
 
 #include <stdint.h>

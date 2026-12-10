@@ -6,7 +6,7 @@ BOARD  ?= boards/dk
 DIRS   := src drivers utils libc
 GCC_INC := $(shell $(CROSS)gcc -print-file-name=include)
 HDR     := $(wildcard $(addsuffix /*.h,$(DIRS))) $(wildcard libc/sys/*.h)
-SRC     := $(filter-out drivers/syscalls.c,$(wildcard $(addsuffix /*.c,$(DIRS))))
+SRC     := $(wildcard $(addsuffix /*.c,$(DIRS)))
 OBJ     := $(patsubst %.c,build/%.o,$(SRC)) \
 	$(patsubst %.S,build/%.o,$(wildcard libc/*.S)) \
 	$(patsubst $(BOARD)/%.c,build/board/%.o,$(wildcard $(BOARD)/*.c))

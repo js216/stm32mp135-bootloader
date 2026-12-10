@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Stanford Research Systems, Inc.
 """
 Build the splash blob: the boot logo already in the panel's pixel format,
 and the font the status line is drawn with.

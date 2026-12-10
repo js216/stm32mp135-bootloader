@@ -342,7 +342,13 @@ Jakob Kastelic (Stanford Research Systems)
 
 ### License
 
-The bootloader is under the MIT license (see `LICENSE`), copyright Stanford
-Research Systems, Inc. ST's drivers in `drivers/` and `test/startup.c` keep
-their own licenses (mostly Apache-2.0), and `utils/printf.c` is MIT, as
-their headers say.
+The bootloader is under the MIT license (`LICENSE`), copyright Stanford
+Research Systems, Inc. Other code keeps its own license, as its SPDX line
+says, with the full texts in `LICENSES/`:
+
+- ST's HAL, LL and board drivers in `drivers/`: BSD-3-Clause.
+- ARM's CMSIS files and ST's CMSIS device files in `drivers/`, and
+  `test/startup.c`: Apache-2.0.
+- `utils/printf.c`: MIT.
+- `.clang-format`, the Linux kernel's, and the kernel patches in
+  `test/linux/patches/`: GPL-2.0, as the kernel is.
