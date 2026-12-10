@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file lmk.c
  * @brief Driver for the external SPI-controlled LMK5B12204 oscillator
  * @author Jakob Kastelic
- * @copyright 2026 Jakob Kastelic
+ * @copyright 2026 Stanford Research Systems, Inc.
  */
 
 #include "lmk.h"

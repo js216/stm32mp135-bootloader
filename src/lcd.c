@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file lcd.c
  * @brief LCD display and CTP touch control.
  * @author Jakob Kastelic
- * @copyright 2026 Jakob Kastelic
+ * @copyright 2026 Stanford Research Systems, Inc.
  */
 
 #include "lcd.h"

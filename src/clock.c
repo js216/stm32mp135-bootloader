@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file clock.c
  * @brief RCC clock-tree setup and run-time source switching
  * @author Jakob Kastelic
- * @copyright 2025-2026 Jakob Kastelic
+ * @copyright 2025-2026 Stanford Research Systems, Inc.
  */
 
 #include "clock.h"

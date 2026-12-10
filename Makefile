@@ -1,5 +1,5 @@
-# SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026 Jakob Kastelic
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Stanford Research Systems, Inc.
 CROSS  ?= arm-none-eabi-
 HOSTCC ?= cc
 BOARD  ?= boards/dk

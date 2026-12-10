@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: MIT
 # inclusions.py --- TODO: description
-# Copyright (c) 2026 Jakob Kastelic
+# Copyright (c) 2026 Stanford Research Systems, Inc.
 """
 Generate a Graphviz inclusion graph for C/C++ projects.
 

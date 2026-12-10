@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file boot.S
  * @brief Handoff to application
  * @author Jakob Kastelic
- * @copyright 2025 Jakob Kastelic
+ * @copyright 2025 Stanford Research Systems, Inc.
  */
 
 #include "defaults.h"

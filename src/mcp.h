@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file mcp.h
  * @brief MCP23x17 I2C GPIO expander
  * @author Jakob Kastelic
- * @copyright 2026 Jakob Kastelic
+ * @copyright 2026 Stanford Research Systems, Inc.
  */
 
 #ifndef MCP_H

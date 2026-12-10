@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file main.c
  * @brief Application entry point
  * @author Jakob Kastelic
- * @copyright 2025 Jakob Kastelic
+ * @copyright 2025 Stanford Research Systems, Inc.
  */
 
 #include "stm32mp135fxx_ca7.h"

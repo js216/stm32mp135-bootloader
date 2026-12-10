@@ -1,11 +1,11 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file math.h
  * @brief What the bootloader takes from math.h: isnan, which the compiler
  *        knows, for printf.c, and float_t for the ST system code.
  * @author Jakob Kastelic
- * @copyright 2026 Jakob Kastelic
+ * @copyright 2026 Stanford Research Systems, Inc.
  */
 
 #ifndef MATH_H

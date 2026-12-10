@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file ddr.h
  * @brief DDR RAM management
  * @author Jakob Kastelic
- * @copyright 2025 Jakob Kastelic
+ * @copyright 2025 Stanford Research Systems, Inc.
  */
 
 #ifndef DDR_H

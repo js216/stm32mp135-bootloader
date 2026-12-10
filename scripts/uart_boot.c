@@ -1,11 +1,11 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file uart_boot.c
  * @brief Loads an .stm32 image through the STM32MP13 boot ROM's UART
  * protocol (AN5275) and starts it.
  * @author Jakob Kastelic
- * @copyright 2026 Jakob Kastelic
+ * @copyright 2026 Stanford Research Systems, Inc.
  *
  * The ROM takes the image into RAM in 256-byte packets, each acknowledged,
  * and starts it on Start with address 0xFFFFFFFF.  Nothing is written to

@@ -1,11 +1,11 @@
-/* SPDX-License-Identifier: BSD-3-Clause */
+/* SPDX-License-Identifier: MIT */
 
 /**
  * @file nand_pt.h
  * @brief NAND partition table layout (shared between firmware and
  * scripts/nandimage.c).
  * @author Jakob Kastelic
- * @copyright 2026 Jakob Kastelic
+ * @copyright 2026 Stanford Research Systems, Inc.
  *
  * Block layout, all below 64 MiB (block 256):
  *   0       bootloader primary   (ROM scans blocks 0..3 for STM32 header)

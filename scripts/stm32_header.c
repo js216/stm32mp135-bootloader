@@ -1,11 +1,11 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file stm32_header.c
  * @brief Puts the 512-byte STM32 image header (version 2.0) that the
  * STM32MP13 boot ROM reads in front of a binary.
  * @author Jakob Kastelic
- * @copyright 2026 Jakob Kastelic
+ * @copyright 2026 Stanford Research Systems, Inc.
  *
  * The entry point is the ELF file's, and the load address is that of the
  * section named on the command line.  The header has no signature, and its

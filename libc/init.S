@@ -1,11 +1,11 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file init.S
  * @brief The constructors the vendor startup code has the C library run
  *        before main: the linker script's preinit and init arrays, in order.
  * @author Jakob Kastelic
- * @copyright 2026 Jakob Kastelic
+ * @copyright 2026 Stanford Research Systems, Inc.
  */
 
 .syntax unified

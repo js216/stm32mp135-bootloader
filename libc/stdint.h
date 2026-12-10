@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file stdint.h
  * @brief Fixed-width integer types of the ARM 32-bit ABI.
  * @author Jakob Kastelic
- * @copyright 2026 Jakob Kastelic
+ * @copyright 2026 Stanford Research Systems, Inc.
  *
  * The bootloader brings its own, so that every compiler and every checker
  * that reads it sees the same types: arm-none-eabi-gcc's own header makes

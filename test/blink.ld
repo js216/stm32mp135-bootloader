@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: BSD-3-Clause */
+/* SPDX-License-Identifier: MIT */
 
 /**
  * @file stm32mp13xx_a7_sysram.ld

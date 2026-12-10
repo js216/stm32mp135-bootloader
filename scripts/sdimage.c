@@ -1,11 +1,11 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file sdimage.c
  * @brief Builds an SD card image: the files at fixed LBAs where they fit,
  * then the partitions, each listed in an MBR.
  * @author Jakob Kastelic
- * @copyright 2026 Jakob Kastelic
+ * @copyright 2026 Stanford Research Systems, Inc.
  *
  * The first file goes to LBA 128, the second to 640 and the third to 896,
  * each moved up past the one before if it does not fit; any later file and

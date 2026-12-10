@@ -1,11 +1,11 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file nandimage.c
  * @brief Builds a NAND flash image with the partition table the
  * bootloader reads.
  * @author Jakob Kastelic
- * @copyright 2026 Jakob Kastelic
+ * @copyright 2026 Stanford Research Systems, Inc.
  *
  * The layout is that of src/nand_pt.h.  Each part is padded with 0xFF to
  * whole blocks; the DTB and the partition table also go to their mirror

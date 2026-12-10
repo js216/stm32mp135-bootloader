@@ -339,3 +339,10 @@ and keep features optional. Run `make check` before committing.
 ### Author
 
 Jakob Kastelic (Stanford Research Systems)
+
+### License
+
+The bootloader is under the MIT license (see `LICENSE`), copyright Stanford
+Research Systems, Inc. ST's drivers in `drivers/` and `test/startup.c` keep
+their own licenses (mostly Apache-2.0), and `utils/printf.c` is MIT, as
+their headers say.

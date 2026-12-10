@@ -1,11 +1,11 @@
-/* SPDX-License-Identifier: BSD-3-Clause */
+/* SPDX-License-Identifier: MIT */
 
 /**
  * @file nand_map.h
  * @brief Where each block of a NAND image goes, and which blocks the
  * bootloader may erase or program.
  * @author Jakob Kastelic
- * @copyright 2026 Jakob Kastelic
+ * @copyright 2026 Stanford Research Systems, Inc.
  *
  * An image block is its block number in nand.img, which is the physical
  * block on a NAND with no bad blocks.  Every partition has a fixed extent

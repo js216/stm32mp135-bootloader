@@ -1,10 +1,10 @@
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: MIT
 
 /**
  * @file sha256.h
  * @brief SHA-256 (FIPS 180-4), shared by the bootloader and nandimage
  * @author Jakob Kastelic
- * @copyright 2026 Jakob Kastelic
+ * @copyright 2026 Stanford Research Systems, Inc.
  *
  * Static, so that only a program that includes it carries it.  The round
  * constants and the initial hash value are those of FIPS 180-4 sections
