@@ -32,9 +32,10 @@ board](https://github.com/js216/stm32mp135_test_board).
 3. Connect the board ([photo](https://embd.cc/images/board.jpg)): put an SD
    card in the slot, connect `CN12` (`PWR_IN`, the USB-C port right of the
    screen) to a powered hub, connect `CN10` (the ST-LINK Micro USB port left
-   of the screen) to the computer for the console, and connect `CN7` (the
-   USB-C port at the lower left corner of the screen) to the computer for the
-   USB drive.
+   of the screen) to the computer for the console. Leave `CN7` (the USB-C
+   port at the lower left corner of the screen) unplugged for now: in serial
+   boot the ROM answers on USB as soon as a computer enumerates it, and then
+   no longer on the UART.
 
 4. Set the boot switches to `BOOT = 000` (serial boot), press reset, and load
    the bootloader into SRAM through the boot ROM over the console UART (on
@@ -42,6 +43,8 @@ board](https://github.com/js216/stm32mp135_test_board).
 
        PORT=$(ls /dev/serial/by-id/usb-STMicroelectronics_STLINK-V3_*-if01)
        make install PORT=$PORT
+
+   Then connect `CN7` to the computer for the USB drive.
 
 5. Open the console:
 
